@@ -3,17 +3,13 @@
 import React from "react";
 import Link from "next/link";
 import { 
-  ShieldCheck, 
   Compass, 
-  BookOpen, 
-  Terminal, 
-  Award, 
   ArrowDown, 
   ChevronRight, 
-  Layers,
-  Sparkles
+  Sparkles,
+  ShieldCheck,
+  Target
 } from "lucide-react";
-import CrossedSwords from "@/components/CrossedSwords";
 
 export default function SSBHero() {
   const scrollToJourney = () => {
@@ -46,13 +42,13 @@ export default function SSBHero() {
             </span>
           </h1>
 
-          {/* Subtitle / Core Philosophy */}
+          {/* Subtitle / Core Philosophy - Simple, Formal, No Sanskrit */}
           <p className="text-sm sm:text-base lg:text-lg text-[var(--fg-secondary)] max-w-2xl mx-auto leading-relaxed font-sans">
             A comprehensive, transparent breakdown of the complete Services Selection Board assessment pipeline. 
             Understand how assessors evaluate your raw leadership potential through{" "}
-            <strong className="text-[var(--fg-primary)] font-semibold">Manasa (Psychology)</strong>,{" "}
-            <strong className="text-[var(--fg-primary)] font-semibold">Vacha (Interview)</strong>, and{" "}
-            <strong className="text-[var(--fg-primary)] font-semibold">Karmana (GTO Ground Tasks)</strong>.
+            <strong className="text-[var(--fg-primary)] font-semibold">Psychological Assessment</strong>,{" "}
+            <strong className="text-[var(--fg-primary)] font-semibold">Personal Interview</strong>, and{" "}
+            <strong className="text-[var(--fg-primary)] font-semibold">Group Testing Officer (GTO) Ground Tasks</strong>.
           </p>
 
           {/* Quick Stats Grid */}

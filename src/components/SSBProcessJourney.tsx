@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { 
-  ShieldCheck, 
   MapPin, 
   FileText, 
   Terminal, 
@@ -13,26 +12,42 @@ import {
   UserCheck, 
   Award, 
   CheckCircle2, 
-  Clock, 
   Zap, 
-  AlertTriangle,
-  ChevronDown,
-  ChevronUp,
-  Split,
-  GitBranch,
-  Layers,
-  HelpCircle,
-  Eye,
-  Activity,
-  Target,
-  ArrowRight
+  GitBranch, 
+  Activity, 
+  ArrowRight,
+  ShieldCheck,
+  Clock,
+  Layers
 } from "lucide-react";
 import Link from "next/link";
+
+/**
+ * Reusable vertical conduit connector between serial milestones.
+ * Cleanly drawn in its own dedicated space so it NEVER overlaps text.
+ */
+function VerticalConduit({ height = 70, label }: { height?: number; label?: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center my-4 pointer-events-none">
+      <div 
+        className="w-1 bg-gradient-to-b from-[var(--primary-accent)] to-[var(--gold-accent)] relative rounded-full shadow-[0_0_8px_var(--primary-accent)]"
+        style={{ height: `${height}px` }}
+      >
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] shadow-sm" />
+      </div>
+      {label && (
+        <span className="text-[10px] font-mono font-bold text-[var(--fg-muted)] uppercase tracking-widest mt-2">
+          {label}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function SSBProcessJourney() {
   const containerRef = useRef<HTMLDivElement>(null);
   
-  // Track scroll inside the journey container
+  // Track scroll inside the journey container for smooth ambient effects
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
@@ -43,13 +58,6 @@ export default function SSBProcessJourney() {
     damping: 30,
     restDelta: 0.001,
   });
-
-  // State to toggle deep tactical explanations for each phase
-  const [expandedSection, setExpandedSection] = useState<string | null>("screening");
-
-  const toggleExpand = (id: string) => {
-    setExpandedSection(expandedSection === id ? null : id);
-  };
 
   return (
     <section
@@ -64,755 +72,692 @@ export default function SSBProcessJourney() {
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[var(--primary-glow)] rounded-full blur-[200px] pointer-events-none -z-10" />
       <div className="absolute top-2/3 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-[var(--gold-accent)]/5 rounded-full blur-[220px] pointer-events-none -z-10" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-16 sm:mb-24 space-y-4">
+        <div className="max-w-3xl mx-auto text-center mb-16 sm:mb-20 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold uppercase tracking-wider bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] border border-[var(--service-badge-border)] shadow-xs">
             <Activity className="w-3.5 h-3.5 animate-pulse text-[var(--primary-accent)]" />
-            <span>The Master Operational Blueprint</span>
+            <span>Master Selection Pipeline</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--fg-primary)]">
-            How You Are Evaluated Across{" "}
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--fg-primary)] font-sans">
+            The Complete{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary-accent)] to-[var(--gold-accent)]">
-              All 5 Days
+              5-Day SSB Process
             </span>
           </h2>
 
-          <p className="text-sm sm:text-base text-[var(--fg-secondary)] max-w-2xl mx-auto leading-relaxed">
-            Follow the central conduit down the timeline. At Day 1 Screening, see how the selection bifurcates between the active operational legacy standard and the new DIPR computerised battery before converging toward recommendation.
+          <p className="text-sm sm:text-base text-[var(--fg-secondary)] max-w-2xl mx-auto leading-relaxed font-sans">
+            Trace the complete timeline from reporting at the selection centre gates to the final board conference. 
+            At Day 1, review the two parallel screening pathways before the process converges into Stage-2 testing.
           </p>
-
-          {/* Flowing Indicator Legend */}
-          <div className="pt-2 flex items-center justify-center gap-4 text-xs font-mono text-[var(--fg-muted)]">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[var(--primary-accent)] shadow-xs" />
-              <span>Flowing Vein Conduit</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[var(--gold-accent)] shadow-xs" />
-              <span>Screening Bifurcation</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs" />
-              <span>Recommendation Node</span>
-            </span>
-          </div>
         </div>
 
         {/* ============================================================== */}
-        {/* TIMELINE WRAPPER WITH FLOWING VEIN                              */}
+        {/* TIMELINE CONDUIT FLOW                                          */}
         {/* ============================================================== */}
-        <div className="relative">
+        <div className="space-y-0">
 
-          {/* Desktop Central Flowing Vein (Hidden on mobile for clean responsive card stacking) */}
-          <div className="hidden lg:block absolute left-1/2 top-10 bottom-10 w-1 -translate-x-1/2 pointer-events-none z-0">
-            {/* Background inactive track */}
-            <div className="w-full h-full bg-[var(--canvas-border)]/50 rounded-full" />
+          {/* ============================================================ */}
+          {/* STAGE 0: DAY 00 — ARRIVAL & REPORTING                        */}
+          {/* ============================================================ */}
+          <div className="relative max-w-4xl mx-auto">
             
-            {/* Active animated flowing vein driven by scroll */}
-            <motion.div
-              style={{ scaleY: smoothProgress, transformOrigin: "top" }}
-              className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-[var(--primary-accent)] via-[var(--gold-accent)] to-emerald-500 rounded-full shadow-[0_0_12px_var(--primary-accent)]"
-            />
+            {/* Milestone Badge Header */}
+            <div className="flex items-center justify-center mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] shadow-sm font-mono text-xs font-bold text-[var(--primary-accent)]">
+                <MapPin className="w-3.5 h-3.5" />
+                <span>DAY 00: ARRIVAL, REPORTING & DOCUMENT VERIFICATION</span>
+              </div>
+            </div>
+
+            {/* Stage Card */}
+            <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-sm space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+                <div>
+                  <span className="text-[10px] font-mono text-[var(--fg-muted)] uppercase tracking-wider block">
+                    RECEPTION PHASE
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)]">
+                    Movement Control Office (MCO) & Gate Reporting
+                  </h3>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>06:30 - 10:00 HRS</span>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed font-sans">
+                Candidates report at the designated Movement Control Office (MCO) at the railway station or directly at the Selection Centre reception (e.g. Prayagraj, Bhopal, Bengaluru, Kapurthala, Gandhinagar, Varanasi, Dehradun, Coimbatore, Visakhapatnam, Kolkata).
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-1">
+                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                  <span className="text-xs font-bold text-[var(--fg-primary)] block">
+                    1. Document Verification
+                  </span>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">
+                    Original educational mark sheets, degree certificates, call letters, and identity cards are verified by administrative staff.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                  <span className="text-xs font-bold text-[var(--fg-primary)] block">
+                    2. Temporary Chest Numbers
+                  </span>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">
+                    Testing chest numbers are allotted randomly. From this point on, candidates are identified exclusively by chest numbers.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                  <span className="text-xs font-bold text-[var(--fg-primary)] block">
+                    3. Opening Briefing
+                  </span>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">
+                    Briefing by the Joint Director or Technical Officer detailing board rules, honor code, conduct, and electronic device surrender.
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[var(--canvas-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between text-xs font-mono text-[var(--fg-muted)] gap-2">
+                <span>Assessor Presence: Administrative Only (No psychological marking)</span>
+                <span className="text-[var(--gold-accent)] font-semibold">Stage-1 Battery Prepared</span>
+              </div>
+            </div>
+
           </div>
 
-          <div className="space-y-20 sm:space-y-28 lg:space-y-36">
+          {/* ============================================================ */}
+          {/* FLOWING CONDUIT: DAY 00 -> DAY 01                            */}
+          {/* ============================================================ */}
+          <VerticalConduit height={60} label="Transition to Stage-1" />
 
-            {/* ============================================================ */}
-            {/* STAGE 0: ARRIVAL, REPORTING & DOCUMENT VERIFICATION          */}
-            {/* ============================================================ */}
-            <div className="relative">
-              {/* Central Node Badge (Desktop) */}
-              <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 top-6 w-10 h-10 rounded-full bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] items-center justify-center text-[var(--primary-accent)] shadow-md z-10 font-mono text-xs font-bold">
-                00
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                {/* Left: Summary Card */}
-                <div className="lg:col-span-5 lg:text-right space-y-3">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--primary-accent)]">
-                    <MapPin className="w-3.5 h-3.5" />
-                    <span>DAY 00: REPORTING & INDUCTION</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)]">
-                    Arrival, Document Verification & Chest Numbers
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed">
-                    Candidates report at the designated Movement Control Office (MCO) at the railway station or directly at the Selection Centre gate (Prayagraj, Bhopal, Bengaluru, Kapurthala, Gandhinagar, Varanasi, Dehradun, Coimbatore, Visakhapatnam, Kolkata).
-                  </p>
-                </div>
-
-                {/* Empty Spacer for middle line */}
-                <div className="hidden lg:block lg:col-span-2" />
-
-                {/* Right: Technical Breakdown */}
-                <div className="lg:col-span-5">
-                  <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-5 sm:p-6 shadow-sm space-y-4">
-                    <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3">
-                      <span className="text-xs font-mono font-bold text-[var(--fg-primary)] flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-[var(--primary-accent)]" />
-                        <span>Reception & Briefing Phase</span>
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] font-semibold">
-                        06:30 - 10:00 HRS
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5 text-xs text-[var(--fg-secondary)] font-sans">
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>Document Scrutiny:</strong> Original 10th & 12th mark sheets, degree certificates, call-up letter, Aadhaar card, and specific entry credentials verified by the technical staff.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>Allotment of Chest Numbers:</strong> Temporary Stage-1 testing chest numbers allocated randomly. From this moment onwards, candidates are addressed exclusively by their chest numbers.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>Opening Address by Board Joint Director:</strong> Rules of engagement, honour code, strict electronic device surrenders, and board hospitality briefing.
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[var(--canvas-border-subtle)] text-[11px] font-mono text-[var(--fg-muted)] flex items-center justify-between">
-                      <span>Assessor Presence: None (Administrative Only)</span>
-                      <span className="text-[var(--gold-accent)] font-semibold">Stage-1 Ready</span>
-                    </div>
-                  </div>
+          {/* ============================================================ */}
+          {/* STAGE 1: DAY 01 — THE STAGE-1 SCREENING BATTERY (BIFURCATED) */}
+          {/* ============================================================ */}
+          <div className="relative">
+            
+            {/* Splitter Hub Card (Cleanly positioned ABOVE the fork) */}
+            <div className="max-w-3xl mx-auto">
+              <div className="flex items-center justify-center mb-3">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--gold-accent)]/15 border border-[var(--gold-accent)]/30 font-mono text-xs font-bold text-[var(--gold-accent)] shadow-xs">
+                  <GitBranch className="w-4 h-4" />
+                  <span>DAY 01: STAGE-1 SCREENING BATTERY</span>
                 </div>
               </div>
-            </div>
 
-            {/* ============================================================ */}
-            {/* STAGE 1: THE BIFURCATED SCREENING (SPLIT FLOW)               */}
-            {/* ============================================================ */}
-            <div className="relative pt-6">
-              
-              {/* Bifurcation Node Indicator (Desktop) */}
-              <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 -top-4 w-12 h-12 rounded-full bg-[var(--canvas-surface)] border-2 border-[var(--gold-accent)] items-center justify-center text-[var(--gold-accent)] shadow-lg z-20 font-mono text-xs font-bold">
-                <Split className="w-5 h-5 animate-pulse" />
-              </div>
-
-              {/* Central Bifurcation Callout Banner */}
-              <div className="max-w-2xl mx-auto text-center mb-10 space-y-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-[var(--gold-accent)]/15 text-[var(--gold-accent)] border border-[var(--gold-accent)]/30">
-                  <GitBranch className="w-3.5 h-3.5" />
-                  <span>DAY 01: STAGE-1 SCREENING BATTERY (BIFURCATED PATHWAY)</span>
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--fg-primary)]">
-                  The Dual-Battery Screening Fork
+              <div className="text-center space-y-2 p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-xs">
+                <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)] font-sans">
+                  The Dual-Pathway Screening System
                 </h3>
-                <p className="text-xs sm:text-sm text-[var(--fg-secondary)] max-w-xl mx-auto">
-                  Depending on your specific Selection Centre and trial batch, you will undergo either the active operational legacy standard or the new DRDO/DIPR computerised battery. Both filter ~60–80% of candidates on Day 1.
+                <p className="text-xs sm:text-sm text-[var(--fg-secondary)] max-w-xl mx-auto leading-relaxed font-sans">
+                  Candidates undertake either the <strong>Active Operational Standard</strong> (followed across all Selection Centres) or the <strong>New Computerised Battery</strong> (administered in select trial computer labs). Both evaluate cognitive and behavioral baseline before Stage-2.
                 </p>
               </div>
+            </div>
 
-              {/* Desktop Branching SVG Veins */}
-              <div className="hidden lg:block absolute inset-0 pointer-events-none z-0">
-                <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-                  <defs>
-                    <linearGradient id="splitGradientLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="var(--gold-accent)" stopOpacity="0.8" />
-                      <stop offset="30%" stopColor="var(--primary-accent)" stopOpacity="0.9" />
-                      <stop offset="70%" stopColor="var(--primary-accent)" stopOpacity="0.9" />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity="0.9" />
-                    </linearGradient>
-                    <linearGradient id="splitGradientRight" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="var(--gold-accent)" stopOpacity="0.8" />
-                      <stop offset="30%" stopColor="#10b981" stopOpacity="0.9" />
-                      <stop offset="70%" stopColor="#10b981" stopOpacity="0.9" />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity="0.9" />
-                    </linearGradient>
-                  </defs>
-                  {/* Left Branch */}
-                  <path
-                    d="M 50,2 C 50,8 25,8 25,16 L 25,84 C 25,92 50,92 50,98"
-                    fill="none"
-                    stroke="url(#splitGradientLeft)"
-                    strokeWidth="0.8"
-                    strokeDasharray="2,2"
-                    className="opacity-70"
-                  />
-                  {/* Right Branch */}
-                  <path
-                    d="M 50,2 C 50,8 75,8 75,16 L 75,84 C 75,92 50,92 50,98"
-                    fill="none"
-                    stroke="url(#splitGradientRight)"
-                    strokeWidth="0.8"
-                    strokeDasharray="2,2"
-                    className="opacity-70"
-                  />
-                </svg>
-              </div>
+            {/* DEDICATED SVG CONNECTOR: Cleanly forks from Splitter Hub into the 2 Cards */}
+            <div className="hidden lg:block w-full h-16 pointer-events-none my-1">
+              <svg className="w-full h-full" viewBox="0 0 1000 64" preserveAspectRatio="none">
+                {/* Branch Left */}
+                <path
+                  d="M 500,0 C 500,32 260,32 260,64"
+                  fill="none"
+                  stroke="var(--primary-accent)"
+                  strokeWidth="2.5"
+                  className="opacity-80"
+                />
+                {/* Branch Right */}
+                <path
+                  d="M 500,0 C 500,32 740,32 740,64"
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="2.5"
+                  className="opacity-80"
+                />
+                {/* Visual Connection Nodes */}
+                <circle cx="500" cy="2" r="5" fill="var(--gold-accent)" />
+                <circle cx="260" cy="62" r="4.5" fill="var(--primary-accent)" />
+                <circle cx="740" cy="62" r="4.5" fill="#10b981" />
+              </svg>
+            </div>
 
-              {/* Dual Parallel Branches Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch relative z-10">
-                
-                {/* BRANCH A: ACTIVE OPERATIONAL LEGACY STANDARD */}
-                <div className="hud-corner rounded-2xl border-2 border-[var(--primary-accent)]/40 bg-[var(--canvas-surface)] p-6 sm:p-7 shadow-md flex flex-col justify-between space-y-6 relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 w-48 h-48 bg-[var(--primary-accent)]/5 rounded-full blur-2xl pointer-events-none" />
+            {/* Dual Parallel Branch Cards (Side-by-Side on Desktop, Stacked on Mobile) */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-stretch pt-3 lg:pt-0">
+              
+              {/* BRANCH A: ACTIVE OPERATIONAL LEGACY STANDARD */}
+              <div className="hud-corner rounded-2xl border-2 border-[var(--primary-accent)]/50 bg-[var(--canvas-surface)] p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  
+                  {/* Card Header */}
+                  <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3.5">
+                    <div>
+                      <span className="text-[10px] font-mono text-[var(--primary-accent)] font-bold uppercase tracking-wider block">
+                        PATHWAY A • ACTIVE OPERATIONAL STANDARD
+                      </span>
+                      <h4 className="text-lg sm:text-xl font-extrabold text-[var(--fg-primary)] font-sans">
+                        Operational Standard: OIR + PPDT
+                      </h4>
+                    </div>
+                    <span className="text-[9px] font-mono font-bold px-2.5 py-1 rounded-full bg-[var(--primary-accent)]/10 text-[var(--primary-accent)] border border-[var(--primary-accent)]/30">
+                      ALL BOARDS
+                    </span>
+                  </div>
 
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3">
-                      <div>
-                        <span className="text-[10px] font-mono text-[var(--primary-accent)] font-bold uppercase tracking-wider block">
-                          BRANCH A • OPERATIONAL STANDARD
-                        </span>
-                        <h4 className="text-lg sm:text-xl font-extrabold text-[var(--fg-primary)]">
-                          Legacy Screening System (OIR + PPDT)
-                        </h4>
-                      </div>
-                      <span className="text-[9px] font-mono font-bold px-2.5 py-1 rounded-full bg-[var(--primary-accent)]/10 text-[var(--primary-accent)] border border-[var(--primary-accent)]/30">
-                        ALL BOARDS
+                  <p className="text-xs text-[var(--fg-secondary)] leading-relaxed font-sans">
+                    Administered across Army, Navy, and Air Force Selection Boards. Combines paper booklet cognitive testing with picture perception and group story discussion.
+                  </p>
+
+                  {/* Subtest 1: OIR */}
+                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
+                        <Terminal className="w-4 h-4 text-[var(--primary-accent)]" />
+                        <span>Part 1: Officer Intelligence Rating (OIR)</span>
+                      </span>
+                      <span className="text-[10px] font-mono text-[var(--primary-accent)] font-semibold">
+                        2 Booklets • 40-50 Qs Each
                       </span>
                     </div>
-
-                    <p className="text-xs text-[var(--fg-secondary)] leading-relaxed">
-                      Followed at all army, navy, and air force boards. Combines paper booklet cognitive screening with picture perception and high-stress group narration.
+                    <p className="text-[11px] text-[var(--fg-secondary)] leading-relaxed font-sans">
+                      Two separate printed booklets (Verbal Reasoning and Non-Verbal Spatial Series) with strict 17–30 minute booklet time limits. Establishes your official <strong>DIPR OIR Rating (1 to 5)</strong>.
                     </p>
-
-                    {/* Subtest A1: OIR */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
-                          <Terminal className="w-4 h-4 text-[var(--primary-accent)]" />
-                          <span>1. Officer Intelligence Rating (OIR)</span>
-                        </span>
-                        <span className="text-[10px] font-mono text-[var(--primary-accent)] font-semibold">
-                          2 Booklets • 40-50 Qs Each
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[var(--fg-secondary)] leading-relaxed">
-                        Strict 17–30 min paper booklets testing verbal analogies, syllogisms, coding-decoding, and non-verbal spatial cube/matrix series. Establishes your official <strong>DIPR OIR Rating (1 to 5)</strong>.
-                      </p>
-                      <div className="text-[10px] font-mono text-[var(--fg-muted)] flex items-center gap-2">
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">OIR-1: Top 20%</span>
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">OIR-2: Above Average</span>
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">OIR-5: Vulnerable</span>
-                      </div>
-                    </div>
-
-                    {/* Subtest A2: PPDT */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
-                          <Sparkles className="w-4 h-4 text-[var(--gold-accent)]" />
-                          <span>2. Picture Perception & Discussion (PPDT)</span>
-                        </span>
-                        <span className="text-[10px] font-mono text-[var(--gold-accent)] font-semibold">
-                          30s + 4m + 1m Narration + GD
-                        </span>
-                      </div>
-                      
-                      <div className="space-y-2 text-[11px] text-[var(--fg-secondary)] font-sans">
-                        <p>
-                          <strong>30s Observation:</strong> Hazy, blurred slide flashed on screen.
-                        </p>
-                        <p>
-                          <strong>1m Box Marking:</strong> Record character count, age, sex, mood, and central past/present action.
-                        </p>
-                        <p>
-                          <strong>4m Individual Story:</strong> Write a realistic story (What led to the scene, what is currently happening, and the constructive outcome).
-                        </p>
-                        <p>
-                          <strong>1m Individual Narration:</strong> Narrate fluently without looking at the 3 assessors (Psychologist, GTO, IO).
-                        </p>
-                        <p>
-                          <strong>10-15m Group Discussion (GD):</strong> Chest group debates to formulate one common consensus group story.
-                        </p>
-                      </div>
-
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface)] border border-[var(--gold-accent)]/30 text-[10px] text-[var(--gold-accent)] font-medium">
-                        <strong>Assessor Motive:</strong> No story perspective is right or wrong. Assessors evaluate how you project subconscious thought, express ideas calmly under chaotic group pressure, and contribute to group consensus.
-                      </div>
+                    <div className="text-[10px] font-mono text-[var(--fg-muted)] flex items-center gap-2 flex-wrap">
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">OIR-1: Outstanding</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">OIR-2: Above Average</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">OIR-5: Below Average</span>
                     </div>
                   </div>
 
-                  <Link
-                    href="/screening/oir"
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-xs font-mono font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
-                  >
-                    <span>Practice OIR & PPDT Simulators</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-
-                {/* BRANCH B: NEW DIPR COMPUTERISED SELECTION BATTERY */}
-                <div className="hud-corner rounded-2xl border-2 border-emerald-500/40 bg-[var(--canvas-surface)] p-6 sm:p-7 shadow-md flex flex-col justify-between space-y-6 relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
-
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3">
-                      <div>
-                        <span className="text-[10px] font-mono text-emerald-500 font-bold uppercase tracking-wider block">
-                          BRANCH B • DE NOVO DIGITAL BATTERY
-                        </span>
-                        <h4 className="text-lg sm:text-xl font-extrabold text-[var(--fg-primary)]">
-                          New DIPR System (CSSS + OPAM)
-                        </h4>
-                      </div>
-                      <span className="text-[9px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
-                        DRDO / TRIAL LABS
+                  {/* Subtest 2: PPDT */}
+                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-[var(--gold-accent)]" />
+                        <span>Part 2: Picture Perception & Discussion (PPDT)</span>
+                      </span>
+                      <span className="text-[10px] font-mono text-[var(--gold-accent)] font-semibold">
+                        30s View + 4m Story + Narration + GD
                       </span>
                     </div>
-
-                    <p className="text-xs text-[var(--fg-secondary)] leading-relaxed">
-                      Developed by the Defence Institute of Psychological Research (DRDO). Administered in computerized selection labs (e.g. 1 AFSB, 24 SSB) to replace subjective debate chaos with algorithmic precision.
-                    </p>
-
-                    {/* Subtest B1: CSSS */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
-                          <Zap className="w-4 h-4 text-emerald-500" />
-                          <span>1. CSSS Cognitive Battery</span>
-                        </span>
-                        <span className="text-[10px] font-mono text-emerald-500 font-semibold">
-                          ~70 Qs • 16-30s Micro-Timers
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[var(--fg-secondary)] leading-relaxed">
-                        Terminal-based testing with strict countdown timers and <strong>zero backtracking</strong>. Tests working memory flash matrices, headphone audio discrimination (tone pairs & NATO callouts), spatial box net folding, and perceptual speed.
-                      </p>
-                      <div className="text-[10px] font-mono text-[var(--fg-muted)] flex items-center gap-2">
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">Headphones Required</span>
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">Auto-Advance on 00:00</span>
-                      </div>
+                    
+                    <div className="space-y-1.5 text-[11px] text-[var(--fg-secondary)] font-sans">
+                      <p>• <strong>Observation:</strong> 30 seconds viewing an ambiguous, hazy picture on screen.</p>
+                      <p>• <strong>Detailing:</strong> 1 minute to mark characters (age, sex, mood) and write the main action.</p>
+                      <p>• <strong>Story Writing:</strong> 4 minutes to write a complete constructive story (Past context, current action, realistic outcome).</p>
+                      <p>• <strong>Individual Narration:</strong> 1 minute individual narration before the 3 assessors (Psychologist, GTO, Interviewing Officer).</p>
+                      <p>• <strong>Group Discussion:</strong> 10–15 minutes discussion with your chest group to build a common consensus story.</p>
                     </div>
 
-                    {/* Subtest B2: OPAM */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
-                          <Award className="w-4 h-4 text-emerald-500" />
-                          <span>2. OPAM Psychometric Measure</span>
-                        </span>
-                        <span className="text-[10px] font-mono text-emerald-500 font-semibold">
-                          ~120 Items • 20s Pacing
-                        </span>
-                      </div>
-                      
-                      <div className="space-y-2 text-[11px] text-[var(--fg-secondary)] font-sans">
-                        <p>
-                          <strong>15 OLQ Mapping:</strong> Rapid self-administered behavioral items measuring leadership, social adjustment, and dynamic effectiveness.
-                        </p>
-                        <p>
-                          <strong>Forced-Choice Dilemmas:</strong> Pits positive traits against each other to evaluate instinctive behavioral trade-offs.
-                        </p>
-                        <p>
-                          <strong>Lie Scale / Saint Trap:</strong> Flags artificially perfect answers (e.g. claiming you never get angry or never tell lies).
-                        </p>
-                        <p>
-                          <strong>Paired Consistency Twins:</strong> Inversely phrased questions across time to calculate truthfulness score.
-                        </p>
-                      </div>
-
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface)] border border-emerald-500/30 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
-                        <strong>Assessor Motive:</strong> Measures raw cognitive processing velocity under high workload and builds an objective psychometric profile free from language accent bias.
-                      </div>
+                    <div className="p-2.5 rounded-lg bg-[var(--canvas-surface)] border border-[var(--gold-accent)]/30 text-[10px] text-[var(--gold-accent)] font-medium">
+                      <strong>Assessor Principle:</strong> No perspective or theme is right or wrong. Assessors strictly evaluate how constructively you think, organize solutions, and collaborate with your group under pressure.
                     </div>
                   </div>
 
-                  <Link
-                    href="/screening/csss"
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
-                  >
-                    <span>Launch CSSS & OPAM Trial Battery</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
 
+                <Link
+                  href="/screening/oir"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-xs font-mono font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                >
+                  <span>Practice OIR & PPDT Simulators</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
 
-              {/* ============================================================ */}
-              {/* RE-CONVERGENCE NODE: THE SCREEN-IN JUNCTION                  */}
-              {/* ============================================================ */}
-              <div className="mt-12 text-center relative">
-                
-                {/* Node icon (Desktop) */}
-                <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 -top-6 w-12 h-12 rounded-full bg-[var(--canvas-surface)] border-2 border-emerald-500 items-center justify-center text-emerald-500 shadow-md z-20 font-mono text-xs font-bold">
-                  <CheckCircle2 className="w-6 h-6 animate-pulse" />
+              {/* BRANCH B: NEW COMPUTERISED BATTERY (DIPR) */}
+              <div className="hud-corner rounded-2xl border-2 border-emerald-500/50 bg-[var(--canvas-surface)] p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  
+                  {/* Card Header */}
+                  <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3.5">
+                    <div>
+                      <span className="text-[10px] font-mono text-emerald-500 font-bold uppercase tracking-wider block">
+                        PATHWAY B • DE NOVO DIGITAL BATTERY
+                      </span>
+                      <h4 className="text-lg sm:text-xl font-extrabold text-[var(--fg-primary)] font-sans">
+                        Digital Battery: CSSS + OPAM
+                      </h4>
+                    </div>
+                    <span className="text-[9px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
+                      TRIAL LABS
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-[var(--fg-secondary)] leading-relaxed font-sans">
+                    Developed by the Defence Institute of Psychological Research (DRDO). Administered on computer terminals in select trial labs (e.g. 1 AFSB, 24 SSB) for algorithmic baseline evaluation.
+                  </p>
+
+                  {/* Subtest 1: CSSS */}
+                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
+                        <Zap className="w-4 h-4 text-emerald-500" />
+                        <span>Part 1: CSSS Cognitive Engine</span>
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-500 font-semibold">
+                        ~70 Qs • 16-30s Micro-Timers
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[var(--fg-secondary)] leading-relaxed font-sans">
+                      Computer-based testing with strict countdown timers and <strong>zero backtracking</strong>. Tests working memory flash matrices, headphone acoustic discrimination (pitch pairs & NATO callouts), spatial net folding, and perceptual speed.
+                    </p>
+                    <div className="text-[10px] font-mono text-[var(--fg-muted)] flex items-center gap-2 flex-wrap">
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">Headphones Mandatory</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">Auto-Advance on 00:00s</span>
+                    </div>
+                  </div>
+
+                  {/* Subtest 2: OPAM */}
+                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
+                        <Award className="w-4 h-4 text-emerald-500" />
+                        <span>Part 2: OPAM Psychometric Measure</span>
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-500 font-semibold">
+                        ~120 Items • 20s Paced Tempo
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-1.5 text-[11px] text-[var(--fg-secondary)] font-sans">
+                      <p>• <strong>15 OLQ Assessment:</strong> Rapid self-administered behavioral items evaluating leadership, adaptability, and dynamic stamina.</p>
+                      <p>• <strong>Forced-Choice Dilemmas:</strong> Paired statements comparing positive traits to assess real behavioral trade-offs.</p>
+                      <p>• <strong>Lie Scale (Social Desirability):</strong> Embedded checks to catch coached or artificially perfect answers.</p>
+                      <p>• <strong>Paired Consistency Twins:</strong> Inversely phrased questions across time intervals to calculate internal truthfulness.</p>
+                    </div>
+
+                    <div className="p-2.5 rounded-lg bg-[var(--canvas-surface)] border border-emerald-500/30 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                      <strong>Assessor Principle:</strong> Measures raw cognitive processing velocity under high cognitive workload and builds an objective behavioral profile free from language accent bias.
+                    </div>
+                  </div>
+
                 </div>
 
-                <div className="max-w-xl mx-auto rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] p-4 sm:p-5 shadow-xs space-y-2">
-                  <span className="text-[10px] font-mono font-bold text-emerald-500 uppercase tracking-wider block">
-                    CONVERGENCE GATE • 13:00 - 14:00 HRS
+                <Link
+                  href="/screening/csss"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                >
+                  <span>Launch CSSS & OPAM Trial Battery</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+            </div>
+
+            {/* DEDICATED SVG CONNECTOR: Cleanly converges from the 2 Cards into the Screen-In Gate */}
+            <div className="hidden lg:block w-full h-16 pointer-events-none my-1">
+              <svg className="w-full h-full" viewBox="0 0 1000 64" preserveAspectRatio="none">
+                {/* Branch Left Converging to Center */}
+                <path
+                  d="M 260,0 C 260,32 500,32 500,64"
+                  fill="none"
+                  stroke="var(--primary-accent)"
+                  strokeWidth="2.5"
+                  className="opacity-80"
+                />
+                {/* Branch Right Converging to Center */}
+                <path
+                  d="M 740,0 C 740,32 500,32 500,64"
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="2.5"
+                  className="opacity-80"
+                />
+                {/* Nodes */}
+                <circle cx="260" cy="2" r="4.5" fill="var(--primary-accent)" />
+                <circle cx="740" cy="2" r="4.5" fill="#10b981" />
+                <circle cx="500" cy="62" r="5" fill="emerald-500" />
+              </svg>
+            </div>
+
+            {/* THE CONVERGENCE GATE: THE SCREEN-IN JUNCTION */}
+            <div className="max-w-2xl mx-auto pt-3 lg:pt-0">
+              <div className="p-5 sm:p-6 rounded-2xl border-2 border-emerald-500/40 bg-[var(--canvas-surface)] shadow-sm text-center space-y-2.5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>CONVERGENCE GATE • 13:00 - 14:00 HRS</span>
+                </div>
+                
+                <h4 className="text-lg sm:text-xl font-extrabold text-[var(--fg-primary)] font-sans">
+                  The Stage-1 Screening Conference & Screen-In Call-Up
+                </h4>
+
+                <p className="text-xs text-[var(--fg-secondary)] leading-relaxed font-sans max-w-lg mx-auto">
+                  Scores from either pathway converge. The Psychologist, Group Testing Officer, and Interviewing Officer hold the screening conference with OIR ratings. Recommended candidates are awarded their <strong>Permanent Stage-2 Chest Numbers</strong>. Screened-out candidates depart with travel allowance.
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+          {/* ============================================================ */}
+          {/* FLOWING CONDUIT: STAGE 1 -> STAGE 2                          */}
+          {/* ============================================================ */}
+          <VerticalConduit height={60} label="Advancement to Stage-2" />
+
+          {/* ============================================================ */}
+          {/* STAGE 2: DAY 02 — PSYCHOLOGICAL ASSESSMENT SERIES            */}
+          {/* ============================================================ */}
+          <div className="relative max-w-4xl mx-auto">
+            
+            {/* Milestone Badge Header */}
+            <div className="flex items-center justify-center mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] shadow-sm font-mono text-xs font-bold text-[var(--primary-accent)]">
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>DAY 02: STAGE-2 PSYCHOLOGICAL ASSESSMENT</span>
+              </div>
+            </div>
+
+            {/* Stage Card */}
+            <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-sm space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+                <div>
+                  <span className="text-[10px] font-mono text-[var(--fg-muted)] uppercase tracking-wider block">
+                    STAGE-2 COGNITIVE & SUB-CONSCIOUS PROJECTION
                   </span>
-                  <h4 className="text-base sm:text-lg font-extrabold text-[var(--fg-primary)]">
-                    The Stage-1 Tri-Assessor Conference & Screen-In Callup
-                  </h4>
-                  <p className="text-xs text-[var(--fg-secondary)] leading-relaxed">
-                    Scores from both branches converge. The Psychologist, GTO, and Interviewing Officer hold the screening conference with OIR ratings. Recommended candidates receive their <strong>Permanent Stage-2 Chest Numbers</strong>. Screened-out candidates depart with travel allowance.
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)] font-sans">
+                    The 4 Classical Psychological Tests
+                  </h3>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>07:00 - 10:30 HRS</span>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed font-sans">
+                Conducted in complete silence inside the testing hall. The Psychologist never speaks directly to candidates during testing, evaluating your subconscious thought patterns through intense time compression that prevents rehearsed answers.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                  <div className="flex items-center justify-between font-bold text-xs text-[var(--fg-primary)]">
+                    <span>1. TAT (Thematic Apperception)</span>
+                    <span className="text-[10px] font-mono text-[var(--primary-accent)]">11 Slides + 1 Blank</span>
+                  </div>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed font-sans">
+                    11 ambiguous picture slides (30s viewing + 4 min writing each) plus 1 blank slide where you write a self-conceived personal story reflecting inner values and aspirations.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                  <div className="flex items-center justify-between font-bold text-xs text-[var(--fg-primary)]">
+                    <span>2. WAT (Word Association)</span>
+                    <span className="text-[10px] font-mono text-[var(--primary-accent)]">60 Words • 15s / Word</span>
+                  </div>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed font-sans">
+                    60 rapid-fire English words displayed consecutively for exactly 15 seconds each. You write the immediate, spontaneous constructive thought that comes to mind.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                  <div className="flex items-center justify-between font-bold text-xs text-[var(--fg-primary)]">
+                    <span>3. SRT (Situation Reaction)</span>
+                    <span className="text-[10px] font-mono text-[var(--primary-accent)]">60 Scenarios • 30 Mins</span>
+                  </div>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed font-sans">
+                    60 practical life, social, and military dilemmas in a printed booklet. You must solve 60 situations in 30 minutes (30s per reaction) demonstrating practical resourcefulness.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                  <div className="flex items-center justify-between font-bold text-xs text-[var(--fg-primary)]">
+                    <span>4. SD (Self-Description)</span>
+                    <span className="text-[10px] font-mono text-[var(--primary-accent)]">5 Paragraphs • 15 Mins</span>
+                  </div>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed font-sans">
+                    5 reflective perspectives: What Parents think, What Teachers/Superiors think, What Friends think, What I think of myself, and Qualities I want to improve.
                   </p>
                 </div>
               </div>
 
+              <div className="pt-3 border-t border-[var(--canvas-border-subtle)] text-xs font-mono text-[var(--gold-accent)]">
+                Assessor Objective: Evaluates emotional stability, social maturity, practical intelligence, and self-consistency across all four batteries.
+              </div>
             </div>
 
-            {/* ============================================================ */}
-            {/* STAGE 2: PSYCHOLOGY LABORATORY (MANSO VACHA)                 */}
-            {/* ============================================================ */}
-            <div className="relative pt-6">
-              
-              {/* Node Badge (Desktop) */}
-              <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 top-6 w-10 h-10 rounded-full bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] items-center justify-center text-[var(--primary-accent)] shadow-md z-10 font-mono text-xs font-bold">
-                02
+          </div>
+
+          {/* ============================================================ */}
+          {/* FLOWING CONDUIT: DAY 02 -> DAY 03 & 04                       */}
+          {/* ============================================================ */}
+          <VerticalConduit height={60} label="Advancement to Ground Tasks" />
+
+          {/* ============================================================ */}
+          {/* STAGE 3 & 4: DAY 03 & 04 — GTO GROUND TESTING SERIES         */}
+          {/* ============================================================ */}
+          <div className="relative max-w-4xl mx-auto">
+            
+            {/* Milestone Badge Header */}
+            <div className="flex items-center justify-center mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] shadow-sm font-mono text-xs font-bold text-[var(--gold-accent)]">
+                <Compass className="w-3.5 h-3.5" />
+                <span>DAY 03 & 04: GROUP TESTING OFFICER (GTO) GROUND TASKS</span>
               </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                
-                {/* Left: Summary Card */}
-                <div className="lg:col-span-5 lg:text-right space-y-3">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--primary-accent)]">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>DAY 02: PSYCHOLOGICAL TESTING</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)]">
-                    Stage-2 Psychological Series (Manso Vacha)
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed">
-                    Conducted in complete silence inside the psychological testing hall. The psychologist never interacts face-to-face with the candidate, evaluating subconscious projection through intense time pressure.
-                  </p>
-                </div>
-
-                {/* Empty Spacer */}
-                <div className="hidden lg:block lg:col-span-2" />
-
-                {/* Right: Technical Breakdown */}
-                <div className="lg:col-span-5">
-                  <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-5 sm:p-6 shadow-sm space-y-4">
-                    
-                    <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3">
-                      <span className="text-xs font-mono font-bold text-[var(--fg-primary)] flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-[var(--primary-accent)]" />
-                        <span>The 4 Classical Psych Tests</span>
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] font-semibold">
-                        07:00 - 10:30 HRS
-                      </span>
-                    </div>
-
-                    <div className="space-y-3 text-xs text-[var(--fg-secondary)] font-sans">
-                      <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
-                        <div className="flex items-center justify-between font-bold text-[var(--fg-primary)]">
-                          <span>1. TAT (Thematic Apperception Test)</span>
-                          <span className="text-[10px] font-mono text-[var(--primary-accent)]">11 Slides + 1 Blank</span>
-                        </div>
-                        <p className="text-[11px] text-[var(--fg-muted)]">
-                          11 hazy slides (30s viewing + 4 min writing each) plus 1 completely blank slide where you write a self-conceived story reflecting your intrinsic life ambitions and values.
-                        </p>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
-                        <div className="flex items-center justify-between font-bold text-[var(--fg-primary)]">
-                          <span>2. WAT (Word Association Test)</span>
-                          <span className="text-[10px] font-mono text-[var(--primary-accent)]">60 Words • 15s / Word</span>
-                        </div>
-                        <p className="text-[11px] text-[var(--fg-muted)]">
-                          60 rapid-fire English words displayed for exactly 15 seconds each. You write the first natural, constructive thought that enters your mind.
-                        </p>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
-                        <div className="flex items-center justify-between font-bold text-[var(--fg-primary)]">
-                          <span>3. SRT (Situation Reaction Test)</span>
-                          <span className="text-[10px] font-mono text-[var(--primary-accent)]">60 Scenarios • 30 Mins</span>
-                        </div>
-                        <p className="text-[11px] text-[var(--fg-muted)]">
-                          60 practical life, social, and military dilemmas in a printed booklet. You must solve 60 situations in 30 minutes (30s per reaction) showing practical initiative.
-                        </p>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
-                        <div className="flex items-center justify-between font-bold text-[var(--fg-primary)]">
-                          <span>4. SD (Self-Description Test)</span>
-                          <span className="text-[10px] font-mono text-[var(--primary-accent)]">5 Paragraphs • 15 Mins</span>
-                        </div>
-                        <p className="text-[11px] text-[var(--fg-muted)]">
-                          5 honest, reflective perspectives: What Parents think, What Teachers think, What Friends think, What I think of myself, and Qualities I want to improve.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[var(--canvas-border-subtle)] text-[11px] font-mono text-[var(--gold-accent)]">
-                      Assessor Metric: Evaluates depth of subconscious projection, emotional stability, and self-consistency across all 4 batteries.
-                    </div>
-
-                  </div>
-                </div>
-
-              </div>
-
             </div>
 
-            {/* ============================================================ */}
-            {/* STAGE 3 & 4: GTO GROUND SERIES (KARMANA)                     */}
-            {/* ============================================================ */}
-            <div className="relative pt-6">
-              
-              {/* Node Badge (Desktop) */}
-              <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 top-6 w-10 h-10 rounded-full bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] items-center justify-center text-[var(--primary-accent)] shadow-md z-10 font-mono text-xs font-bold">
-                03
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                
-                {/* Left: Detailed GTO Tasks */}
-                <div className="lg:col-span-5 order-2 lg:order-1">
-                  <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-5 sm:p-6 shadow-sm space-y-4">
-                    
-                    <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3">
-                      <span className="text-xs font-mono font-bold text-[var(--fg-primary)] flex items-center gap-2">
-                        <Compass className="w-4 h-4 text-[var(--gold-accent)]" />
-                        <span>The 9 Outdoor Ground Tasks</span>
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] font-semibold">
-                        DAY 03 & 04 FULL DAYS
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[var(--fg-secondary)]">
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">1. GD (Group Discussion)</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">2 rounds of 20 mins without a leader on current & social topics.</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">2. GPE (Group Planning)</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">Sand-model tactical crisis management with time and resource calculations.</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">3. PGT (Progressive Group)</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">4 progressive outdoor obstacles using planks, ropes, and cantilever physics.</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">4. HGT (Half Group Task)</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">Group halved to evaluate individual initiative without dominant voices.</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">5. IOT (Individual Obstacles)</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">10 physical obstacles (Tiger Leap, Burma Bridge, Commando Walk) in 3 mins.</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">6. Command Task</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">You act as Commander, choose 2 subordinates, and execute obstacle hurdles.</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">7. Snake Race (GOR)</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">Inter-group race carrying a heavy rolled tent with team war cries.</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">8. Lecturette</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">3-minute impromptu talk on 1 of 4 topics with 3 minutes preparation.</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] col-span-1 sm:col-span-2">
-                        <strong className="block text-[var(--fg-primary)] font-bold text-[11px]">9. FGT (Final Group Task)</strong>
-                        <span className="text-[10px] text-[var(--fg-muted)]">Full group tackles one final complex obstacle together before completion.</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[var(--canvas-border-subtle)] text-[11px] font-mono text-[var(--gold-accent)]">
-                      Assessor Metric: Evaluates practical intelligence, teamwork, dynamic courage, and Chetwode responsibility in physical action.
-                    </div>
-
-                  </div>
-                </div>
-
-                {/* Empty Spacer */}
-                <div className="hidden lg:block lg:col-span-2 order-1 lg:order-2" />
-
-                {/* Right: Summary Card */}
-                <div className="lg:col-span-5 order-1 lg:order-3 space-y-3">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--gold-accent)]">
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>DAY 03 - 04: GTO GROUND TESTING</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)]">
-                    Stage-2 GTO Ground Tasks (Karmana)
+            {/* Stage Card */}
+            <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-sm space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+                <div>
+                  <span className="text-[10px] font-mono text-[var(--fg-muted)] uppercase tracking-wider block">
+                    STAGE-2 OUTDOOR GROUND TESTING
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)] font-sans">
+                    The 9 Practical Ground Tasks
                   </h3>
-                  <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed">
-                    Conducted in white PT kit on the outdoor obstacle course. The Group Testing Officer (GTO) evaluates you both as a team member and as a spontaneous leader navigating real physical challenges.
-                  </p>
                 </div>
-
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>DAY 03 & 04 FULL DAYS</span>
+                </div>
               </div>
 
+              <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed font-sans">
+                Conducted in white PT kit on the outdoor obstacle course. The Group Testing Officer (GTO) assesses you both as an organic team member and as a spontaneous leader navigating practical physical challenges.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">1. GD (Group Discussion)</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">2 rounds of 20 mins without a leader on current and social issues.</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">2. GPE (Group Planning)</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Sand-model tactical crisis management with time and resource calculations.</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">3. PGT (Progressive Group)</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">4 progressive outdoor obstacles using planks, ropes, and cantilever mechanics.</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">4. HGT (Half Group Task)</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Group halved to evaluate individual contribution without dominant voices.</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">5. IOT (Individual Obstacles)</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">10 physical obstacles (Tiger Leap, Burma Bridge, Commando Walk) in 3 mins.</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">6. Command Task</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">You act as Commander, choose 2 subordinates, and execute obstacle hurdles.</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">7. Snake Race (GOR)</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Inter-group obstacle race carrying a rolled tent with team war cries.</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">8. Lecturette</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">3-minute impromptu talk on 1 of 4 topics with 3 minutes preparation.</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1 sm:col-span-2 md:col-span-1">
+                  <strong className="block text-xs font-bold text-[var(--fg-primary)]">9. FGT (Final Group Task)</strong>
+                  <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Full group reunites for one final complex obstacle before completion.</p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[var(--canvas-border-subtle)] text-xs font-mono text-[var(--gold-accent)]">
+                Assessor Objective: Evaluates practical intelligence, teamwork, dynamic courage, and social effectiveness in physical field action.
+              </div>
             </div>
 
-            {/* ============================================================ */}
-            {/* PARALLEL TRACK: PERSONAL INTERVIEW (KARMA)                   */}
-            {/* ============================================================ */}
-            <div className="relative pt-6">
-              
-              {/* Node Badge (Desktop) */}
-              <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 top-6 w-10 h-10 rounded-full bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] items-center justify-center text-[var(--primary-accent)] shadow-md z-10 font-mono text-xs font-bold">
-                <UserCheck className="w-4 h-4 text-[var(--gold-accent)]" />
+          </div>
+
+          {/* ============================================================ */}
+          {/* FLOWING CONDUIT: DAY 03-04 -> PERSONAL INTERVIEW             */}
+          {/* ============================================================ */}
+          <VerticalConduit height={60} label="Parallel Evaluation Track" />
+
+          {/* ============================================================ */}
+          {/* PARALLEL TRACK: DAY 02 TO 04 — PERSONAL INTERVIEW            */}
+          {/* ============================================================ */}
+          <div className="relative max-w-4xl mx-auto">
+            
+            {/* Milestone Badge Header */}
+            <div className="flex items-center justify-center mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] shadow-sm font-mono text-xs font-bold text-[var(--primary-accent)]">
+                <UserCheck className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
+                <span>DAY 02 TO 04: PERSONAL INTERVIEW (PARALLEL TRACK)</span>
               </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                
-                {/* Left: Summary Card */}
-                <div className="lg:col-span-5 lg:text-right space-y-3">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--primary-accent)]">
-                    <UserCheck className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
-                    <span>DAY 02 - 04: PERSONAL INTERVIEW</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)]">
-                    Personal Interview (Vacha & Karma)
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed">
-                    A 45-to-90 minute deep, one-on-one dialogue with the Interviewing Officer (President or Deputy President of the board). The IO cross-examines your entire life journey mapped in your PIQ Form 107-A.
-                  </p>
-                </div>
-
-                {/* Empty Spacer */}
-                <div className="hidden lg:block lg:col-span-2" />
-
-                {/* Right: Technical Breakdown */}
-                <div className="lg:col-span-5">
-                  <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-5 sm:p-6 shadow-sm space-y-4">
-                    
-                    <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3">
-                      <span className="text-xs font-mono font-bold text-[var(--fg-primary)] flex items-center gap-2">
-                        <UserCheck className="w-4 h-4 text-[var(--gold-accent)]" />
-                        <span>The 5 Comprehensive CIQ Sequences</span>
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] font-semibold">
-                        45 - 90 MINUTES
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5 text-xs text-[var(--fg-secondary)] font-sans">
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[var(--gold-accent)] shrink-0 mt-0.5" />
-                        <span>
-                          <strong>CIQ 1 (Academic Trajectory):</strong> Academic percentage rise/fall, favorite subjects, teachers liked/disliked, sports participated, competitive exams attempted.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[var(--gold-accent)] shrink-0 mt-0.5" />
-                        <span>
-                          <strong>CIQ 2 (Social & Family Relations):</strong> Relationship with parents, siblings, pocket money, financial management, resolution of household disagreements.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[var(--gold-accent)] shrink-0 mt-0.5" />
-                        <span>
-                          <strong>CIQ 3 (Friends & Social Circle):</strong> Type of friends you prefer, disagreements resolved, peer qualities admired, shared hobbies.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[var(--gold-accent)] shrink-0 mt-0.5" />
-                        <span>
-                          <strong>CIQ 4 (Current Affairs & Defense):</strong> In-depth questions on international geopolitics, national issues, Armed Forces weapon systems, ranks, and commands.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[var(--gold-accent)] shrink-0 mt-0.5" />
-                        <span>
-                          <strong>CIQ 5 (Self-Awareness & Motivation):</strong> Real motivations for joining defense, personal strengths, weaknesses worked upon, backup career plans.
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[var(--canvas-border-subtle)] text-[11px] font-mono text-[var(--gold-accent)]">
-                      Assessor Metric: Evaluates authenticity, emotional maturity, moral courage, clarity of thought, and depth of personal life record.
-                    </div>
-
-                  </div>
-                </div>
-
-              </div>
-
             </div>
 
-            {/* ============================================================ */}
-            {/* STAGE 5: THE FINAL BOARD CONFERENCE & RECOMMENDATION         */}
-            {/* ============================================================ */}
-            <div className="relative pt-6">
-              
-              {/* Recommendation Golden Crest Node (Desktop) */}
-              <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 top-6 w-12 h-12 rounded-full bg-[var(--canvas-surface)] border-2 border-emerald-500 items-center justify-center text-emerald-500 shadow-xl z-20 font-mono text-sm font-extrabold">
-                <Award className="w-6 h-6 animate-pulse text-[var(--gold-accent)]" />
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                
-                {/* Left: Detailed Conference Protocol */}
-                <div className="lg:col-span-5 order-2 lg:order-1">
-                  <div className="hud-corner rounded-2xl border-2 border-emerald-500/50 bg-[var(--canvas-surface)] p-5 sm:p-6 shadow-md space-y-4 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-                    <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3">
-                      <span className="text-xs font-mono font-bold text-emerald-500 flex items-center gap-2">
-                        <Award className="w-4 h-4" />
-                        <span>The Grand Assembly & Recommendation</span>
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold border border-emerald-500/30">
-                        FINAL VERDICT
-                      </span>
-                    </div>
-
-                    <div className="space-y-3 text-xs text-[var(--fg-secondary)] font-sans">
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>Uniformed Board Assembly:</strong> All assessors (President, Psychologist, GTOs, Technical Officers) sit in formal dress uniform around the horseshoe table.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>1-to-5 Min Interaction:</strong> Candidate enters, salutes, and answers routine questions about stay, food, friends made, or border-case clarification questions.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>Cross-Mapping 15 OLQs:</strong> The 3 independent techniques (Manasa, Vacha, Karmana) are compared. If candidate meets minimum factor thresholds across techniques, recommendation is confirmed.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>The Plus Sign (+) Earned:</strong> Roll call of recommended chest numbers announced by the Technical Officer. Recommended candidates remain for Special Medical Board (SMB).
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="pt-3 border-t border-[var(--canvas-border-subtle)] flex items-center justify-between text-xs font-mono">
-                      <span className="text-[var(--fg-muted)]">Onward Progression:</span>
-                      <span className="text-emerald-500 font-bold">Special Medical Board (SMB) → Merit List</span>
-                    </div>
-
-                  </div>
-                </div>
-
-                {/* Empty Spacer */}
-                <div className="hidden lg:block lg:col-span-2 order-1 lg:order-2" />
-
-                {/* Right: Summary Card */}
-                <div className="lg:col-span-5 order-1 lg:order-3 space-y-3">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-500">
-                    <Award className="w-3.5 h-3.5" />
-                    <span>DAY 05: THE FINAL BOARD CONFERENCE</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)]">
-                    The Recommendation & The Plus Sign
+            {/* Stage Card */}
+            <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-sm space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+                <div>
+                  <span className="text-[10px] font-mono text-[var(--fg-muted)] uppercase tracking-wider block">
+                    STAGE-2 ONE-ON-ONE DIALOGUE
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)] font-sans">
+                    Interviewing Officer (IO) Chamber
                   </h3>
-                  <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed">
-                    The culmination of your 5-day assessment. Here, the three independent assessors synthesize their separate evaluations to determine whether you possess the trainable officer spark.
-                  </p>
                 </div>
-
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>45 - 90 MINUTES</span>
+                </div>
               </div>
 
+              <p className="text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed font-sans">
+                A structured one-on-one session with the Board President or Deputy President. The Interviewing Officer cross-examines your life record, intellectual depth, moral integrity, and social background based on your Personal Information Questionnaire (PIQ Form 107-A).
+              </p>
+
+              <div className="space-y-2.5 text-xs text-[var(--fg-secondary)] font-sans">
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                  <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">CIQ 1: Academic Trajectory & Performance</strong>
+                  <span className="text-[11px] text-[var(--fg-muted)]">Percentage rise/fall from 10th to graduation, subjects liked/disliked, favorite teachers, sports participated, competitive exams attempted.</span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                  <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">CIQ 2: Family Relations & Domestic Management</strong>
+                  <span className="text-[11px] text-[var(--fg-muted)]">Relationship with parents and siblings, occupation details, pocket money allocation, financial planning, resolving household disagreements.</span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                  <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">CIQ 3: Friends & Social Interactions</strong>
+                  <span className="text-[11px] text-[var(--fg-muted)]">Type of friends preferred, peer qualities admired, shared leisure activities, how disagreements with friends were resolved.</span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                  <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">CIQ 4: General Awareness & Defense Knowledge</strong>
+                  <span className="text-[11px] text-[var(--fg-muted)]">International geopolitics, national socioeconomic issues, Armed Forces weapon systems, ranks, commands, and defense structure.</span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                  <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">CIQ 5: Self-Awareness & Motivation</strong>
+                  <span className="text-[11px] text-[var(--fg-muted)]">Authentic reasons for choosing defense forces, personal strengths, weaknesses actively worked upon, and backup career plans.</span>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[var(--canvas-border-subtle)] text-xs font-mono text-[var(--gold-accent)]">
+                Assessor Objective: Evaluates authenticity, emotional maturity, moral courage, clarity of thought, and depth of personal life record.
+              </div>
+            </div>
+
+          </div>
+
+          {/* ============================================================ */}
+          {/* FLOWING CONDUIT: PERSONAL INTERVIEW -> DAY 05                */}
+          {/* ============================================================ */}
+          <VerticalConduit height={60} label="Advancement to Final Conference" />
+
+          {/* ============================================================ */}
+          {/* STAGE 5: DAY 05 — THE FINAL BOARD CONFERENCE & RECOMMENDATION*/}
+          {/* ============================================================ */}
+          <div className="relative max-w-4xl mx-auto">
+            
+            {/* Milestone Badge Header */}
+            <div className="flex items-center justify-center mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 shadow-sm font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <Award className="w-4 h-4" />
+                <span>DAY 05: THE FINAL BOARD CONFERENCE & RECOMMENDATION</span>
+              </div>
+            </div>
+
+            {/* Grand Finale Card */}
+            <div className="hud-corner rounded-2xl border-2 border-emerald-500/60 bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-md space-y-5 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+                <div>
+                  <span className="text-[10px] font-mono text-emerald-500 font-bold uppercase tracking-wider block">
+                    FINAL ASSESSMENT SYNTHESIS
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)] font-sans">
+                    The Grand Assembly & Recommendation Verdict
+                  </h3>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold border border-emerald-500/30 self-start sm:self-auto">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>FINAL VERDICT</span>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed font-sans">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Uniformed Board Assembly:</strong> All assessors (President, Psychologist, GTOs, Technical Officers) sit in formal service dress uniform around the conference table.
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Candidate Interaction (1 to 5 Minutes):</strong> The candidate enters, salutes the President, and answers brief questions regarding their stay, food, or border-case clarification questions.
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Cross-Matching the 15 OLQs:</strong> The independent evaluations from the Psychologist, Interviewing Officer, and Group Testing Officer are compared. When the candidate meets required factor thresholds, recommendation is confirmed.
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>The Plus Sign (+) Earned:</strong> The Technical Officer reads out the recommended chest numbers. Recommended candidates proceed immediately to the Special Medical Board (SMB).
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] flex flex-col sm:flex-row items-center justify-between text-xs font-mono gap-3">
+                <span className="text-[var(--fg-muted)]">Onward Progression:</span>
+                <span className="text-emerald-500 font-bold">
+                  Special Medical Board (SMB) → All-India Merit List → Academy Joining
+                </span>
+              </div>
             </div>
 
           </div>

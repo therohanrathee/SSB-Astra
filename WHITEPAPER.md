@@ -19,12 +19,12 @@ Aspirants require comprehensive, cross-disciplinary preparation covering the ful
    * **CSSS (Computerised Stage-1 Selection System):** ~70 timed cognitive items (Working memory, space and form perception, auditory discrimination, perceptual speed, verbal reasoning).
    * **OPAM (Objective Personality Assessment Measure):** ~120 psychometric items mapping the 15 OLQs with consistency & Lie/Social Desirability checks.
    * **Legacy / Transition Module:** Traditional OIR paper booklet simulations + PPDT picture perception and story timing.
-2. **Stage-2 Psychological Series (Manso Vacha):**
+2. **Stage-2 Psychological Series (Psychological Assessment):**
    * **TAT (Thematic Apperception Test):** 11 ambiguous slides + 1 blank slide (4 minutes per story).
    * **WAT (Word Association Test):** 60 rapid-fire words (15 seconds per word).
    * **SRT (Situation Reaction Test):** 60 practical life/military dilemmas (30 minutes).
    * **SD (Self-Description Test):** 5-paragraph reflective self-assessment (Parents, Teachers, Friends, Self, Goals).
-3. **Stage-2 GTO Ground Series (Karmana):**
+3. **Stage-2 GTO Ground Series (Group Testing Officer Tasks):**
    * **GPE (Group Planning Exercise):** Tactical situation maps, scale calculations, multi-priority crisis response, and plan drafting.
    * **PGT / HGT / Command Task Theory:** Mechanics of cantilever, fulcrum, tying rope, and bridging techniques.
    * **Lecturette & GD Topics:** Current defense & geopolitical intelligence feeds.
@@ -108,8 +108,8 @@ flowchart TD
       - Future-ready gender architecture: When `gender` is added in PIQ completion, will automatically unlock *"Gentleman"* (male) or *"Lady"* (female).
     - Built the 3 primary selection assessment suites as prominent cards:
       1. **Screening (Day 01):** CSSS cognitive micro-timers (~70 Qs), OPAM psychometrics (~120 Qs), and legacy OIR/PPDT mode.
-      2. **Psychology (Day 02):** Manso Vacha suite covering TAT (4-min slides), WAT (15s words), SRT, and SD.
-      3. **GTO (Day 03 & 04):** Karmana ground series featuring GPE tactical sand models, PGT/HGT bridging physics, and Lecturette intelligence.
+      2. **Psychology (Day 02):** Psychological suite covering TAT (4-min slides), WAT (15s words), SRT, and SD.
+      3. **GTO (Day 03 & 04):** Ground series featuring GPE tactical sand models, PGT/HGT bridging physics, and Lecturette intelligence.
   - Zero build errors, fully type-checked with TypeScript and Next.js 16.
 - [x] **Phase 3.5: PIQ Dossier Architecture, AI Multimodal Engine & UI Overhaul (COMPLETED & VERIFIED)**
   - **Comprehensive DIPR Form 107-A Analysis:** Analyzed official DIPR Questionnaire No. 107-A (Revised) structure across both Page 1 and Page 2 (14 distinct items, 4 complex nested matrices: Family, Education, Sports, Previous SSB attempts).
@@ -333,7 +333,7 @@ flowchart TD
       - *Day 02*: Stage-2 Psychology (TAT 11+1 slides, WAT 60 words @ 15s, SRT 60 scenarios @ 30m, SD 5 paragraphs).
       - *Day 03-04*: Stage-2 GTO Outdoor Ground Series (GD, GPE sand model, PGT cantilevers, HGT, IOT 10 obstacles, Command Task, Snake Race, Lecturette, FGT).
       - *Day 02-04*: Personal Interview (CIQ 1 to 5 sequences, PIQ Form 107-A cross-examination, military/current affairs).
-      - *Day 05*: The Final Board Conference, 15 OLQ cross-synthesis across Manasa, Vacha, Karmana, roll call of recommended chest numbers, and Special Medical Board (SMB) progression.
+      - *Day 05*: The Final Board Conference, 15 OLQ cross-synthesis across the three independent techniques (Psychological, Interview, Ground Tasks), roll call of recommended chest numbers, and Special Medical Board (SMB) progression.
     - **App Feature Weaponry Suite (`SSBPlatformFeatures.tsx`):** Highlighted at the bottom of the journey, demonstrating how SSB Astra equips candidates for each specific day of the gauntlet.
     - **Component Architecture:** Added `SSBHero.tsx`, `SSBProcessJourney.tsx`, and `SSBPlatformFeatures.tsx`; refreshed `Navbar.tsx`, `FAQ.tsx`, `Footer.tsx`, and `src/app/page.tsx`.
   - **Next Agent Handoff:** Phase 5, Dashboard Refinements, and Master Homepage Redesign are complete and verified with 0 errors across all routes. Next agent should pick up **Phase 6: Stage-2 Psychology Suite (TAT, WAT, SRT, SD)**.

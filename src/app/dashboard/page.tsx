@@ -258,7 +258,7 @@ export default function DashboardPage() {
     const activityMap: Record<typeof moduleKey, { label: string; badge: string }> = {
       interview: { label: "Stage-2 Interview Wing", badge: "IO DRILL IN PROGRESS" },
       screening: { label: "Stage-1 Screening Wing", badge: "CSSS COGNITIVE BATTERY" },
-      psychology: { label: "Stage-2 Psychology Lab", badge: "MANSO VACHA DRILL" },
+      psychology: { label: "Stage-2 Psychology Lab", badge: "STAGE-2 PSYCHOLOGY" },
       gto: { label: "Stage-2 GTO Ground Tasks", badge: "TACTICAL SAND MODEL" }
     };
 
@@ -1258,7 +1258,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-[var(--military-olive)]" />
                   <span className="text-sm font-extrabold tracking-wide">
-                    STAGE-2 PSYCHOLOGY LAB (MANSO VACHA)
+                    STAGE-2 PSYCHOLOGY LABORATORY
                   </span>
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[var(--military-olive)]/15 text-[var(--military-olive)]">
@@ -1337,7 +1337,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2">
                   <Compass className="w-5 h-5 text-[var(--gold-accent)]" />
                   <span className="text-sm font-extrabold tracking-wide">
-                    STAGE-2 GTO GROUND SERIES (KARMANA)
+                    STAGE-2 GTO GROUND TESTING SERIES
                   </span>
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[var(--gold-accent)]/15 text-[var(--gold-accent)]">

@@ -10,7 +10,7 @@ const faqs = [
   },
   {
     q: "How do the 3 assessors (Psychologist, GTO, Interviewing Officer) evaluate candidates independently?",
-    a: "The Services Selection Board utilizes the classical principle of Manasa (Mind), Vacha (Word/Speech), and Karmana (Action). The Psychologist tests your subconscious projection in writing (TAT, WAT, SRT, SD) without speaking to you; the Interviewing Officer evaluates your conscious life history, moral character, and intellectual clarity in a one-on-one dialogue (PIQ, CIQs); and the Group Testing Officer evaluates your real physical and group dynamics on the obstacle ground. Each assessor marks you across the 15 Officer Like Qualities (OLQs) independently before meeting at the Day 5 Final Board Conference.",
+    a: "The Services Selection Board evaluates candidates across three independent testing techniques: Psychological Assessment (written subconscious projection), Personal Interview (conscious life history and character dialogue), and Group Testing (outdoor teamwork and physical problem solving). The Psychologist tests your subconscious projection in writing (TAT, WAT, SRT, SD) without speaking to you; the Interviewing Officer evaluates your conscious life history, moral character, and intellectual clarity in a one-on-one dialogue (PIQ, CIQs); and the Group Testing Officer evaluates your real physical and group dynamics on the obstacle ground. Each assessor marks you across the 15 Officer Like Qualities (OLQs) independently before meeting at the Day 5 Final Board Conference.",
   },
   {
     q: "Is there any 'right' or 'wrong' perspective or story theme in PPDT and TAT?",
