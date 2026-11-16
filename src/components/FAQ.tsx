@@ -5,24 +5,28 @@ import { ChevronDown, HelpCircle, ShieldCheck } from "lucide-react";
 
 const faqs = [
   {
-    q: "Is the new CSSS and OPAM process officially implemented in all SSB boards?",
-    a: "The system was designed and validated by DIPR (DRDO). The Indian Armed Forces have conducted extensive pilot batches and phased parallel trials across multiple boards (including 1 AFSB Dehradun, 3 AFSB Gandhinagar, SCS Bhopal, and SCC Allahabad). While traditional PPDT is still encountered in some centers, transition toward full digital screening is ongoing. Our simulator prepares you for both.",
+    q: "How does the Day 1 Screening split work between the Legacy (OIR+PPDT) and New DIPR (CSSS+OPAM) systems?",
+    a: "The Legacy System (OIR booklets + PPDT picture perception & group discussion) remains the active operational standard across all Selection Centres in India. Simultaneously, the New Computerised System (CSSS cognitive micro-timers + OPAM psychometrics), developed by DRDO's Defence Institute of Psychological Research (DIPR), is being administered in trial batches at select computer labs (e.g. 1 AFSB, 24 SSB). SSB Astra provides realistic simulators for both systems so candidates are 100% prepared regardless of board allocation.",
   },
   {
-    q: "Why are per-question timers (16 to 30 seconds) enforced in CSSS?",
-    a: "Unlike civilian competitive exams where candidates can skip and return, the Armed Forces specifically assess rapid cognitive processing, spatial orientation under stress, and decisiveness. If a candidate cannot solve a problem within 20 seconds, it reflects hesitation in high-pressure operational environments.",
+    q: "How do the 3 assessors (Psychologist, GTO, Interviewing Officer) evaluate candidates independently?",
+    a: "The Services Selection Board utilizes the classical principle of Manasa (Mind), Vacha (Word/Speech), and Karmana (Action). The Psychologist tests your subconscious projection in writing (TAT, WAT, SRT, SD) without speaking to you; the Interviewing Officer evaluates your conscious life history, moral character, and intellectual clarity in a one-on-one dialogue (PIQ, CIQs); and the Group Testing Officer evaluates your real physical and group dynamics on the obstacle ground. Each assessor marks you across the 15 Officer Like Qualities (OLQs) independently before meeting at the Day 5 Final Board Conference.",
   },
   {
-    q: "What is the Lie Scale in the OPAM psychometric test?",
-    a: "The Lie Scale (Social Desirability Scale) is a psychological mechanism embedded in OPAM to catch candidates who try to portray an unrealistically virtuous persona (e.g., claiming they 'never get angry' or 'have never broken any rule'). Choosing artificially perfect responses raises your Lie score and can cause rejection.",
+    q: "Is there any 'right' or 'wrong' perspective or story theme in PPDT and TAT?",
+    a: "No. Assessors explicitly emphasize that no perspective or theme is inherently right or wrong. What assessors evaluate is how you perceive situations, structure solutions, and exhibit constructive action. Rote coaching, forcing artificial military heroes or tragic accidents onto neutral pictures, and unearned 'wishful thinking' endings raise red flags. Natural, realistic, and positive initiative is what earns recommendations.",
   },
   {
-    q: "Do I really need headphones for the screening test?",
-    a: "Yes! In the real CSSS battery at the selection center, candidates are issued headphones for the Auditory Discrimination subtest to evaluate phonetic comprehension, tone differentiation, and signal isolation under radio noise. Our platform's audio calibration tool tests your headphones before every mock drill.",
+    q: "Why are per-question micro-timers (16 to 30 seconds) enforced in CSSS?",
+    a: "Unlike civilian competitive exams where candidates can skip and return, the Armed Forces specifically assess rapid cognitive processing velocity, spatial orientation under stress, and split-second decisiveness. If a candidate cannot resolve a spatial cube rotation or sound differentiation within 20 seconds, it indicates hesitation under high-tempo operational environments.",
   },
   {
-    q: "Will this platform also support candidates preparing for traditional PPDT?",
-    a: "Yes. In Phase 2 and 3, our platform includes both the Digital Mode (CSSS + OPAM) and a Transition Mode (OIR Booklet Practice + PPDT Picture Story Writing & Narration Timer), ensuring 100% coverage no matter which board you are summoned to.",
+    q: "What is the Lie Scale / Saint Trap in the OPAM psychometric test?",
+    a: "The Lie Scale (Social Desirability Scale) is an embedded psychological mechanism designed by DRDO to catch candidates who attempt to portray an artificially perfect or coached persona (e.g., claiming they 'never get angry', 'have never told a lie', or 'never procrastinate'). Selecting unrealistically virtuous responses raises your Lie score and can disqualify you from Stage-1 screening.",
+  },
+  {
+    q: "How does SSB Astra prepare candidates for the complete 5-day gauntlet?",
+    a: "SSB Astra provides precision-calibrated digital simulators covering every stage: AI PIQ Form 107-A validation and IO CIQ question forecasting, digitized OIR booklets with official DIPR 1-5 rating benchmarks, physical PPDT & TAT timers with mobile QR photo upload and psychological diagnostics, real-time Web Audio CSSS synthesizer batteries, interactive sand-model GPE crisis solvers, and rapid-fire interview audio drills.",
   },
 ];
 
@@ -34,19 +38,20 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" className="py-24 sm:py-32 border-t border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)]">
+    <section id="faq" className="py-24 sm:py-32 border-b border-[var(--canvas-border)] bg-[var(--canvas-bg)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold uppercase tracking-wider bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] border border-[var(--service-badge-border)]">
-            Intelligence & Briefing
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold uppercase tracking-wider bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] border border-[var(--service-badge-border)] shadow-xs">
+            <HelpCircle className="w-3.5 h-3.5 text-[var(--primary-accent)]" />
+            <span>Assessor Intelligence & FAQ</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[var(--fg-primary)] tracking-tight">
             Frequently Asked Questions
           </h2>
-          <p className="text-sm sm:text-base text-[var(--fg-secondary)]">
-            Everything you need to know about the modern computerized screening system and our simulator.
+          <p className="text-sm sm:text-base text-[var(--fg-secondary)] max-w-xl mx-auto">
+            Essential clarity on the 5-day selection science, the Stage-1 screening bifurcation, and assessor evaluation parameters.
           </p>
         </div>
 
@@ -57,14 +62,14 @@ export default function FAQ() {
             return (
               <div
                 key={idx}
-                className="hud-corner rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] overflow-hidden shadow-sm transition-all"
+                className="hud-corner rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] overflow-hidden shadow-xs transition-all hover:border-[var(--primary-accent)]/50"
               >
                 <button
                   onClick={() => toggle(idx)}
-                  className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 font-semibold text-[var(--fg-primary)] text-sm sm:text-base hover:text-[var(--primary-accent)] transition-colors"
+                  className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 font-semibold text-[var(--fg-primary)] text-sm sm:text-base hover:text-[var(--primary-accent)] transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-3">
-                    <HelpCircle className="w-4 h-4 text-[var(--primary-accent)] shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--primary-accent)] shrink-0" />
                     <span>{faq.q}</span>
                   </span>
                   <ChevronDown
@@ -75,7 +80,7 @@ export default function FAQ() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed border-t border-[var(--canvas-border-subtle)] pt-4 bg-[var(--canvas-surface-subtle)]/40">
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed border-t border-[var(--canvas-border-subtle)] pt-4 bg-[var(--canvas-surface-subtle)]/50 font-sans">
                     {faq.a}
                   </div>
                 )}

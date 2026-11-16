@@ -320,7 +320,23 @@ flowchart TD
     - Removed "All 4 Wings" segmented filter; established direct 4 Day-Wise classifications (`Day 1: Screening`, `Day 2: Psychology`, `Day 3-4: GTO`, `Day 2-4: Interview`).
     - Completely stripped promotional feature copy (e.g. "CBT Exam Mode", "QR Code Mobile Sync", "4-Min Strict Buzzer", "Printable Sheet") across Dashboard and Screening Hub.
     - Re-grounded all module cards strictly in candidate expectations and official assessor evaluation objectives (emphasizing that in PPDT no perspective is right or wrong, but rather how candidates think, structure solutions, and exhibit constructive initiative).
-  - **Next Agent Handoff:** Phase 5 and Dashboard Refinements are complete and verified with 0 errors. Next agent should pick up **Phase 6: Stage-2 Psychology Suite (TAT, WAT, SRT, SD)**.
+  - **Complete Homepage Redesign (Process-Centric & Flowing Vein Aesthetic):**
+    - Redesigned the homepage from scratch around candidate education and authentic SSB process transparency rather than promotional app feature pitches.
+    - Implemented the **Flowing Vein Aesthetic**: continuous scroll-driven SVG spine utilizing Framer Motion's `useScroll` and `useSpring`, pulsing in military cyan/emerald/gold.
+    - **Stage-1 Screening Bifurcation:** The central vein physically forks into two parallel streams:
+      1. *Branch A (Active Operational Standard)*: Legacy OIR verbal & non-verbal booklets + PPDT (30s picture, 1m box, 4m story, 1m individual narration, 10-15m group discussion).
+      2. *Branch B (New DIPR Digital Battery)*: CSSS cognitive engine (16-30s micro-timers, headphone audio, flash memory, spatial folding) + OPAM psychometrics (15 OLQs, forced-choice pairs, Lie Scale).
+    - **Convergence Gate:** The two veins gracefully fuse into the *Screen-In Junction* (Tri-assessor conference & permanent chest numbers).
+    - **Full 5-Day Gauntlet Serial Progression:**
+      - *Day 00*: Arrival, MCO reception, document verification, chest number allocation, Joint Director opening address.
+      - *Day 01*: Stage-1 Screening Battery (Split pathway).
+      - *Day 02*: Stage-2 Psychology (TAT 11+1 slides, WAT 60 words @ 15s, SRT 60 scenarios @ 30m, SD 5 paragraphs).
+      - *Day 03-04*: Stage-2 GTO Outdoor Ground Series (GD, GPE sand model, PGT cantilevers, HGT, IOT 10 obstacles, Command Task, Snake Race, Lecturette, FGT).
+      - *Day 02-04*: Personal Interview (CIQ 1 to 5 sequences, PIQ Form 107-A cross-examination, military/current affairs).
+      - *Day 05*: The Final Board Conference, 15 OLQ cross-synthesis across Manasa, Vacha, Karmana, roll call of recommended chest numbers, and Special Medical Board (SMB) progression.
+    - **App Feature Weaponry Suite (`SSBPlatformFeatures.tsx`):** Highlighted at the bottom of the journey, demonstrating how SSB Astra equips candidates for each specific day of the gauntlet.
+    - **Component Architecture:** Added `SSBHero.tsx`, `SSBProcessJourney.tsx`, and `SSBPlatformFeatures.tsx`; refreshed `Navbar.tsx`, `FAQ.tsx`, `Footer.tsx`, and `src/app/page.tsx`.
+  - **Next Agent Handoff:** Phase 5, Dashboard Refinements, and Master Homepage Redesign are complete and verified with 0 errors across all routes. Next agent should pick up **Phase 6: Stage-2 Psychology Suite (TAT, WAT, SRT, SD)**.
 - [ ] **Phase 6: Stage-2 Psychology Suite (TAT, WAT, SRT, SD)**
   - Slide projection timers, auto-advancing WAT words, SRT response recorder.
 - [ ] **Phase 7: GTO Tactical Planning (GPE)**

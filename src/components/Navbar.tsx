@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Sun, Moon, Terminal, Award, HelpCircle, LayoutDashboard, UserCheck } from "lucide-react";
+import { Sun, Moon, Terminal, Award, HelpCircle, LayoutDashboard, UserCheck, Compass } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -81,25 +81,26 @@ export default function Navbar() {
         {/* Navigation Links */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           <a
-            href="#journey"
+            href="#ssb-journey"
+            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
+          >
+            <Compass className="w-4 h-4 text-[var(--gold-accent)]" />
+            <span>5-Day SSB Journey</span>
+          </a>
+          <a
+            href="#features"
+            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
+          >
+            <Award className="w-4 h-4 text-[var(--primary-accent)]" />
+            <span>Simulator Suites</span>
+          </a>
+          <Link
+            href="/screening"
             className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
           >
             <Terminal className="w-4 h-4" />
-            <span>Process Roadmap</span>
-          </a>
-          <a
-            href="#comparison"
-            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors"
-          >
-            Old PPDT vs New System
-          </a>
-          <a
-            href="#subtests"
-            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
-          >
-            <Award className="w-4 h-4" />
-            <span>CSSS & OPAM Tests</span>
-          </a>
+            <span>Screening Hub</span>
+          </Link>
           <a
             href="#faq"
             className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
