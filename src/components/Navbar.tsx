@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Sun, Moon, Terminal, Award, HelpCircle, LayoutDashboard, UserCheck, Compass } from "lucide-react";
+import { Sun, Moon, Terminal, Award, HelpCircle, LayoutDashboard, Compass } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import { supabase } from "@/lib/supabaseClient";
+import { smoothScrollToId } from "@/lib/scrollUtils";
 
 export default function Navbar() {
   const [isDark, setIsDark] = useState(true);
@@ -15,21 +16,23 @@ export default function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
-    // Initial check for theme
-    const isDocDark = document.documentElement.classList.contains("dark");
-    setIsDark(isDocDark);
+    // Initial check for theme asynchronously
+    const darkNow = document.documentElement.classList.contains("dark");
+    queueMicrotask(() => setIsDark(darkNow));
 
-    // Check user auth state
     const checkUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       setIsLoggedIn(!!user);
     };
-    checkUser();
+    void checkUser();
 
-    // Listen to auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setIsLoggedIn(!!session?.user);
     });
 
@@ -51,11 +54,18 @@ export default function Navbar() {
     }
   };
 
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    if (document.getElementById(targetId)) {
+      e.preventDefault();
+      smoothScrollToId(targetId);
+    }
+  };
+
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 border-b ${
         scrolled
-          ? "bg-[var(--canvas-bg)]/85 backdrop-blur-md border-[var(--canvas-border)] shadow-md"
+          ? "bg-[var(--canvas-bg)]/95 backdrop-blur-sm border-[var(--canvas-border)] shadow-md"
           : "bg-transparent border-transparent"
       }`}
     >
@@ -78,24 +88,26 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Navigation Links */}
+        {/* Navigation Links (Smooth 350ms JS scroll + direct Auth-Guarded Hub link) */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           <a
             href="#ssb-journey"
-            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
+            onClick={(e) => handleAnchorClick(e, "ssb-journey")}
+            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Compass className="w-4 h-4 text-[var(--gold-accent)]" />
             <span>5-Day SSB Journey</span>
           </a>
           <a
             href="#features"
-            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
+            onClick={(e) => handleAnchorClick(e, "features")}
+            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Award className="w-4 h-4 text-[var(--primary-accent)]" />
             <span>Simulator Suites</span>
           </a>
           <Link
-            href="/screening"
+            href={isLoggedIn ? "/screening" : "/login?next=%2Fscreening"}
             className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
           >
             <Terminal className="w-4 h-4" />
@@ -103,7 +115,8 @@ export default function Navbar() {
           </Link>
           <a
             href="#faq"
-            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5"
+            onClick={(e) => handleAnchorClick(e, "faq")}
+            className="text-[var(--fg-secondary)] hover:text-[var(--primary-accent)] transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <HelpCircle className="w-4 h-4" />
             <span>FAQs</span>
@@ -115,7 +128,7 @@ export default function Navbar() {
           {/* Dual Military Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-[var(--primary-accent)] text-[var(--fg-primary)] transition-colors relative group"
+            className="p-2 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-[var(--primary-accent)] text-[var(--fg-primary)] transition-colors relative group cursor-pointer"
             title={
               isDark
                 ? "Current: Army Camo Olive (Dark). Switch to Air Force Blue (Light)"

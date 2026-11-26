@@ -38,6 +38,7 @@ import {
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
 import { supabase } from "@/lib/supabaseClient";
+import { clearCandidateLocalState, syncActiveUserStorage } from "@/lib/authClient";
 
 // --- Types for Structured PIQ (DIPR Questionnaire No. 107-A) ---
 export interface PiqAssessment {
@@ -240,6 +241,7 @@ const INITIAL_PIQ_DATA: PiqFormData = {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const [authReady, setAuthReady] = useState(false);
   const [activeTab, setActiveTab] = useState<"personal" | "residence" | "family_edu" | "activities">("personal");
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
@@ -328,209 +330,229 @@ export default function ProfilePage() {
 
   // 1. Load User Profile from Supabase & Local Cache with Multi-Device Authoritative Sync
   useEffect(() => {
+    let active = true;
+
     async function loadCandidate() {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          setUserId(user.id);
-          setEmail(user.email || "candidate@ssbastra.in");
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
 
-          // Fetch profile row from Supabase
-          const { data, error: dbError } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", user.id)
-            .maybeSingle();
+        if (!active) return;
 
-          if (dbError) {
-            console.warn("[loadCandidate Supabase fetch error]:", dbError);
+        if (!user) {
+          clearCandidateLocalState();
+          router.replace("/login?next=%2Fprofile");
+          return;
+        }
+
+        syncActiveUserStorage(user.id);
+        setUserId(user.id);
+        setEmail(user.email || "");
+
+        // Fetch profile row from Supabase
+        const { data, error: dbError } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (!active) return;
+
+        if (dbError) {
+          console.warn("[loadCandidate Supabase fetch error]:", dbError);
+        }
+
+        if (data) {
+          // A. Safely parse remote piq_data (support JSONB object and stringified JSON)
+          let remotePiqData: Partial<PiqFormData> | null = null;
+          if (data.piq_data) {
+            if (typeof data.piq_data === "object" && data.piq_data !== null) {
+              remotePiqData = data.piq_data;
+            } else if (typeof data.piq_data === "string") {
+              try {
+                remotePiqData = JSON.parse(data.piq_data);
+              } catch (e) {
+                console.warn("Could not parse data.piq_data JSON string:", e);
+              }
+            }
           }
 
-          if (data) {
-            // A. Safely parse remote piq_data (support JSONB object and stringified JSON)
-            let remotePiqData: Partial<PiqFormData> | null = null;
-            if (data.piq_data) {
-              if (typeof data.piq_data === "object" && data.piq_data !== null) {
-                remotePiqData = data.piq_data;
-              } else if (typeof data.piq_data === "string") {
-                try {
-                  remotePiqData = JSON.parse(data.piq_data);
-                } catch (e) {
-                  console.warn("Could not parse data.piq_data JSON string:", e);
-                }
-              }
-            }
-
-            // B. Safely parse remote piq_assessment (support JSONB object and stringified JSON)
-            let remoteAssessment: PiqAssessment | null = null;
-            if (data.piq_assessment) {
-              if (typeof data.piq_assessment === "object" && data.piq_assessment !== null) {
-                remoteAssessment = data.piq_assessment as PiqAssessment;
-              } else if (typeof data.piq_assessment === "string") {
-                try {
-                  remoteAssessment = JSON.parse(data.piq_assessment);
-                } catch (e) {
-                  console.warn("Could not parse data.piq_assessment JSON string:", e);
-                }
-              }
-            }
-
-            // Helper: count how many real dossier fields are populated
-            const countMeaningfulFields = (d?: Partial<PiqFormData> | null): number => {
-              if (!d || typeof d !== "object") return 0;
-              let count = 0;
-              if (d.full_name && d.full_name.trim()) count++;
-              if (d.father_name && d.father_name.trim()) count++;
-              if (d.max_residence_place && d.max_residence_place.trim()) count++;
-              if (d.present_residence_place && d.present_residence_place.trim()) count++;
-              if (d.perm_residence_place && d.perm_residence_place.trim()) count++;
-              if (d.hobbies && d.hobbies.trim()) count++;
-              if (d.extra_curricular && d.extra_curricular.trim()) count++;
-              if (Array.isArray(d.family_members) && d.family_members.length > 0) count += d.family_members.length * 2;
-              if (Array.isArray(d.education_records) && d.education_records.length > 0) count += d.education_records.length * 2;
-              if (Array.isArray(d.sports_records) && d.sports_records.length > 0) count += d.sports_records.length * 2;
-              if (Array.isArray(d.ssb_attempts) && d.ssb_attempts.length > 0) count += d.ssb_attempts.length * 2;
-              return count;
-            };
-
-            const remoteCount = countMeaningfulFields(remotePiqData);
-
-            // Read device local storage
-            let localPiqData: Partial<PiqFormData> | null = null;
-            const cachedPiq = localStorage.getItem("ssb_candidate_piq_data");
-            if (cachedPiq) {
+          // B. Safely parse remote piq_assessment (support JSONB object and stringified JSON)
+          let remoteAssessment: PiqAssessment | null = null;
+          if (data.piq_assessment) {
+            if (typeof data.piq_assessment === "object" && data.piq_assessment !== null) {
+              remoteAssessment = data.piq_assessment as PiqAssessment;
+            } else if (typeof data.piq_assessment === "string") {
               try {
-                localPiqData = JSON.parse(cachedPiq);
-              } catch {
-                localPiqData = null;
+                remoteAssessment = JSON.parse(data.piq_assessment);
+              } catch (e) {
+                console.warn("Could not parse data.piq_assessment JSON string:", e);
               }
             }
-            const localCount = countMeaningfulFields(localPiqData);
-
-            // C. Multi-Device Authoritative Resolution:
-            // 1. If remote database has populated fields, remote Supabase WINS (e.g. candidate uploaded on mobile, opening on desktop).
-            //    We update formData and write it to desktop's localStorage so local cache is in sync.
-            // 2. If remote database is empty but local device has populated fields (e.g. candidate just uploaded on this device),
-            //    local cache wins and auto-heals Supabase.
-            // 3. Fallback to basic profiles record.
-            let resolvedData: PiqFormData;
-
-            if (remoteCount > 0) {
-              resolvedData = {
-                ...INITIAL_PIQ_DATA,
-                ...remotePiqData,
-                full_name: data.full_name || remotePiqData?.full_name || "",
-                target_entry: data.target_entry || remotePiqData?.target_entry || "CDS",
-                dob: normalizeDobForInput(data.dob || remotePiqData?.dob) || "",
-                gender: (data.gender as "male" | "female") || remotePiqData?.gender || "male",
-                education_records: (remotePiqData?.education_records && remotePiqData.education_records.length > 0)
-                  ? remotePiqData.education_records
-                  : DEFAULT_EDUCATION_RECORDS,
-                family_members: remotePiqData?.family_members || [],
-                sports_records: remotePiqData?.sports_records || [],
-                ssb_attempts: remotePiqData?.ssb_attempts || []
-              };
-              setFormData(resolvedData);
-              localStorage.setItem("ssb_candidate_piq_data", JSON.stringify(resolvedData));
-              setHasUploadedData(true);
-            } else if (localCount > 0 && localPiqData) {
-              resolvedData = {
-                ...INITIAL_PIQ_DATA,
-                ...localPiqData,
-                full_name: localPiqData.full_name || data.full_name || "",
-                target_entry: localPiqData.target_entry || data.target_entry || "CDS",
-                dob: normalizeDobForInput(localPiqData.dob || data.dob) || "",
-                gender: (localPiqData.gender as "male" | "female") || (data.gender as "male" | "female") || "male",
-                education_records: (localPiqData.education_records && localPiqData.education_records.length > 0)
-                  ? localPiqData.education_records
-                  : DEFAULT_EDUCATION_RECORDS,
-                family_members: localPiqData.family_members || [],
-                sports_records: localPiqData.sports_records || [],
-                ssb_attempts: localPiqData.ssb_attempts || []
-              };
-              setFormData(resolvedData);
-              setHasUploadedData(true);
-
-              // Auto-heal remote Supabase record with this local data
-              try {
-                await supabase
-                  .from("profiles")
-                  .update({
-                    full_name: resolvedData.full_name,
-                    target_entry: resolvedData.target_entry,
-                    dob: resolvedData.dob ? normalizeDobForInput(resolvedData.dob) : null,
-                    profile_completion_pct: 100,
-                    piq_data: resolvedData,
-                    updated_at: new Date().toISOString()
-                  })
-                  .eq("id", user.id);
-              } catch (healErr) {
-                console.warn("[Auto-heal to Supabase]:", healErr);
-              }
-            } else {
-              resolvedData = {
-                ...INITIAL_PIQ_DATA,
-                full_name: data.full_name || "",
-                target_entry: data.target_entry || "CDS",
-                dob: normalizeDobForInput(data.dob) || "",
-                gender: (data.gender as "male" | "female") || "male",
-                education_records: DEFAULT_EDUCATION_RECORDS
-              };
-              setFormData(resolvedData);
-            }
-
-            // D. Assessment Resolution
-            if (remoteAssessment) {
-              setAssessment(remoteAssessment);
-              setHasUploadedData(true);
-              localStorage.setItem("ssb_candidate_piq_assessment", JSON.stringify(remoteAssessment));
-            } else {
-              const cachedAssessment = localStorage.getItem("ssb_candidate_piq_assessment");
-              if (cachedAssessment) {
-                try {
-                  const parsed = JSON.parse(cachedAssessment);
-                  if (parsed && typeof parsed === "object") {
-                    setAssessment(parsed);
-                    setHasUploadedData(true);
-                  }
-                } catch {
-                  // ignore
-                }
-              }
-            }
-
-            if (data.last_piq_uploaded_at || remoteCount > 0 || remoteAssessment) {
-              setHasUploadedData(true);
-              localStorage.setItem("ssb_candidate_piq_uploaded", "true");
-            }
-            setCompletionPct(data.profile_completion_pct || (remoteAssessment ? 100 : (remoteCount > 0 ? 90 : 30)));
           }
-        } else {
-          // Unauthenticated or demo mode
-          setEmail("cadet@ssbastra.in");
+
+          // Helper: count how many real dossier fields are populated
+          const countMeaningfulFields = (d?: Partial<PiqFormData> | null): number => {
+            if (!d || typeof d !== "object") return 0;
+            let count = 0;
+            if (d.full_name && d.full_name.trim()) count++;
+            if (d.father_name && d.father_name.trim()) count++;
+            if (d.max_residence_place && d.max_residence_place.trim()) count++;
+            if (d.present_residence_place && d.present_residence_place.trim()) count++;
+            if (d.perm_residence_place && d.perm_residence_place.trim()) count++;
+            if (d.hobbies && d.hobbies.trim()) count++;
+            if (d.extra_curricular && d.extra_curricular.trim()) count++;
+            if (Array.isArray(d.family_members) && d.family_members.length > 0) count += d.family_members.length * 2;
+            if (Array.isArray(d.education_records) && d.education_records.length > 0) count += d.education_records.length * 2;
+            if (Array.isArray(d.sports_records) && d.sports_records.length > 0) count += d.sports_records.length * 2;
+            if (Array.isArray(d.ssb_attempts) && d.ssb_attempts.length > 0) count += d.ssb_attempts.length * 2;
+            return count;
+          };
+
+          const remoteCount = countMeaningfulFields(remotePiqData);
+
+          // Read device local storage (already verified as owned by user.id)
+          let localPiqData: Partial<PiqFormData> | null = null;
           const cachedPiq = localStorage.getItem("ssb_candidate_piq_data");
           if (cachedPiq) {
             try {
-              const parsed = JSON.parse(cachedPiq);
-              if (parsed && typeof parsed === "object") {
-                setFormData(prev => ({ ...prev, ...parsed, dob: normalizeDobForInput(parsed.dob) || prev.dob }));
-                if (parsed.full_name || parsed.father_name) {
-                  setHasUploadedData(true);
-                }
-              }
+              localPiqData = JSON.parse(cachedPiq);
             } catch {
-              // ignore
+              localPiqData = null;
             }
           }
+          const localCount = countMeaningfulFields(localPiqData);
+
+          let resolvedData: PiqFormData;
+
+          if (remoteCount > 0) {
+            resolvedData = {
+              ...INITIAL_PIQ_DATA,
+              ...remotePiqData,
+              full_name: data.full_name || remotePiqData?.full_name || "",
+              target_entry: data.target_entry || remotePiqData?.target_entry || "CDS",
+              dob: normalizeDobForInput(data.dob || remotePiqData?.dob) || "",
+              gender: (data.gender as "male" | "female") || remotePiqData?.gender || "male",
+              education_records:
+                remotePiqData?.education_records && remotePiqData.education_records.length > 0
+                  ? remotePiqData.education_records
+                  : DEFAULT_EDUCATION_RECORDS,
+              family_members: remotePiqData?.family_members || [],
+              sports_records: remotePiqData?.sports_records || [],
+              ssb_attempts: remotePiqData?.ssb_attempts || [],
+            };
+            setFormData(resolvedData);
+            localStorage.setItem("ssb_candidate_piq_data", JSON.stringify(resolvedData));
+            setHasUploadedData(true);
+          } else if (localCount > 0 && localPiqData) {
+            resolvedData = {
+              ...INITIAL_PIQ_DATA,
+              ...localPiqData,
+              full_name: localPiqData.full_name || data.full_name || "",
+              target_entry: localPiqData.target_entry || data.target_entry || "CDS",
+              dob: normalizeDobForInput(localPiqData.dob || data.dob) || "",
+              gender:
+                (localPiqData.gender as "male" | "female") ||
+                (data.gender as "male" | "female") ||
+                "male",
+              education_records:
+                localPiqData.education_records && localPiqData.education_records.length > 0
+                  ? localPiqData.education_records
+                  : DEFAULT_EDUCATION_RECORDS,
+              family_members: localPiqData.family_members || [],
+              sports_records: localPiqData.sports_records || [],
+              ssb_attempts: localPiqData.ssb_attempts || [],
+            };
+            setFormData(resolvedData);
+            setHasUploadedData(true);
+
+            try {
+              await supabase
+                .from("profiles")
+                .update({
+                  full_name: resolvedData.full_name,
+                  target_entry: resolvedData.target_entry,
+                  dob: resolvedData.dob ? normalizeDobForInput(resolvedData.dob) : null,
+                  profile_completion_pct: 100,
+                  piq_data: resolvedData,
+                  updated_at: new Date().toISOString(),
+                })
+                .eq("id", user.id);
+            } catch (healErr) {
+              console.warn("[Auto-heal to Supabase]:", healErr);
+            }
+          } else {
+            resolvedData = {
+              ...INITIAL_PIQ_DATA,
+              full_name: data.full_name || "",
+              target_entry: data.target_entry || "CDS",
+              dob: normalizeDobForInput(data.dob) || "",
+              gender: (data.gender as "male" | "female") || "male",
+              education_records: DEFAULT_EDUCATION_RECORDS,
+            };
+            setFormData(resolvedData);
+          }
+
+          if (remoteAssessment) {
+            setAssessment(remoteAssessment);
+            setHasUploadedData(true);
+            localStorage.setItem("ssb_candidate_piq_assessment", JSON.stringify(remoteAssessment));
+          } else {
+            const cachedAssessment = localStorage.getItem("ssb_candidate_piq_assessment");
+            if (cachedAssessment) {
+              try {
+                const parsed = JSON.parse(cachedAssessment);
+                if (parsed && typeof parsed === "object") {
+                  setAssessment(parsed);
+                  setHasUploadedData(true);
+                }
+              } catch {
+                // ignore
+              }
+            }
+          }
+
+          if (data.last_piq_uploaded_at || remoteCount > 0 || remoteAssessment) {
+            setHasUploadedData(true);
+            localStorage.setItem("ssb_candidate_piq_uploaded", "true");
+          }
+
+          const computedPct = Math.max(
+            data.profile_completion_pct || 30,
+            remoteAssessment ? 100 : remoteCount > 0 || localCount > 0 ? 90 : 30
+          );
+          setCompletionPct(computedPct);
         }
+
+        setAuthReady(true);
       } catch (err) {
         console.error("Failed to load cadet profile:", err);
+        if (active) {
+          clearCandidateLocalState();
+          router.replace("/login?next=%2Fprofile");
+        }
       } finally {
         isInitialLoadedRef.current = true;
       }
     }
-    loadCandidate();
-  }, []);
+
+    void loadCandidate();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session?.user) {
+        clearCandidateLocalState();
+        router.replace("/login?next=%2Fprofile");
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [router]);
 
   // Update Field Helper
   const updateField = <K extends keyof PiqFormData>(field: K, value: PiqFormData[K]) => {
@@ -1224,6 +1246,15 @@ export default function ProfilePage() {
 
     return () => clearTimeout(timer);
   }, [formData, assessment, userId, hasUploadedData]);
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-military-grid flex flex-col items-center justify-center font-mono text-xs text-[var(--fg-muted)] gap-3">
+        <CrossedSwords className="w-8 h-8 text-[var(--primary-accent)] animate-pulse" />
+        <span className="tracking-widest uppercase">AUTHENTICATING CANDIDATE DOSSIER...</span>
+      </div>
+    );
+  }
 
   // Render the Intake Section (Blank form download + AI scan)
   // Supports hero layout (compact = false) or compact sidebar layout (compact = true)

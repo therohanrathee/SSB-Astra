@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col bg-[var(--canvas-bg)] text-[var(--fg-primary)]">
+    <main className="min-h-screen flex flex-col text-[var(--fg-primary)]">
       <Navbar />
       <SSBHero />
       <SSBProcessJourney />

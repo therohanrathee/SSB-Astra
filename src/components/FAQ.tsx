@@ -38,7 +38,7 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" className="py-24 sm:py-32 border-b border-[var(--canvas-border)] bg-[var(--canvas-bg)]">
+    <section id="faq" className="scroll-mt-16 py-24 sm:py-32 border-b border-[var(--canvas-border)] bg-[var(--canvas-bg)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}

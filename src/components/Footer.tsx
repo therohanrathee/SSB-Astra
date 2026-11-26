@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Terminal, ArrowRight, CheckCircle2, Award } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import Link from "next/link";
+import { smoothScrollToId } from "@/lib/scrollUtils";
 
 export default function Footer() {
   return (
@@ -28,12 +29,13 @@ export default function Footer() {
               <span>Launch Candidate HQ</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <a
-              href="#ssb-journey"
+            <button
+              type="button"
+              onClick={() => smoothScrollToId("ssb-journey")}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:bg-[var(--canvas-surface-subtle)] text-[var(--fg-primary)] transition-all cursor-pointer active:scale-95"
             >
               <span>Back to Top of Journey ↑</span>
-            </a>
+            </button>
           </div>
         </div>
       </div>

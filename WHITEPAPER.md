@@ -338,7 +338,12 @@ flowchart TD
       - *Day 02-04*: Personal Interview (CIQ 1 to 5 sequences, PIQ Form 107-A cross-examination, military/current affairs).
       - *Day 05*: The Final Board Conference, 15 OLQ cross-synthesis across the three independent techniques (Psychological, Interview, Ground Tasks), roll call of recommended chest numbers, and Special Medical Board (SMB) progression.
     - **App Feature Weaponry Suite (`SSBPlatformFeatures.tsx`):** Highlighted at the bottom of the journey, demonstrating how SSB Astra equips candidates for each specific day of the gauntlet.
-    - **Component Architecture:** Added `SSBHero.tsx`, `SSBProcessJourney.tsx`, and `SSBPlatformFeatures.tsx`; refreshed `Navbar.tsx`, `FAQ.tsx`, `Footer.tsx`, and `src/app/page.tsx`.
+    - **Component Architecture:** Added `SSBHero.tsx`, `InteractiveGridBackground.tsx`, `SSBProcessJourney.tsx`, `SSBPlatformFeatures.tsx`, `AuthGuard.tsx`, `src/lib/authClient.ts`, and `src/lib/scrollUtils.ts`; refreshed `Navbar.tsx`, `FAQ.tsx`, `Footer.tsx`, and `src/app/page.tsx`.
+  - **Authentication Isolation, Interactive Hero Grid & Smooth Scrolling Optimization:**
+    - **Strict Route Protection (`AuthGuard` & `src/app/screening/layout.tsx`):** Protected `/dashboard`, `/profile`, `/screening`, `/screening/oir`, `/screening/ppdt`, `/screening/csss/*`, and `/screening/opam/*` against unauthenticated access, redirecting cleanly to `/login?next=...` (excluding `/screening/ppdt/mobile-upload` for phone QR scans).
+    - **Session-Scoped Cache Integrity (`src/lib/authClient.ts`):** Eliminated hardcoded demo fallbacks (`demo-officer` / `Cadet Aspirant`) in `/dashboard` and `/profile`; `signOutCandidate` purges user-specific `localStorage` caches on logout, and `syncActiveUserStorage(userId)` automatically isolates caches per authenticated account ID so data from previous logins never leaks across sessions.
+    - **60fps Interactive Hero Graph (`InteractiveGridBackground.tsx`):** Added visible base & sector military coordinate grids across Hero with GPU-composited radial cursor spotlight lighting nearby graph lines dynamically via CSS custom properties (`--gx`, `--gy`) with zero React re-renders.
+    - **Scroll & Anchor Performance:** Replaced heavy `blur-[140px..220px]` compositor filters with lightweight CSS radial gradients and added fast eased `smoothScrollToId` (~320ms) across homepage navigation links.
   - **Next Agent Handoff:** Phase 5, Dashboard Refinements, and Master Homepage Redesign are complete and verified with 0 errors across all routes. Next agent should pick up **Phase 6: Stage-2 Psychology Suite (TAT, WAT, SRT, SD)**.
 - [ ] **Phase 6: Stage-2 Psychology Suite (TAT, WAT, SRT, SD)**
   - Slide projection timers, auto-advancing WAT words, SRT response recorder.

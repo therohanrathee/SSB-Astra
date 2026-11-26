@@ -9,14 +9,9 @@ import {
   Zap, 
   Compass, 
   UserCheck, 
-  Award, 
   ArrowRight, 
   CheckCircle2, 
-  ShieldCheck, 
-  Activity, 
-  Cpu, 
-  QrCode, 
-  Headphones 
+  Cpu 
 } from "lucide-react";
 
 interface FeatureCard {
@@ -132,10 +127,16 @@ const features: FeatureCard[] = [
 
 export default function SSBPlatformFeatures() {
   return (
-    <section id="features" className="py-24 sm:py-32 bg-[var(--canvas-surface-subtle)] border-b border-[var(--canvas-border)] relative overflow-hidden">
+    <section id="features" className="scroll-mt-16 py-24 sm:py-32 bg-[var(--canvas-surface-subtle)] border-b border-[var(--canvas-border)] relative overflow-hidden">
       
-      {/* Background Gradients */}
-      <div className="absolute top-1/2 right-1/4 w-[600px] h-[600px] bg-[var(--primary-glow)] rounded-full blur-[180px] pointer-events-none -z-10" />
+      {/* Fast CSS Radial Ambient Gradient */}
+      <div
+        className="absolute inset-0 pointer-events-none -z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 55% 50% at 75% 45%, var(--primary-glow), transparent 72%)",
+        }}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         

@@ -1,10 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import React from "react";
 import { 
   MapPin, 
-  FileText, 
   Terminal, 
   Sparkles, 
   BookOpen, 
@@ -17,8 +15,7 @@ import {
   Activity, 
   ArrowRight,
   ShieldCheck,
-  Clock,
-  Layers
+  Clock
 } from "lucide-react";
 import Link from "next/link";
 
@@ -45,32 +42,22 @@ function VerticalConduit({ height = 70, label }: { height?: number; label?: stri
 }
 
 export default function SSBProcessJourney() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Track scroll inside the journey container for smooth ambient effects
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
   return (
     <section
       id="ssb-journey"
-      ref={containerRef}
-      className="relative py-20 sm:py-28 lg:py-36 bg-[var(--canvas-bg)] text-[var(--fg-primary)] font-sans border-b border-[var(--canvas-border)] overflow-hidden"
+      className="relative scroll-mt-16 py-20 sm:py-28 lg:py-32 bg-[var(--canvas-bg)] text-[var(--fg-primary)] font-sans border-b border-[var(--canvas-border)] overflow-hidden"
     >
       {/* Background Subtle Radar Grid */}
-      <div className="absolute inset-0 bg-military-grid opacity-35 pointer-events-none" />
+      <div className="absolute inset-0 bg-military-grid opacity-40 pointer-events-none" />
 
-      {/* Glow Orbs along the path */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-[var(--primary-glow)] rounded-full blur-[200px] pointer-events-none -z-10" />
-      <div className="absolute top-2/3 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-[var(--gold-accent)]/5 rounded-full blur-[220px] pointer-events-none -z-10" />
+      {/* Fast CSS Radial Glows (zero heavy Gaussian filter pass) */}
+      <div
+        className="absolute top-0 left-0 right-0 h-[550px] pointer-events-none -z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 50% at 50% 30%, var(--primary-glow), transparent 72%)",
+        }}
+      />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         

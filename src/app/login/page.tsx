@@ -1,17 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Shield, ArrowRight, Lock, Mail, KeyRound, User, Calendar, Award, CheckCircle2, AlertCircle } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
 import { supabase } from "@/lib/supabaseClient";
+import { getSafeNextPath, syncActiveUserStorage } from "@/lib/authClient";
 
 type AuthStep = "email" | "password_login" | "otp_verify" | "create_password" | "onboarding";
 
-export default function LoginPage() {
+function LoginPageInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = getSafeNextPath(searchParams.get("next"), "/dashboard");
 
   // State management
   const [step, setStep] = useState<AuthStep>("email");
@@ -92,8 +95,8 @@ export default function LoginPage() {
       }
 
       if (data.user) {
-        // Successfully authenticated!
-        router.push("/dashboard");
+        syncActiveUserStorage(data.user.id);
+        router.push(nextPath);
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Invalid password. Please retry.");
@@ -176,7 +179,7 @@ export default function LoginPage() {
       }
 
       // Automatically sign in with the new credentials
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password: newPassword,
       });
@@ -186,7 +189,10 @@ export default function LoginPage() {
         setStep("password_login");
         setInfoMsg("Registration complete! Please enter your password to sign in.");
       } else {
-        router.push("/dashboard");
+        if (signInData.user) {
+          syncActiveUserStorage(signInData.user.id);
+        }
+        router.push(nextPath);
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Onboarding failed.");
@@ -201,8 +207,14 @@ export default function LoginPage() {
       <div className="fixed top-4 right-4 z-50">
         <ThemeToggle compact />
       </div>
-      {/* Background Ambience */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[400px] bg-[var(--primary-glow)] rounded-full blur-[140px] pointer-events-none -z-10" />
+      {/* Fast Radial Background Ambience */}
+      <div
+        className="absolute inset-0 pointer-events-none -z-10"
+        style={{
+          background:
+            "radial-gradient(circle 420px at 50% 45%, var(--primary-glow), transparent 72%)",
+        }}
+      />
 
       {/* Header Emblem */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-3">
@@ -502,5 +514,19 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-military-grid flex items-center justify-center font-mono text-xs text-[var(--fg-muted)]">
+          LOADING AUTH TERMINAL...
+        </div>
+      }
+    >
+      <LoginPageInner />
+    </Suspense>
   );
 }

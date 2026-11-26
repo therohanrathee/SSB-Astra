@@ -38,6 +38,7 @@ import {
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
 import { supabase } from "@/lib/supabaseClient";
+import { clearCandidateLocalState, signOutCandidate, syncActiveUserStorage } from "@/lib/authClient";
 import { getDynamicOfficerGreeting } from "@/lib/greeting";
 import type { PiqAssessment, PiqFormData } from "@/app/profile/page";
 
@@ -97,61 +98,68 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+
     async function loadUser() {
       try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (!active) return;
+
+        if (!user) {
+          clearCandidateLocalState();
+          router.replace("/login?next=%2Fdashboard");
+          return;
+        }
+
+        // Isolate cache strictly to the currently authenticated user
+        syncActiveUserStorage(user.id);
+
         let activeProfile: UserProfile = {
-          id: "demo-officer",
-          email: "cadet@ssbastra.in",
-          full_name: "Cadet Aspirant",
-          target_entry: "CDS",
+          id: user.id,
+          email: user.email || "",
+          full_name: user.user_metadata?.full_name || "Aspirant",
+          target_entry: user.user_metadata?.target_entry || "CDS",
           gender: null,
           profile_completion_pct: 30,
         };
         let activeAssessment: PiqAssessment | null = null;
         let activePiqData: PiqFormData | null = null;
 
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          // Fetch user profile from Supabase
-          const { data } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", user.id)
-            .maybeSingle();
+        // Fetch user profile from Supabase
+        const { data } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .maybeSingle();
 
-          if (data) {
-            activeProfile = data;
-            if (data.piq_assessment) {
-              try {
-                activeAssessment = typeof data.piq_assessment === "string" 
-                  ? JSON.parse(data.piq_assessment) 
+        if (!active) return;
+
+        if (data) {
+          activeProfile = data;
+          if (data.piq_assessment) {
+            try {
+              activeAssessment =
+                typeof data.piq_assessment === "string"
+                  ? JSON.parse(data.piq_assessment)
                   : data.piq_assessment;
-              } catch (e) {
-                console.warn("[Dashboard] Could not parse remote piq_assessment:", e);
-              }
+            } catch (e) {
+              console.warn("[Dashboard] Could not parse remote piq_assessment:", e);
             }
-            if (data.piq_data) {
-              try {
-                activePiqData = typeof data.piq_data === "string"
-                  ? JSON.parse(data.piq_data)
-                  : data.piq_data;
-              } catch (e) {
-                console.warn("[Dashboard] Could not parse remote piq_data:", e);
-              }
+          }
+          if (data.piq_data) {
+            try {
+              activePiqData =
+                typeof data.piq_data === "string" ? JSON.parse(data.piq_data) : data.piq_data;
+            } catch (e) {
+              console.warn("[Dashboard] Could not parse remote piq_data:", e);
             }
-          } else {
-            activeProfile = {
-              id: user.id,
-              email: user.email || "",
-              full_name: user.user_metadata?.full_name || "Cadet Aspirant",
-              target_entry: user.user_metadata?.target_entry || "CDS",
-              gender: null,
-              profile_completion_pct: 30,
-            };
           }
         }
 
-        // LocalStorage fallback for assessment & piqData
+        // LocalStorage fallback scoped cleanly to active user ID
         if (!activeAssessment) {
           try {
             const cachedAss = localStorage.getItem("ssb_candidate_piq_assessment");
@@ -168,61 +176,80 @@ export default function DashboardPage() {
         setProfile(activeProfile);
         setAssessment(activeAssessment);
         setPiqData(activePiqData);
-        setGreeting(getDynamicOfficerGreeting(activeProfile.full_name, activeProfile.gender));
+        setGreeting(
+          getDynamicOfficerGreeting(
+            activePiqData?.full_name || activeProfile.full_name,
+            activePiqData?.gender || activeProfile.gender
+          )
+        );
 
         // Load or initialize "Continue where we left off"
         try {
           const savedActivity = localStorage.getItem("ssb_last_activity");
           if (savedActivity) {
             setLastActivity(JSON.parse(savedActivity));
+          } else if (activeAssessment) {
+            const qCount = activeAssessment.io_probable_questions?.length || 15;
+            setLastActivity({
+              id: "interview",
+              title: "Personal Interview & Predicted IO Questions",
+              subtitle: `${qCount} tailored rapid-fire questions ready based on your PIQ`,
+              moduleLabel: "Stage-2 Interview Wing",
+              badge: "IO PREDICTIONS ACTIVE",
+              actionUrl: "#interview",
+              actionLabel: "Resume Interview Prep",
+              estTime: "15-20 min drill",
+              progressPct: 70,
+              timestamp: "Recent Session",
+            });
           } else {
-            // Intelligent initial activity based on dossier readiness
-            if (activeAssessment) {
-              const qCount = activeAssessment.io_probable_questions?.length || 15;
-              setLastActivity({
-                id: "interview",
-                title: "Personal Interview & Predicted IO Questions",
-                subtitle: `${qCount} tailored rapid-fire questions ready based on your PIQ`,
-                moduleLabel: "Stage-2 Interview Wing",
-                badge: "IO PREDICTIONS ACTIVE",
-                actionUrl: "#interview",
-                actionLabel: "Resume Interview Prep",
-                estTime: "15-20 min drill",
-                progressPct: 70,
-                timestamp: "Recent Session"
-              });
-            } else {
-              setLastActivity({
-                id: "piq",
-                title: "PIQ Dossier Intake & Form 107-A",
-                subtitle: "Autofill your 14 dossier sections or scan physical form to unlock Officer scoring & interview forecast",
-                moduleLabel: "Dossier Foundation",
-                badge: "STEP 1 OF 5",
-                actionUrl: "/profile",
-                actionLabel: "Complete Dossier",
-                estTime: "5 min AI scan",
-                progressPct: activeProfile.profile_completion_pct || 30,
-                timestamp: "Pending Verification"
-              });
-            }
+            setLastActivity({
+              id: "piq",
+              title: "PIQ Dossier Intake & Form 107-A",
+              subtitle:
+                "Autofill your 14 dossier sections or scan physical form to unlock Officer scoring & interview forecast",
+              moduleLabel: "Dossier Foundation",
+              badge: "STEP 1 OF 5",
+              actionUrl: "/profile",
+              actionLabel: "Complete Dossier",
+              estTime: "5 min AI scan",
+              progressPct: activeProfile.profile_completion_pct || 30,
+              timestamp: "Pending Verification",
+            });
           }
         } catch (e) {
           console.warn("[Dashboard] Last activity error:", e);
         }
 
+        setLoading(false);
       } catch (err) {
         console.error("Failed to load user:", err);
-      } finally {
-        setLoading(false);
+        if (active) {
+          clearCandidateLocalState();
+          router.replace("/login?next=%2Fdashboard");
+        }
       }
     }
 
-    loadUser();
-  }, []);
+    void loadUser();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session?.user) {
+        clearCandidateLocalState();
+        router.replace("/login?next=%2Fdashboard");
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [router]);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    router.push("/login");
+    await signOutCandidate((path) => router.replace(path));
   };
 
   const updateLastActivity = (activity: LastActivity) => {
@@ -290,7 +317,10 @@ export default function DashboardPage() {
     );
   }
 
-  const completionPct = profile?.profile_completion_pct || (assessment ? 100 : 30);
+  const completionPct = Math.max(
+    profile?.profile_completion_pct || 30,
+    assessment ? 100 : piqData?.full_name ? 90 : 30
+  );
   const targetEntry = profile?.target_entry || piqData?.target_entry || "CDS";
   const piqScore = assessment?.piq_score || null;
   const verdict = assessment?.overall_verdict || "Assessment Pending";
