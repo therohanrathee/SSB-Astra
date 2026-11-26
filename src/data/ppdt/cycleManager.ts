@@ -1,4 +1,4 @@
-import { PPDTCycleState, PPDTScenario } from "./types";
+import { PPDTCycleState, PPDTScenario, PPDTEvaluationResult } from "./types";
 import { PPDT_SCENARIOS, getScenarioById } from "./scenarios";
 
 const PPDT_CYCLE_STORAGE_KEY = "ssb_astra_ppdt_cycle_v1";
@@ -182,8 +182,9 @@ export function recordEvaluationScore(
     actionLine?: string;
     storyText?: string;
     detectedPOV?: string;
-    evaluation?: any;
+    evaluation?: PPDTEvaluationResult;
     scenarioNumber?: number;
+    cycleNumberOverride?: number;
   }
 ): PPDTCycleState {
   const scen = getScenarioById(scenarioId);
@@ -193,7 +194,7 @@ export function recordEvaluationScore(
       scenarioId,
       scenarioNumber: details?.scenarioNumber || scen?.number || 1,
       completedAt: new Date().toISOString(),
-      cycle: state.cycleNumber,
+      cycle: details?.cycleNumberOverride ?? state.cycleNumber,
       score,
       verdict: details?.verdict,
       actionLine: details?.actionLine,

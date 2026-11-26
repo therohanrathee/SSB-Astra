@@ -4,6 +4,7 @@ import React, { useState, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Camera, UploadCloud, CheckCircle2, RotateCcw, AlertCircle, ArrowRight } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
+import { compressImageFile } from "@/lib/imageUtils";
 
 function MobileUploadInner() {
   const searchParams = useSearchParams();
@@ -11,6 +12,8 @@ function MobileUploadInner() {
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [mimeType, setMimeType] = useState<string>("image/jpeg");
+  const [isPreparingImage, setIsPreparingImage] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -18,18 +21,23 @@ function MobileUploadInner() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result as string;
-      setPreviewUrl(dataUrl);
-      const base64 = dataUrl.split(",")[1];
-      setImageBase64(base64);
-    };
-    reader.readAsDataURL(file);
+    setIsPreparingImage(true);
+    setErrorMsg(null);
+    try {
+      const compressed = await compressImageFile(file, 1600, 0.82);
+      setPreviewUrl(compressed.dataUrl);
+      setImageBase64(compressed.base64);
+      setMimeType(compressed.mimeType);
+    } catch {
+      setErrorMsg("Could not process selected photo. Please try retaking or selecting another image.");
+    } finally {
+      setIsPreparingImage(false);
+    }
   };
 
   const handleTransmit = async () => {
@@ -44,13 +52,14 @@ function MobileUploadInner() {
         body: JSON.stringify({
           sessionId,
           imageBase64,
-          mimeType: "image/jpeg",
-          latencySeconds: 0
-        })
+          mimeType,
+          latencySeconds: 0,
+        }),
       });
 
       if (!res.ok) {
-        throw new Error("Failed to transmit image to desktop");
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || "Failed to transmit image to desktop");
       }
 
       setIsUploaded(true);
@@ -139,7 +148,7 @@ function MobileUploadInner() {
                       setPreviewUrl(null);
                       setImageBase64(null);
                     }}
-                    className="py-2.5 px-3 rounded-xl border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                    className="py-2.5 px-3 rounded-xl border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Retake Photo</span>
@@ -149,7 +158,7 @@ function MobileUploadInner() {
                     type="button"
                     disabled={isUploading}
                     onClick={handleTransmit}
-                    className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     {isUploading ? (
                       <span>Transmitting...</span>
@@ -166,17 +175,19 @@ function MobileUploadInner() {
               <div className="space-y-3">
                 <button
                   type="button"
+                  disabled={isPreparingImage}
                   onClick={() => cameraInputRef.current?.click()}
-                  className="w-full py-4 px-4 rounded-2xl bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-sm font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-2"
+                  className="w-full py-4 px-4 rounded-2xl bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-sm font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   <Camera className="w-5 h-5" />
-                  <span>Open Camera & Snap Sheet</span>
+                  <span>{isPreparingImage ? "Optimizing Photo..." : "Open Camera & Snap Sheet"}</span>
                 </button>
 
                 <button
                   type="button"
+                  disabled={isPreparingImage}
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-3 px-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   <UploadCloud className="w-4 h-4 text-[var(--gold-accent)]" />
                   <span>Choose from Photo Gallery</span>

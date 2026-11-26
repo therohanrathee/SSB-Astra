@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import {
   ArrowLeft,
@@ -11,30 +10,24 @@ import {
   UploadCloud,
   QrCode,
   CheckCircle2,
-  AlertTriangle,
   PlayCircle,
   RotateCcw,
   Sparkles,
   Volume2,
   FileText,
   Shield,
-  Layers,
   Award,
   ChevronRight,
-  Eye,
-  Info,
-  Maximize2,
-  HelpCircle,
   X,
   Shuffle,
-  Check,
   Edit3,
   BookOpen,
-  Lock
+  Copy
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
 import { examAudio } from "@/lib/audioBuzzer";
+import { compressImageFile } from "@/lib/imageUtils";
 import { PPDTScenario, PPDTEvaluationResult, PPDTCycleState } from "@/data/ppdt/types";
 import { PPDT_SCENARIOS, getScenarioById } from "@/data/ppdt/scenarios";
 import {
@@ -50,13 +43,64 @@ import {
 
 type PPDTPhase = "briefing" | "projection" | "writing" | "upload" | "evaluation";
 
-export default function PPDTSimulatorPage() {
-  const router = useRouter();
+// Stable SSR snapshot & external localStorage store subscription (prevents cascading mount effects)
+const SERVER_CYCLE_SNAPSHOT: PPDTCycleState = createDeterministicInitialCycle(1);
+let cachedClientCycle: PPDTCycleState | null = null;
+const cycleListeners = new Set<() => void>();
 
-  // Cycle & Scenario State
-  const [cycleState, setCycleState] = useState<PPDTCycleState>(() => createDeterministicInitialCycle(1));
-  const [selectedScenario, setSelectedScenario] = useState<PPDTScenario>(PPDT_SCENARIOS[0]);
-  const [isClientLoaded, setIsClientLoaded] = useState<boolean>(false);
+function subscribeCycleStore(callback: () => void) {
+  cycleListeners.add(callback);
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === "ssb_astra_ppdt_cycle_v1") {
+      cachedClientCycle = loadCycleState();
+      callback();
+    }
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    cycleListeners.delete(callback);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function getClientCycleSnapshot(): PPDTCycleState {
+  if (!cachedClientCycle) {
+    cachedClientCycle = loadCycleState();
+  }
+  return cachedClientCycle;
+}
+
+function getServerCycleSnapshot(): PPDTCycleState {
+  return SERVER_CYCLE_SNAPSHOT;
+}
+
+function updateCycleStore(nextState: PPDTCycleState) {
+  cachedClientCycle = nextState;
+  saveCycleState(nextState);
+  cycleListeners.forEach((fn) => fn());
+}
+
+const subscribeHydration = () => () => {};
+
+export default function PPDTSimulatorPage() {
+  // Hydration-safe external store state
+  const isClientLoaded = useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false
+  );
+  const cycleState = useSyncExternalStore(
+    subscribeCycleStore,
+    getClientCycleSnapshot,
+    getServerCycleSnapshot
+  );
+
+  // Active scenario ID during an active test / evaluation review; null in briefing uses queue's next unseen slide
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
+  const selectedScenario: PPDTScenario =
+    (activeScenarioId ? getScenarioById(activeScenarioId) : null) ||
+    getActiveCycleScenario(cycleState);
+
   const [cycleNotice, setCycleNotice] = useState<string | null>(null);
 
   // Phase State
@@ -70,13 +114,19 @@ export default function PPDTSimulatorPage() {
   // Upload, Typing & QR Sync
   const [sessionId, setSessionId] = useState<string>("");
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>("");
+  const [mobileUploadUrl, setMobileUploadUrl] = useState<string>("");
+  const [isLocalhostOrigin, setIsLocalhostOrigin] = useState<boolean>(false);
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [showQrModal, setShowQrModal] = useState<boolean>(false);
   const [showDemoSheetModal, setShowDemoSheetModal] = useState<boolean>(false);
   const [uploadedStoryImage, setUploadedStoryImage] = useState<string | null>(null);
+  const [uploadedMimeType, setUploadedMimeType] = useState<string>("image/jpeg");
+  const [isPreparingLocalImage, setIsPreparingLocalImage] = useState<boolean>(false);
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
   const [evalError, setEvalError] = useState<string | null>(null);
 
-  // Online Story Typing Option
+  // Online Story Typing Option (available both during timed 4m writing & post-buzzer upload)
+  const [showInTimerEditor, setShowInTimerEditor] = useState<boolean>(false);
   const [activeUploadTab, setActiveUploadTab] = useState<"upload" | "type">("upload");
   const [typedHeroAge, setTypedHeroAge] = useState<string>("23");
   const [typedHeroSex, setTypedHeroSex] = useState<string>("Male");
@@ -92,25 +142,51 @@ export default function PPDTSimulatorPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const syncPollRef = useRef<NodeJS.Timeout | null>(null);
+  const attemptCycleRef = useRef<number>(1);
+  const sessionIdRef = useRef<string>("");
 
-  // Initialize Cycle State & Session ID on Client Mount
-  useEffect(() => {
-    setIsClientLoaded(true);
-    const loaded = loadCycleState();
-    setCycleState(loaded);
-    const activeScen = getActiveCycleScenario(loaded);
-    setSelectedScenario(activeScen);
+  // Rotates QR session cleanly & deletes any stale upload from cache/storage
+  const rotateQrSession = useCallback(async (prevSessionId?: string) => {
+    if (prevSessionId) {
+      fetch(`/api/screening/ppdt-sync?session=${encodeURIComponent(prevSessionId)}`, {
+        method: "DELETE",
+      }).catch(() => {});
+    }
 
     const sid = `ppdt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    setSessionId(sid);
+    sessionIdRef.current = sid;
 
     if (typeof window !== "undefined") {
-      const mobileUrl = `${window.location.origin}/screening/ppdt/mobile-upload?session=${sid}`;
-      QRCode.toDataURL(mobileUrl, { width: 260, margin: 2 })
-        .then((url) => setQrCodeDataUrl(url))
-        .catch((err) => console.error("QR Code Error:", err));
+      const origin = window.location.origin;
+      const url = `${origin}/screening/ppdt/mobile-upload?session=${sid}`;
+      const isLocal =
+        window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      try {
+        const qrUrl = await QRCode.toDataURL(url, { width: 260, margin: 2 });
+        if (sessionIdRef.current === sid) {
+          setSessionId(sid);
+          setMobileUploadUrl(url);
+          setIsLocalhostOrigin(isLocal);
+          setQrCodeDataUrl(qrUrl);
+        }
+      } catch (err) {
+        console.error("QR Code Error:", err);
+      }
     }
   }, []);
+
+  // Initialize initial QR session asynchronously on mount
+  useEffect(() => {
+    let active = true;
+    const init = async () => {
+      if (!active) return;
+      await rotateQrSession();
+    };
+    void init();
+    return () => {
+      active = false;
+    };
+  }, [rotateQrSession]);
 
   // 1. Projection Countdown (30s)
   useEffect(() => {
@@ -159,7 +235,11 @@ export default function PPDTSimulatorPage() {
   // 3. Post-Buzzer Upload Latency Tracker
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
-    if (phase === "upload" && !uploadedStoryImage && !typedStoryText.trim()) {
+    const hasSubmittedContent =
+      Boolean(uploadedStoryImage) ||
+      (activeUploadTab === "type" && Boolean(typedStoryText.trim()));
+
+    if (phase === "upload" && !hasSubmittedContent) {
       interval = setInterval(() => {
         setUploadLatencySeconds((prev) => prev + 1);
       }, 1000);
@@ -168,20 +248,29 @@ export default function PPDTSimulatorPage() {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [phase, uploadedStoryImage, typedStoryText]);
+  }, [phase, uploadedStoryImage, activeUploadTab, typedStoryText]);
 
-  // 4. Poll Mobile Sync endpoint if waiting on Desktop
+  // 4. Poll Mobile Sync endpoint while waiting on Desktop
   useEffect(() => {
     if (phase === "upload" && sessionId && !uploadedStoryImage) {
       syncPollRef.current = setInterval(async () => {
         try {
-          const res = await fetch(`/api/screening/ppdt-sync?session=${sessionId}`);
+          const res = await fetch(
+            `/api/screening/ppdt-sync?session=${encodeURIComponent(sessionId)}`
+          );
           if (res.ok) {
             const data = await res.json();
             if (data.status === "ready" && data.imageBase64) {
-              setUploadedStoryImage(`data:${data.mimeType};base64,${data.imageBase64}`);
+              const mime = data.mimeType || "image/jpeg";
+              setUploadedMimeType(mime);
+              setUploadedStoryImage(`data:${mime};base64,${data.imageBase64}`);
+              setActiveUploadTab("upload");
               setShowQrModal(false);
               clearInterval(syncPollRef.current!);
+              // Immediately consume/clear server-side temp sync record
+              fetch(`/api/screening/ppdt-sync?session=${encodeURIComponent(sessionId)}`, {
+                method: "DELETE",
+              }).catch(() => {});
             }
           }
         } catch {
@@ -195,52 +284,75 @@ export default function PPDTSimulatorPage() {
     };
   }, [phase, sessionId, uploadedStoryImage]);
 
-  // Handle Local Image Selection
-  const handleLocalImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle Local Image Selection with client compression
+  const handleLocalImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      setUploadedStoryImage(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    setIsPreparingLocalImage(true);
+    setEvalError(null);
+    try {
+      const compressed = await compressImageFile(file, 1600, 0.82);
+      setUploadedMimeType(compressed.mimeType);
+      setUploadedStoryImage(compressed.dataUrl);
+    } catch {
+      setEvalError("Could not process selected photo. Please try another image file.");
+    } finally {
+      setIsPreparingLocalImage(false);
+    }
   };
 
   /**
    * LAUNCH TEST ENGINE:
    * Consumes the scenario immediately upon launching projection.
-   * Persists to localStorage the exact millisecond projection starts so that
-   * even if the candidate closes the browser, reloads, or turns off the machine,
-   * the next time they open the site they will NEVER see this picture again!
    */
   const launchProjectionTest = (scenarioToTest?: PPDTScenario) => {
-    const target = scenarioToTest || selectedScenario || getActiveCycleScenario(cycleState);
-    setSelectedScenario(target);
+    const latestState = loadCycleState();
+    const target = scenarioToTest || getActiveCycleScenario(latestState);
 
-    // CRITICAL: Consume the picture the EXACT MOMENT projection starts!
-    const { nextState, cycleCompleted } = consumeScenarioOnTestStart(cycleState, target.id);
-    setCycleState(nextState);
+    // Preserve the cycle number this attempt actually belongs to (fixes Cycle #10 off-by-one)
+    attemptCycleRef.current = latestState.cycleNumber;
+    setActiveScenarioId(target.id);
+
+    const { nextState, cycleCompleted } = consumeScenarioOnTestStart(latestState, target.id);
+    updateCycleStore(nextState);
 
     if (cycleCompleted) {
       setCycleNotice(
-        `Cycle #${cycleState.cycleNumber} Complete! You have perceived all ${PPDT_SCENARIOS.length} unique pictures. Starting Cycle #${nextState.cycleNumber} with a freshly randomized shuffle.`
+        `Cycle #${latestState.cycleNumber} Complete! You have perceived all ${PPDT_SCENARIOS.length} unique pictures. Starting Cycle #${nextState.cycleNumber} with a freshly randomized shuffle.`
       );
     }
+
+    // Rotate QR session so old uploaded sheets never bleed into this test
+    void rotateQrSession(sessionId);
 
     setProjectionSeconds(30);
     setWritingSeconds(240);
     setUploadLatencySeconds(0);
     setUploadedStoryImage(null);
+    setUploadedMimeType("image/jpeg");
     setTypedStoryText("");
     setTypedAction("");
+    setShowInTimerEditor(false);
+    setActiveUploadTab("upload");
+    setEvalError(null);
     setEvaluationReport(null);
     setPhase("projection");
   };
 
   const startNextRotationTest = () => {
-    const nextUnseen = getActiveCycleScenario(cycleState);
+    const latestState = loadCycleState();
+    const nextUnseen = getActiveCycleScenario(latestState);
     launchProjectionTest(nextUnseen);
+  };
+
+  const finishWritingEarly = () => {
+    examAudio.playPenDownBuzzer();
+    if (typedStoryText.trim() || showInTimerEditor) {
+      setActiveUploadTab("type");
+    }
+    setPhase("upload");
   };
 
   // Run AI Psychological Evaluation
@@ -253,51 +365,50 @@ export default function PPDTSimulatorPage() {
         scenarioId: string;
         latencySeconds: number;
         imageBase64?: string;
+        mimeType?: string;
         typedStory?: string;
       } = {
         scenarioId: selectedScenario.id,
-        latencySeconds: uploadLatencySeconds
+        latencySeconds: uploadLatencySeconds,
       };
 
-      if (uploadedStoryImage) {
+      if (activeUploadTab === "upload" && uploadedStoryImage) {
         payload.imageBase64 = uploadedStoryImage;
-      }
-
-      if (typedStoryText.trim()) {
+        payload.mimeType = uploadedMimeType;
+      } else if (activeUploadTab === "type" && typedStoryText.trim()) {
         const fullTyped = `[BOX PERCEPTION: Hero Age: ${typedHeroAge}, Sex: ${typedHeroSex}, Mood: ${typedHeroMood}]\n[ACTION: ${typedAction}]\n\n${typedStoryText}`;
         payload.typedStory = fullTyped;
+      } else if (uploadedStoryImage) {
+        payload.imageBase64 = uploadedStoryImage;
+        payload.mimeType = uploadedMimeType;
       }
 
       const res = await fetch("/api/screening/ppdt-evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
-        throw new Error(`Evaluation failed with status ${res.status}`);
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `Evaluation failed with status ${res.status}`);
       }
 
       const data: PPDTEvaluationResult = await res.json();
       setEvaluationReport(data);
 
-      // Record evaluation score in history (scenario was already consumed at test launch)
       const storyToSave = data.transcription?.storyText || typedStoryText;
       const actionToSave = data.transcription?.actionLine || typedAction;
-      const updatedState = recordEvaluationScore(
-        cycleState,
-        selectedScenario.id,
-        data.overallScore,
-        {
-          verdict: data.recommendationVerdict,
-          actionLine: actionToSave,
-          storyText: storyToSave,
-          detectedPOV: data.detectedPerspective?.matchedPerspectiveName,
-          evaluation: data,
-          scenarioNumber: selectedScenario.number
-        }
-      );
-      setCycleState(updatedState);
+      const updatedState = recordEvaluationScore(cycleState, selectedScenario.id, data.overallScore, {
+        verdict: data.recommendationVerdict,
+        actionLine: actionToSave,
+        storyText: storyToSave,
+        detectedPOV: data.detectedPerspective?.matchedPerspectiveName,
+        evaluation: data,
+        scenarioNumber: selectedScenario.number,
+        cycleNumberOverride: attemptCycleRef.current,
+      });
+      updateCycleStore(updatedState);
 
       setPhase("evaluation");
     } catch (err: unknown) {
@@ -312,9 +423,8 @@ export default function PPDTSimulatorPage() {
   const resetAllCycles = () => {
     if (confirm("Reset picture rotation queue? This will re-shuffle all 10 pictures into Cycle #1.")) {
       const fresh = createFreshCycle(1, []);
-      saveCycleState(fresh);
-      setCycleState(fresh);
-      setSelectedScenario(getActiveCycleScenario(fresh));
+      updateCycleStore(fresh);
+      setActiveScenarioId(null);
       setCycleNotice("Picture rotation queue has been reset to Cycle #1.");
     }
   };
@@ -323,6 +433,17 @@ export default function PPDTSimulatorPage() {
     const m = Math.floor(secs / 60);
     const s = secs % 60;
     return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  };
+
+  const handleCopyMobileUrl = async () => {
+    if (!mobileUploadUrl) return;
+    try {
+      await navigator.clipboard.writeText(mobileUploadUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Fallback ignored
+    }
   };
 
   const metrics = isClientLoaded
@@ -334,13 +455,13 @@ export default function PPDTSimulatorPage() {
         remaining: PPDT_SCENARIOS.length,
         completedInCycle: 0,
         percentComplete: 0,
-        isScenarioSeen: () => false
+        isScenarioSeen: () => false,
       };
 
   return (
-    <div className="min-h-screen bg-[var(--canvas-bg)] text-[var(--fg-primary)] flex flex-col font-mono selection:bg-[var(--primary-accent)] selection:text-white">
+    <div className="min-h-screen bg-[var(--canvas-bg)] text-[var(--fg-primary)] flex flex-col font-mono selection:bg-[var(--primary-accent)] selection:text-white print:bg-white print:text-black">
       {/* 1. TOP APP BAR */}
-      <header className="sticky top-0 z-40 bg-[var(--canvas-surface)]/90 backdrop-blur-md border-b border-[var(--canvas-border)] px-4 py-2.5 sm:px-6">
+      <header className="sticky top-0 z-40 bg-[var(--canvas-surface)]/90 backdrop-blur-md border-b border-[var(--canvas-border)] px-4 py-2.5 sm:px-6 print:hidden">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
@@ -358,12 +479,12 @@ export default function PPDTSimulatorPage() {
                   <span className="text-xs sm:text-sm font-extrabold tracking-wider">
                     SSB <span className="text-[var(--gold-accent)]">ASTRA</span>
                   </span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-[var(--gold-accent)]/15 text-[var(--gold-accent)] border border-[var(--gold-accent)]/30 font-bold hidden sm:inline-block">
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--gold-accent)]/15 text-[var(--gold-accent)] border border-[var(--gold-accent)]/30 font-bold hidden sm:inline-block">
                     PPDT SIMULATOR
                   </span>
                 </div>
                 <p className="text-[9px] text-[var(--fg-muted)] hidden md:block">
-                  Picture Perception & Discussion Test • Zero-Repeat Guarantee
+                  Picture Perception &amp; Discussion Test • Zero-Repeat Guarantee
                 </p>
               </div>
             </div>
@@ -385,7 +506,11 @@ export default function PPDTSimulatorPage() {
       </header>
 
       {/* 2. MAIN BODY ACCORDING TO PHASE */}
-      <main className="flex-1 flex flex-col justify-center p-4 sm:p-6 max-w-5xl mx-auto w-full">
+      <main
+        className={`flex-1 flex flex-col justify-center p-4 sm:p-6 max-w-5xl mx-auto w-full ${
+          showDemoSheetModal ? "print:hidden" : ""
+        }`}
+      >
         {/* PHASE 1: PRE-PROJECTION BRIEFING & CONTROLS */}
         {phase === "briefing" && (
           <div className="space-y-6 animate-in fade-in duration-200">
@@ -401,18 +526,23 @@ export default function PPDTSimulatorPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] px-2.5 py-1 rounded-full bg-[var(--primary-accent)]/15 text-[var(--primary-accent)] border border-[var(--primary-accent)]/30 font-bold flex items-center gap-1.5">
                     <Shuffle className="w-3 h-3" />
-                    <span>NON-REPEATING ROTATION • {metrics.completedInCycle} OF {metrics.total} COMPLETED</span>
+                    <span>
+                      NON-REPEATING ROTATION • {metrics.completedInCycle} OF {metrics.total} COMPLETED
+                    </span>
                   </span>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <h1 className="text-xl sm:text-2xl font-black text-[var(--fg-primary)]">
-                  Picture Perception & Description Test (PPDT) Simulator
+                  Picture Perception &amp; Discussion Test (PPDT) Simulator
                 </h1>
 
                 <p className="text-xs text-[var(--fg-secondary)] font-sans max-w-3xl leading-relaxed">
-                  Authentic SSB Stage-1 conditions: <strong>30-second projection</strong> of an ambiguous picture $\rightarrow$ <strong>4-minute strict physical writing</strong> with pen-down buzzer $\rightarrow$ instant mobile photo sync or digital submission $\rightarrow$ AI psychological evaluation across the 15 OLQs.
+                  Authentic SSB Stage-1 conditions: <strong>30-second projection</strong> of an
+                  ambiguous picture → <strong>4-minute strict story writing</strong> (on physical
+                  paper or digital sheet) with pen-down buzzer → photo upload or typed submission
+                  → AI psychological evaluation across the 15 OLQs.
                 </p>
               </div>
 
@@ -423,7 +553,7 @@ export default function PPDTSimulatorPage() {
                   <button
                     type="button"
                     onClick={() => setCycleNotice(null)}
-                    className="text-emerald-300 hover:text-white"
+                    className="text-emerald-300 hover:text-white cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -454,7 +584,8 @@ export default function PPDTSimulatorPage() {
 
                 <div className="flex items-center justify-between text-[10px] text-[var(--fg-muted)]">
                   <span>
-                    Current Cycle #{metrics.cycleNumber}: {metrics.completedInCycle} seen, {metrics.remaining} remaining before fresh shuffle.
+                    Current Cycle #{metrics.cycleNumber}: {metrics.completedInCycle} seen,{" "}
+                    {metrics.remaining} remaining before fresh shuffle.
                   </span>
                   <button
                     type="button"
@@ -510,13 +641,14 @@ export default function PPDTSimulatorPage() {
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[var(--gold-accent)]" />
                   <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider">
-                    Past PPDT Test History & Evaluated Stories ({cycleState.history.length}):
+                    Past PPDT Test History &amp; Evaluated Stories ({cycleState.history.length}):
                   </span>
                 </div>
 
                 {cycleState.history.length > 0 && (
                   <span className="text-[10px] text-[var(--gold-accent)] font-bold">
-                    {metrics.completedInCycle} of {metrics.total} Completed in Rotation Cycle #{metrics.cycleNumber}
+                    {metrics.completedInCycle} of {metrics.total} Completed in Rotation Cycle #
+                    {metrics.cycleNumber}
                   </span>
                 )}
               </div>
@@ -530,7 +662,9 @@ export default function PPDTSimulatorPage() {
                     No PPDT Tests Taken Yet
                   </h3>
                   <p className="text-xs text-[var(--fg-muted)] font-sans max-w-md mx-auto leading-relaxed">
-                    Once you start and complete a PPDT test, your transcribed story (OCR from physical sheet or typed text), psychological verdict, and 15-OLQ breakdown will be archived here.
+                    Once you start and complete a PPDT test, your transcribed story (OCR from
+                    physical sheet or typed text), psychological verdict, and 15-OLQ breakdown will
+                    be archived here.
                   </p>
                   <button
                     type="button"
@@ -545,13 +679,14 @@ export default function PPDTSimulatorPage() {
                 <div className="space-y-3">
                   {cycleState.history.map((entry, idx) => {
                     const scen = getScenarioById(entry.scenarioId);
-                    const picNum = entry.scenarioNumber || scen?.number || (cycleState.history.length - idx);
+                    const picNum =
+                      entry.scenarioNumber || scen?.number || cycleState.history.length - idx;
                     const formattedDate = new Date(entry.completedAt).toLocaleDateString("en-IN", {
                       day: "numeric",
                       month: "short",
                       year: "numeric",
                       hour: "2-digit",
-                      minute: "2-digit"
+                      minute: "2-digit",
                     });
 
                     return (
@@ -561,7 +696,7 @@ export default function PPDTSimulatorPage() {
                       >
                         {/* Top Meta Bar */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border)] pb-3">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-xs font-mono font-black px-2.5 py-0.5 rounded bg-[var(--gold-accent)]/15 text-[var(--gold-accent)] border border-[var(--gold-accent)]/30">
                               Picture #{picNum.toString().padStart(2, "0")}
                             </span>
@@ -569,7 +704,7 @@ export default function PPDTSimulatorPage() {
                               Attempt #{cycleState.history.length - idx}
                             </span>
                             <span className="text-[10px] text-[var(--fg-muted)]">
-                              • {formattedDate}
+                              • Cycle #{entry.cycle || 1} • {formattedDate}
                             </span>
                           </div>
 
@@ -600,7 +735,10 @@ export default function PPDTSimulatorPage() {
                           <div className="flex items-center gap-2 text-xs flex-wrap">
                             {entry.actionLine && (
                               <span className="text-[11px] font-bold text-[var(--fg-primary)]">
-                                Action: <span className="font-normal text-[var(--fg-secondary)]">{entry.actionLine}</span>
+                                Action:{" "}
+                                <span className="font-normal text-[var(--fg-secondary)]">
+                                  {entry.actionLine}
+                                </span>
                               </span>
                             )}
                             {entry.detectedPOV && (
@@ -620,7 +758,8 @@ export default function PPDTSimulatorPage() {
                             </span>
                           </div>
                           <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed whitespace-pre-wrap">
-                            {entry.storyText || "Story text was evaluated directly through image submission."}
+                            {entry.storyText ||
+                              "Story text was evaluated directly through image submission."}
                           </p>
                         </div>
 
@@ -630,7 +769,7 @@ export default function PPDTSimulatorPage() {
                             <button
                               type="button"
                               onClick={() => {
-                                if (scen) setSelectedScenario(scen);
+                                if (scen) setActiveScenarioId(scen.id);
                                 setEvaluationReport(entry.evaluation!);
                                 setPhase("evaluation");
                               }}
@@ -667,7 +806,6 @@ export default function PPDTSimulatorPage() {
 
             {/* Authentic Picture Projection Screen (100% Unobstructed Raw Stimulus) */}
             <div className="relative rounded-2xl border-4 border-[var(--canvas-border)] bg-black aspect-[4/3] flex items-center justify-center overflow-hidden shadow-2xl">
-              {/* Actual PPDT Picture - Clean & Unobscured */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={selectedScenario.imagePath}
@@ -678,13 +816,13 @@ export default function PPDTSimulatorPage() {
           </div>
         )}
 
-        {/* PHASE 3: 4-MINUTE PHYSICAL WRITING COUNTDOWN */}
+        {/* PHASE 3: 4-MINUTE WRITING COUNTDOWN (PHYSICAL PAPER OR OPTIONAL DIGITAL SHEET) */}
         {phase === "writing" && (
           <div className="max-w-2xl mx-auto w-full space-y-6 text-center animate-in fade-in duration-300">
-            <div className="p-8 rounded-3xl border-2 border-[var(--primary-accent)] bg-[var(--canvas-surface)] shadow-2xl space-y-6">
+            <div className="p-6 sm:p-8 rounded-3xl border-2 border-[var(--primary-accent)] bg-[var(--canvas-surface)] shadow-2xl space-y-6">
               <div className="flex items-center justify-center gap-2 text-xs font-bold text-[var(--gold-accent)] uppercase tracking-wider">
                 <Clock className="w-4 h-4 animate-pulse" />
-                <span>PHASE 2: PHYSICAL STORY WRITING</span>
+                <span>PHASE 2: STORY WRITING (4-MINUTE STRICT TIMER)</span>
               </div>
 
               {/* Big Countdown Timer */}
@@ -698,7 +836,7 @@ export default function PPDTSimulatorPage() {
               </div>
 
               {/* Timeline Milestones */}
-              <div className="grid grid-cols-2 gap-3 text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
                 <div
                   className={`p-3.5 rounded-xl border transition-all ${
                     writingSeconds > 180
@@ -710,7 +848,8 @@ export default function PPDTSimulatorPage() {
                     MINUTE 1 (0:00 - 1:00)
                   </span>
                   <p className="text-xs text-[var(--fg-secondary)] font-sans">
-                    Fill the Box: Encircle central character, write Age, Sex (M/F/P), Mood (+/–/0), and write the Action line.
+                    Fill the Box: Encircle central character, write Age, Sex (M/F/P), Mood (+/–/0),
+                    and write the Action line.
                   </p>
                 </div>
 
@@ -725,22 +864,105 @@ export default function PPDTSimulatorPage() {
                     MINUTES 2 - 4 (1:00 - 4:00)
                   </span>
                   <p className="text-xs text-[var(--fg-secondary)] font-sans">
-                    Draft full story: What led to the scene, what is currently happening, and what is the final outcome.
+                    Draft full story: What led to the scene, what is currently happening, and what
+                    is the final outcome.
                   </p>
                 </div>
               </div>
 
-              {/* Manual Pen-Down Trigger if candidate finishes early */}
-              <div className="pt-2">
+              {/* Optional Online Typing Toggle During Timer */}
+              <div className="text-left border-t border-[var(--canvas-border)] pt-4 space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-[11px] text-[var(--fg-muted)] font-sans">
+                    Writing on physical A4 paper is recommended. Prefer typing digitally?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowInTimerEditor((prev) => !prev)}
+                    className="px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] bg-[var(--canvas-surface-subtle)] text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Edit3 className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
+                    <span>
+                      {showInTimerEditor ? "Hide Digital Sheet" : "Open Digital Sheet Editor"}
+                    </span>
+                  </button>
+                </div>
+
+                {showInTimerEditor && (
+                  <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-3 animate-in fade-in duration-150">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="text-[10px] text-[var(--fg-muted)] block mb-1">Age</label>
+                        <input
+                          type="text"
+                          value={typedHeroAge}
+                          onChange={(e) => setTypedHeroAge(e.target.value)}
+                          placeholder="e.g. 23"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-[var(--fg-muted)] block mb-1">Sex</label>
+                        <select
+                          value={typedHeroSex}
+                          onChange={(e) => setTypedHeroSex(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                        >
+                          <option value="Male">Male (M)</option>
+                          <option value="Female">Female (F)</option>
+                          <option value="Person">Person (P)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-[var(--fg-muted)] block mb-1">Mood</label>
+                        <select
+                          value={typedHeroMood}
+                          onChange={(e) => setTypedHeroMood(e.target.value)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                        >
+                          <option value="Positive (+)">Positive (+)</option>
+                          <option value="Neutral (0)">Neutral (0)</option>
+                          <option value="Negative (-)">Negative (-)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={typedAction}
+                      onChange={(e) => setTypedAction(e.target.value)}
+                      placeholder="Action / Heading line..."
+                      className="w-full px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                    />
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[10px] text-[var(--fg-muted)]">
+                        <span>Story Body (Past → Present Action → Future Outcome)</span>
+                        <span>
+                          {typedStoryText.trim() ? typedStoryText.trim().split(/\s+/).length : 0}{" "}
+                          words
+                        </span>
+                      </div>
+                      <textarea
+                        rows={5}
+                        value={typedStoryText}
+                        onChange={(e) => setTypedStoryText(e.target.value)}
+                        placeholder="Type your story before the 4-minute buzzer sounds..."
+                        className="w-full p-3 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-sans leading-relaxed focus:border-[var(--gold-accent)] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Manual Pen-Down Trigger */}
+              <div className="pt-1">
                 <button
                   type="button"
-                  onClick={() => {
-                    examAudio.playPenDownBuzzer();
-                    setPhase("upload");
-                  }}
+                  onClick={finishWritingEarly}
                   className="px-5 py-2.5 rounded-xl border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] text-xs text-[var(--fg-muted)] hover:text-[var(--fg-primary)] transition-all cursor-pointer"
                 >
-                  Finished Writing Early? (Click to Stop Timer)
+                  Finished Writing Early? (Click to Proceed to Submission)
                 </button>
               </div>
             </div>
@@ -759,12 +981,20 @@ export default function PPDTSimulatorPage() {
                 </div>
 
                 <div className="text-xs font-mono font-bold text-[var(--fg-muted)]">
-                  Submission Latency: <span className={uploadLatencySeconds > 30 ? "text-red-400 font-black" : "text-emerald-400"}>{uploadLatencySeconds}s</span>
+                  Submission Latency:{" "}
+                  <span
+                    className={
+                      uploadLatencySeconds > 30 ? "text-red-400 font-black" : "text-emerald-400"
+                    }
+                  >
+                    {uploadLatencySeconds}s
+                  </span>
                 </div>
               </div>
 
               <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed">
-                Choose how you want to submit your story for psychological evaluation: snap a photo of your handwritten sheet (via phone QR sync or file upload) or type it directly below.
+                Submit your story for psychological evaluation: upload a photo of your handwritten
+                sheet (via phone QR sync or file upload) or submit your typed story below.
               </p>
             </div>
 
@@ -799,9 +1029,13 @@ export default function PPDTSimulatorPage() {
 
             {/* Error Banner if any */}
             {evalError && (
-              <div className="p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-xs text-red-400 flex items-center justify-between">
+              <div className="p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-xs text-red-400 flex items-center justify-between gap-2">
                 <span>{evalError}</span>
-                <button type="button" onClick={() => setEvalError(null)}>
+                <button
+                  type="button"
+                  onClick={() => setEvalError(null)}
+                  className="cursor-pointer shrink-0"
+                >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -815,11 +1049,14 @@ export default function PPDTSimulatorPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Story Sheet Captured & Ready</span>
+                        <span>Story Sheet Captured &amp; Ready</span>
                       </div>
                       <button
                         type="button"
-                        onClick={() => setUploadedStoryImage(null)}
+                        onClick={() => {
+                          setUploadedStoryImage(null);
+                          void rotateQrSession(sessionId);
+                        }}
                         className="text-xs text-[var(--fg-muted)] hover:text-red-400 underline cursor-pointer"
                       >
                         Retake / Change
@@ -855,7 +1092,7 @@ export default function PPDTSimulatorPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Option 1: Desktop File Upload */}
                     <div
-                      onClick={() => fileInputRef.current?.click()}
+                      onClick={() => !isPreparingLocalImage && fileInputRef.current?.click()}
                       className="p-6 rounded-2xl border-2 border-dashed border-[var(--canvas-border)] hover:border-[var(--primary-accent)] bg-[var(--canvas-surface)] flex flex-col items-center justify-center text-center space-y-3 cursor-pointer transition-all group min-h-[220px]"
                     >
                       <div className="w-12 h-12 rounded-full bg-[var(--primary-accent)]/10 border border-[var(--primary-accent)]/30 flex items-center justify-center text-[var(--primary-accent)] group-hover:scale-105 transition-transform">
@@ -863,7 +1100,7 @@ export default function PPDTSimulatorPage() {
                       </div>
                       <div>
                         <span className="text-xs font-bold text-[var(--fg-primary)] block">
-                          Upload from Device
+                          {isPreparingLocalImage ? "Optimizing Photo..." : "Upload from Device"}
                         </span>
                         <span className="text-[10px] text-[var(--fg-muted)]">
                           JPG, PNG, or photo taken with phone
@@ -911,7 +1148,8 @@ export default function PPDTSimulatorPage() {
                     Online DIPR Answer Sheet Entry
                   </span>
                   <p className="text-[11px] text-[var(--fg-muted)] font-sans">
-                    Fill the character box details and write your complete story as perceived during the 30-second projection.
+                    Fill the character box details and complete your story as perceived during the
+                    30-second projection.
                   </p>
                 </div>
 
@@ -1028,25 +1266,38 @@ export default function PPDTSimulatorPage() {
                     </span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-black text-[var(--fg-primary)] mt-1">
-                    Officer Story Assessment & Group Discussion Prep
+                    Officer Story Assessment &amp; Group Discussion Prep
                   </h2>
                   <p className="text-xs text-[var(--fg-muted)] font-sans mt-0.5">
-                    Picture #{selectedScenario.number.toString().padStart(2, "0")} • Psychological Projection Assessment
+                    Picture #{selectedScenario.number.toString().padStart(2, "0")} • Psychological
+                    Projection Assessment
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <div className="px-4 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-center">
-                    <span className="text-[10px] font-bold text-emerald-400 block uppercase">PERCEPTION SCORE</span>
-                    <span className="text-xl font-black text-emerald-400">{evaluationReport.perceptionScore} / 10</span>
+                    <span className="text-[10px] font-bold text-emerald-400 block uppercase">
+                      PERCEPTION SCORE
+                    </span>
+                    <span className="text-xl font-black text-emerald-400">
+                      {evaluationReport.perceptionScore} / 10
+                    </span>
                   </div>
                   <div className="px-4 py-2 rounded-xl border border-[var(--gold-accent)]/40 bg-[var(--gold-accent)]/10 text-center">
-                    <span className="text-[10px] font-bold text-[var(--gold-accent)] block uppercase">THEME RATING</span>
-                    <span className="text-xl font-black text-[var(--gold-accent)]">{evaluationReport.themeScore} / 10</span>
+                    <span className="text-[10px] font-bold text-[var(--gold-accent)] block uppercase">
+                      THEME RATING
+                    </span>
+                    <span className="text-xl font-black text-[var(--gold-accent)]">
+                      {evaluationReport.themeScore} / 10
+                    </span>
                   </div>
                   <div className="px-4 py-2 rounded-xl border border-[var(--primary-accent)]/40 bg-[var(--primary-accent)]/10 text-center">
-                    <span className="text-[10px] font-bold text-[var(--primary-accent)] block uppercase">OVERALL SCORE</span>
-                    <span className="text-xl font-black text-[var(--primary-accent)]">{evaluationReport.overallScore} / 100</span>
+                    <span className="text-[10px] font-bold text-[var(--primary-accent)] block uppercase">
+                      OVERALL SCORE
+                    </span>
+                    <span className="text-xl font-black text-[var(--primary-accent)]">
+                      {evaluationReport.overallScore} / 100
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1065,7 +1316,8 @@ export default function PPDTSimulatorPage() {
                   <div className="flex items-center gap-2">
                     <Shield className="w-5 h-5 shrink-0" />
                     <span className="text-sm font-black uppercase tracking-wider font-mono">
-                      OFFICIAL STAGE-1 SCREENING VERDICT: {evaluationReport.recommendationVerdict}
+                      OFFICIAL STAGE-1 SCREENING VERDICT:{" "}
+                      {evaluationReport.recommendationVerdict}
                     </span>
                   </div>
 
@@ -1095,15 +1347,18 @@ export default function PPDTSimulatorPage() {
                             1. PAST / GENESIS (~20%)
                           </span>
                           <span className="text-xs font-mono font-bold text-[var(--gold-accent)]">
-                            {evaluationReport.narrativePhases.pastGenesis.score}/10
+                            {evaluationReport.narrativePhases.pastGenesis?.score ?? 0}/10
                           </span>
                         </div>
                         <p className="text-[11px] text-[var(--fg-muted)] font-sans italic line-clamp-2">
-                          &ldquo;{evaluationReport.narrativePhases.pastGenesis.textExtracted || "Antecedent scenario"}&rdquo;
+                          &ldquo;
+                          {evaluationReport.narrativePhases.pastGenesis?.textExtracted ||
+                            "Antecedent scenario"}
+                          &rdquo;
                         </p>
                       </div>
                       <p className="text-[10px] text-[var(--fg-secondary)] font-sans leading-snug border-t border-[var(--canvas-border)] pt-2">
-                        {evaluationReport.narrativePhases.pastGenesis.critique}
+                        {evaluationReport.narrativePhases.pastGenesis?.critique}
                       </p>
                     </div>
 
@@ -1115,15 +1370,18 @@ export default function PPDTSimulatorPage() {
                             2. PRESENT ACTION (~60% OLQs)
                           </span>
                           <span className="text-xs font-mono font-bold text-[var(--primary-accent)]">
-                            {evaluationReport.narrativePhases.presentAction.score}/10
+                            {evaluationReport.narrativePhases.presentAction?.score ?? 0}/10
                           </span>
                         </div>
                         <p className="text-[11px] text-[var(--fg-muted)] font-sans italic line-clamp-2">
-                          &ldquo;{evaluationReport.narrativePhases.presentAction.textExtracted || "Hero action steps"}&rdquo;
+                          &ldquo;
+                          {evaluationReport.narrativePhases.presentAction?.textExtracted ||
+                            "Hero action steps"}
+                          &rdquo;
                         </p>
                       </div>
                       <p className="text-[10px] text-[var(--fg-secondary)] font-sans leading-snug border-t border-[var(--canvas-border)] pt-2">
-                        {evaluationReport.narrativePhases.presentAction.critique}
+                        {evaluationReport.narrativePhases.presentAction?.critique}
                       </p>
                     </div>
 
@@ -1135,15 +1393,18 @@ export default function PPDTSimulatorPage() {
                             3. FUTURE OUTCOME (~20%)
                           </span>
                           <span className="text-xs font-mono font-bold text-emerald-400">
-                            {evaluationReport.narrativePhases.futureOutcome.score}/10
+                            {evaluationReport.narrativePhases.futureOutcome?.score ?? 0}/10
                           </span>
                         </div>
                         <p className="text-[11px] text-[var(--fg-muted)] font-sans italic line-clamp-2">
-                          &ldquo;{evaluationReport.narrativePhases.futureOutcome.textExtracted || "Resolution outcome"}&rdquo;
+                          &ldquo;
+                          {evaluationReport.narrativePhases.futureOutcome?.textExtracted ||
+                            "Resolution outcome"}
+                          &rdquo;
                         </p>
                       </div>
                       <p className="text-[10px] text-[var(--fg-secondary)] font-sans leading-snug border-t border-[var(--canvas-border)] pt-2">
-                        {evaluationReport.narrativePhases.futureOutcome.critique}
+                        {evaluationReport.narrativePhases.futureOutcome?.critique}
                       </p>
                     </div>
                   </div>
@@ -1151,78 +1412,85 @@ export default function PPDTSimulatorPage() {
               )}
 
               {/* 3. HERO PSYCHOLOGICAL PROFILE & RED FLAG AUDIT */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* Hero Demographics & Projection */}
-                {evaluationReport.heroProfile && (
-                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider">
-                        Hero Psychological Projection Profile:
-                      </span>
-                      <span
-                        className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
-                          evaluationReport.heroProfile.isAgeAppropriate && evaluationReport.heroProfile.isMoodConstructive
-                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                            : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
-                        }`}
-                      >
-                        {evaluationReport.heroProfile.isAgeAppropriate && evaluationReport.heroProfile.isMoodConstructive
-                          ? "Appropriate Projection ✓"
-                          : "Projection Anomaly"}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                      <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                        <span className="text-[9px] text-[var(--fg-muted)] block">Hero Age:</span>
-                        <span className="font-bold">{evaluationReport.heroProfile.age} yrs</span>
-                      </div>
-                      <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                        <span className="text-[9px] text-[var(--fg-muted)] block">Gender:</span>
-                        <span className="font-bold">{evaluationReport.heroProfile.sex}</span>
-                      </div>
-                      <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                        <span className="text-[9px] text-[var(--fg-muted)] block">Perceived Mood:</span>
-                        <span className="font-bold">{evaluationReport.heroProfile.mood}</span>
-                      </div>
-                    </div>
-
-                    <p className="text-[11px] text-[var(--fg-secondary)] font-sans leading-relaxed">
-                      {evaluationReport.heroProfile.assessorNotes}
-                    </p>
-                  </div>
-                )}
-
-                {/* Red Flags & Antipatterns */}
-                {evaluationReport.redFlagsDetected && (
-                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
-                    <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider block">
-                      Psychological Antipattern & Trap Audit:
-                    </span>
-
-                    <div className="space-y-2">
-                      {evaluationReport.redFlagsDetected.map((rf, idx) => (
-                        <div
-                          key={idx}
-                          className={`p-2.5 rounded-lg border text-xs font-sans space-y-0.5 ${
-                            rf.severity === "Critical"
-                              ? "border-red-500/40 bg-red-500/10 text-red-300"
-                              : rf.severity === "Warning"
-                              ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
-                              : "border-emerald-500/30 bg-emerald-500/5 text-emerald-400"
+              {(evaluationReport.heroProfile ||
+                (evaluationReport.redFlagsDetected?.length || 0) > 0) && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {/* Hero Demographics & Projection */}
+                  {evaluationReport.heroProfile && (
+                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider">
+                          Hero Psychological Projection Profile:
+                        </span>
+                        <span
+                          className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                            evaluationReport.heroProfile.isAgeAppropriate &&
+                            evaluationReport.heroProfile.isMoodConstructive
+                              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                              : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
                           }`}
                         >
-                          <div className="flex items-center justify-between font-mono text-[10px] font-bold">
-                            <span>{rf.type}</span>
-                            <span className="uppercase">{rf.severity}</span>
-                          </div>
-                          <p className="text-[11px] leading-snug">{rf.observation}</p>
+                          {evaluationReport.heroProfile.isAgeAppropriate &&
+                          evaluationReport.heroProfile.isMoodConstructive
+                            ? "Appropriate Projection ✓"
+                            : "Projection Anomaly"}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-xs">
+                        <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
+                          <span className="text-[9px] text-[var(--fg-muted)] block">Hero Age:</span>
+                          <span className="font-bold">{evaluationReport.heroProfile.age} yrs</span>
                         </div>
-                      ))}
+                        <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
+                          <span className="text-[9px] text-[var(--fg-muted)] block">Gender:</span>
+                          <span className="font-bold">{evaluationReport.heroProfile.sex}</span>
+                        </div>
+                        <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
+                          <span className="text-[9px] text-[var(--fg-muted)] block">
+                            Perceived Mood:
+                          </span>
+                          <span className="font-bold">{evaluationReport.heroProfile.mood}</span>
+                        </div>
+                      </div>
+
+                      <p className="text-[11px] text-[var(--fg-secondary)] font-sans leading-relaxed">
+                        {evaluationReport.heroProfile.assessorNotes}
+                      </p>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+
+                  {/* Red Flags & Antipatterns */}
+                  {(evaluationReport.redFlagsDetected?.length || 0) > 0 && (
+                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
+                      <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider block">
+                        Psychological Antipattern &amp; Trap Audit:
+                      </span>
+
+                      <div className="space-y-2">
+                        {(evaluationReport.redFlagsDetected || []).map((rf, idx) => (
+                          <div
+                            key={idx}
+                            className={`p-2.5 rounded-lg border text-xs font-sans space-y-0.5 ${
+                              rf.severity === "Critical"
+                                ? "border-red-500/40 bg-red-500/10 text-red-300"
+                                : rf.severity === "Warning"
+                                ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                                : "border-emerald-500/30 bg-emerald-500/5 text-emerald-400"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between font-mono text-[10px] font-bold">
+                              <span>{rf.type}</span>
+                              <span className="uppercase">{rf.severity}</span>
+                            </div>
+                            <p className="text-[11px] leading-snug">{rf.observation}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Latency Assessment Alert */}
               <div
@@ -1265,7 +1533,8 @@ export default function PPDTSimulatorPage() {
 
                   <div className="space-y-1.5">
                     <div className="text-xs font-bold text-[var(--gold-accent)]">
-                      Candidate&apos;s Identified Angle: {evaluationReport.detectedPerspective.matchedPerspectiveName}
+                      Candidate&apos;s Identified Angle:{" "}
+                      {evaluationReport.detectedPerspective.matchedPerspectiveName}
                     </div>
                     <p className="text-[11px] text-[var(--fg-secondary)] font-sans leading-relaxed">
                       {evaluationReport.detectedPerspective.justification}
@@ -1273,22 +1542,25 @@ export default function PPDTSimulatorPage() {
                   </div>
 
                   {/* Alternative POVs for Group Discussion Prep */}
-                  {evaluationReport.detectedPerspective.alternativePOVsCandidateCouldHaveChosen?.length > 0 && (
+                  {(evaluationReport.detectedPerspective.alternativePOVsCandidateCouldHaveChosen
+                    ?.length || 0) > 0 && (
                     <div className="pt-2 border-t border-[var(--canvas-border)] space-y-1.5">
                       <span className="text-[10px] font-bold text-[var(--fg-muted)] uppercase tracking-wider block">
-                        Other Valid Perspectives from this Ambiguous Slide (Valuable for GD Discussion):
+                        Other Valid Perspectives from this Ambiguous Slide (Valuable for GD
+                        Discussion):
                       </span>
                       <div className="flex flex-wrap gap-1.5">
-                        {evaluationReport.detectedPerspective.alternativePOVsCandidateCouldHaveChosen.map(
-                          (alt, idx) => (
-                            <span
-                              key={idx}
-                              className="text-[10px] px-2 py-0.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[var(--fg-muted)]"
-                            >
-                              • {alt}
-                            </span>
-                          )
-                        )}
+                        {(
+                          evaluationReport.detectedPerspective
+                            .alternativePOVsCandidateCouldHaveChosen || []
+                        ).map((alt, idx) => (
+                          <span
+                            key={idx}
+                            className="text-[10px] px-2 py-0.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[var(--fg-muted)]"
+                          >
+                            • {alt}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   )}
@@ -1299,25 +1571,35 @@ export default function PPDTSimulatorPage() {
               {evaluationReport.transcription && (
                 <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2">
                   <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider block">
-                    Perceptual Box & Action Verification:
+                    Perceptual Box &amp; Action Verification:
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-sans">
                     <div>
-                      <span className="text-[10px] text-[var(--fg-muted)] block">Characters Perceived:</span>
+                      <span className="text-[10px] text-[var(--fg-muted)] block">
+                        Characters Perceived:
+                      </span>
                       <span className="font-bold text-[var(--fg-primary)]">
                         {evaluationReport.transcription.charactersFound} Characters
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[var(--fg-muted)] block">Main Hero Encircled:</span>
+                      <span className="text-[10px] text-[var(--fg-muted)] block">
+                        Main Hero Encircled:
+                      </span>
                       <span className="font-bold text-emerald-400">
-                        {evaluationReport.transcription.mainCharacterEncircled ? "Yes (Verified ✓)" : "Missing Box Circle"}
+                        {evaluationReport.transcription.mainCharacterEncircled
+                          ? "Yes (Verified ✓)"
+                          : "Missing Box Circle"}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-[var(--fg-muted)] block">Hero Demographics:</span>
+                      <span className="text-[10px] text-[var(--fg-muted)] block">
+                        Hero Demographics:
+                      </span>
                       <span className="font-bold text-[var(--fg-primary)]">
-                        {evaluationReport.transcription.mainCharacterDetails.age} yrs, {evaluationReport.transcription.mainCharacterDetails.sex}, {evaluationReport.transcription.mainCharacterDetails.mood}
+                        {evaluationReport.transcription.mainCharacterDetails?.age || "-"} yrs,{" "}
+                        {evaluationReport.transcription.mainCharacterDetails?.sex || "-"},{" "}
+                        {evaluationReport.transcription.mainCharacterDetails?.mood || "-"}
                       </span>
                     </div>
                     <div>
@@ -1331,30 +1613,36 @@ export default function PPDTSimulatorPage() {
               )}
 
               {/* OLQ Breakdown Grid */}
-              <div className="space-y-3">
-                <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider block">
-                  15 Officer Like Qualities (OLQ) Projected in Story:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {evaluationReport.olqBreakdown.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[var(--fg-primary)]">{item.olqName}</span>
-                        <span className="text-[10px] font-mono font-bold text-[var(--gold-accent)]">
-                          {item.rating}
+              {(evaluationReport.olqBreakdown?.length || 0) > 0 && (
+                <div className="space-y-3">
+                  <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider block">
+                    15 Officer Like Qualities (OLQ) Projected in Story:
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {(evaluationReport.olqBreakdown || []).map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[var(--fg-primary)]">
+                            {item.olqName}
+                          </span>
+                          <span className="text-[10px] font-mono font-bold text-[var(--gold-accent)]">
+                            {item.rating}
+                          </span>
+                        </div>
+                        <span className="text-[9px] text-[var(--fg-muted)] font-mono block">
+                          {item.factor}
                         </span>
+                        <p className="text-[11px] text-[var(--fg-secondary)] font-sans leading-relaxed">
+                          {item.observation}
+                        </p>
                       </div>
-                      <span className="text-[9px] text-[var(--fg-muted)] font-mono block">{item.factor}</span>
-                      <p className="text-[11px] text-[var(--fg-secondary)] font-sans leading-relaxed">
-                        {item.observation}
-                      </p>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Strengths & Vulnerabilities */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
@@ -1363,38 +1651,46 @@ export default function PPDTSimulatorPage() {
                     Observed Officer Strengths:
                   </span>
                   <ul className="space-y-1 text-[var(--fg-secondary)] list-disc list-inside">
-                    {evaluationReport.strengths.map((str, idx) => (
-                      <li key={idx} className="leading-relaxed">{str}</li>
+                    {(evaluationReport.strengths || []).map((str, idx) => (
+                      <li key={idx} className="leading-relaxed">
+                        {str}
+                      </li>
                     ))}
                   </ul>
                 </div>
 
                 <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2">
                   <span className="font-bold font-mono text-[11px] text-amber-300 uppercase block">
-                    Vulnerabilities & Assessor Red Flags:
+                    Vulnerabilities &amp; Assessor Red Flags:
                   </span>
                   <ul className="space-y-1 text-[var(--fg-secondary)] list-disc list-inside">
-                    {evaluationReport.vulnerabilities.map((vuln, idx) => (
-                      <li key={idx} className="leading-relaxed">{vuln}</li>
+                    {(evaluationReport.vulnerabilities || []).map((vuln, idx) => (
+                      <li key={idx} className="leading-relaxed">
+                        {vuln}
+                      </li>
                     ))}
                   </ul>
                 </div>
               </div>
 
               {/* 1-Minute Narration Script Guidance */}
-              <div className="p-4 rounded-xl border border-[var(--primary-accent)]/30 bg-[var(--primary-accent)]/5 space-y-2">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[var(--gold-accent)]" />
-                  <span className="text-xs font-bold text-[var(--primary-accent)] uppercase tracking-wider">
-                    Senior Assessor 1-Minute Individual Narration Strategy
-                  </span>
+              {(evaluationReport.narrationGuidance?.length || 0) > 0 && (
+                <div className="p-4 rounded-xl border border-[var(--primary-accent)]/30 bg-[var(--primary-accent)]/5 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[var(--gold-accent)]" />
+                    <span className="text-xs font-bold text-[var(--primary-accent)] uppercase tracking-wider">
+                      Senior Assessor 1-Minute Individual Narration Strategy
+                    </span>
+                  </div>
+                  <ul className="space-y-1 text-xs text-[var(--fg-secondary)] font-sans list-disc list-inside">
+                    {(evaluationReport.narrationGuidance || []).map((bullet, idx) => (
+                      <li key={idx} className="leading-relaxed">
+                        {bullet}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="space-y-1 text-xs text-[var(--fg-secondary)] font-sans list-disc list-inside">
-                  {evaluationReport.narrationGuidance.map((bullet, idx) => (
-                    <li key={idx} className="leading-relaxed">{bullet}</li>
-                  ))}
-                </ul>
-              </div>
+              )}
 
               {/* Reference Benchmark Model Story */}
               <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2">
@@ -1414,6 +1710,7 @@ export default function PPDTSimulatorPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    setActiveScenarioId(null);
                     setPhase("briefing");
                     setUploadedStoryImage(null);
                     setUploadLatencySeconds(0);
@@ -1443,7 +1740,7 @@ export default function PPDTSimulatorPage() {
 
       {/* 3. MODAL: QR CODE MOBILE CAMERA SYNC */}
       {showQrModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150 print:hidden">
           <div className="fixed inset-0" onClick={() => setShowQrModal(false)} />
           <div className="relative z-10 w-full max-w-sm bg-[var(--canvas-surface)] border-2 border-[var(--gold-accent)] rounded-2xl p-6 shadow-2xl text-center space-y-4">
             <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-2">
@@ -1453,15 +1750,25 @@ export default function PPDTSimulatorPage() {
               <button
                 type="button"
                 onClick={() => setShowQrModal(false)}
-                className="p-1 rounded-lg border border-[var(--canvas-border)] text-[var(--fg-muted)]"
+                className="p-1 rounded-lg border border-[var(--canvas-border)] text-[var(--fg-muted)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <p className="text-xs text-[var(--fg-secondary)] font-sans">
-              Scan this QR code with your phone camera to snap and submit your physical PPDT story sheet.
+              Scan this QR code with your phone camera to snap and submit your physical PPDT story
+              sheet.
             </p>
+
+            {isLocalhostOrigin && (
+              <div className="p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-300 font-sans text-left">
+                <strong>Localhost Notice:</strong> Phones cannot access <code>localhost</code> over
+                Wi-Fi. Open this site using your computer&apos;s local IP (e.g.{" "}
+                <code>http://192.168.x.x:3000</code>) or use the deployed URL for mobile camera
+                sync.
+              </div>
+            )}
 
             {qrCodeDataUrl ? (
               <div className="p-3 bg-white rounded-2xl inline-block shadow-inner mx-auto">
@@ -1474,6 +1781,17 @@ export default function PPDTSimulatorPage() {
               </div>
             )}
 
+            {mobileUploadUrl && (
+              <button
+                type="button"
+                onClick={handleCopyMobileUrl}
+                className="w-full py-1.5 px-3 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] text-[10px] font-mono text-[var(--fg-muted)] hover:text-[var(--fg-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Copy className="w-3 h-3" />
+                <span>{copiedLink ? "Mobile Link Copied ✓" : "Copy Mobile Upload Link"}</span>
+              </button>
+            )}
+
             <div className="flex items-center justify-center gap-2 text-xs font-mono text-emerald-400">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
               <span>Listening for phone upload...</span>
@@ -1484,27 +1802,30 @@ export default function PPDTSimulatorPage() {
 
       {/* 4. MODAL: PRINTABLE ANSWER SHEET FORMAT & DEMO GUIDE */}
       {showDemoSheetModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="fixed inset-0" onClick={() => setShowDemoSheetModal(false)} />
-          <div className="relative z-10 w-full max-w-2xl bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150 print:static print:p-0 print:bg-white print:block print:backdrop-blur-none">
+          <div
+            className="fixed inset-0 print:hidden"
+            onClick={() => setShowDemoSheetModal(false)}
+          />
+          <div className="relative z-10 w-full max-w-2xl bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto print:max-w-none print:max-h-none print:overflow-visible print:border-0 print:shadow-none print:p-0 print:bg-white">
+            <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3 print:hidden">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[var(--gold-accent)]" />
                 <h3 className="text-sm font-bold text-[var(--fg-primary)]">
-                  Official DIPR PPDT Answer Sheet Layout & Dimensions
+                  Official DIPR PPDT Answer Sheet Layout &amp; Dimensions
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDemoSheetModal(false)}
-                className="p-1 rounded-lg border border-[var(--canvas-border)] text-[var(--fg-muted)]"
+                className="p-1 rounded-lg border border-[var(--canvas-border)] text-[var(--fg-muted)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Visual Representation of the Answer Sheet */}
-            <div className="p-5 rounded-xl border border-[var(--canvas-border)] bg-white text-black font-sans space-y-4 text-xs shadow-inner">
+            {/* Visual Representation of the Answer Sheet (Clean A4 Sheet on Print) */}
+            <div className="p-5 rounded-xl border border-[var(--canvas-border)] bg-white text-black font-sans space-y-4 text-xs shadow-inner print:border print:border-neutral-400 print:shadow-none print:p-8">
               <div className="text-center font-bold border-b pb-2 text-sm uppercase tracking-wide">
                 SERVICES SELECTION BOARD — PPDT ANSWER SHEET
               </div>
@@ -1528,7 +1849,8 @@ export default function PPDTSimulatorPage() {
                     ACTION / TITLE: _____________________________________________
                   </div>
                   <p className="text-[10px] text-neutral-600">
-                    Write concise title (e.g. &ldquo;Clearing village culvert before monsoon&rdquo;). Avoid vague titles like &ldquo;Helping people&rdquo;.
+                    Write concise title (e.g. &ldquo;Clearing village culvert before monsoon&rdquo;).
+                    Avoid vague titles like &ldquo;Helping people&rdquo;.
                   </p>
                 </div>
               </div>
@@ -1542,14 +1864,18 @@ export default function PPDTSimulatorPage() {
                 <div className="border-b border-neutral-300 h-5" />
                 <div className="border-b border-neutral-300 h-5" />
                 <div className="border-b border-neutral-300 h-5" />
+                <div className="border-b border-neutral-300 h-5" />
+                <div className="border-b border-neutral-300 h-5" />
               </div>
             </div>
 
-            <p className="text-xs text-[var(--fg-muted)] font-sans">
-              <strong>Tip:</strong> If practicing on plain A4 sheet, draw a square of approx 4cm $\times$ 4cm on the top-left corner for the characters, write one line for Action below it, and proceed with your story.
+            <p className="text-xs text-[var(--fg-muted)] font-sans print:hidden">
+              <strong>Tip:</strong> If practicing on plain A4 sheet, draw a square of approx 4cm ×
+              4cm on the top-left corner for the characters, write one line for Action below it, and
+              proceed with your story.
             </p>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--canvas-border)]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--canvas-border)] print:hidden">
               <button
                 type="button"
                 onClick={() => window.print()}
