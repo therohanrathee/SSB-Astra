@@ -70,7 +70,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
 
   if (!authorized) {
     return (
-      <div className="min-h-screen bg-military-grid flex flex-col items-center justify-center font-mono text-xs text-[var(--fg-muted)] gap-3">
+      <div className="min-h-screen flex flex-col items-center justify-center font-mono text-xs text-[var(--fg-muted)] gap-3">
         <CrossedSwords className="w-8 h-8 text-[var(--primary-accent)] animate-pulse" />
         <span className="tracking-widest uppercase">VERIFYING CANDIDATE CLEARANCE...</span>
       </div>

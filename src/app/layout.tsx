@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import InteractiveGridBackground from "@/components/InteractiveGridBackground";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,9 +21,32 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "SSB Astra | Comprehensive Armed Forces Officer Preparation Suite",
+  title: "SSB Astra | Complete SSB Interview Preparation — OIR, PPDT, Psych, GTO & PIQ",
   description:
-    "India's premier all-in-one preparation platform for SSB aspirants — featuring the new Computerised Stage-1 (CSSS & OPAM) simulator, Stage-2 Psychological batteries (TAT, WAT, SRT), GPE tactical planning, and OLQ analytics.",
+    "Prepare for Services Selection Board (SSB), AFSB, and NSB interviews. Understand the 5-day SSB selection process and practice OIR booklets, PPDT story writing, CSSS & OPAM tests, and PIQ review for NDA, CDS, and AFCAT.",
+  keywords: [
+    "SSB preparation",
+    "SSB interview preparation",
+    "Services Selection Board",
+    "SSB 5 day process",
+    "OIR test practice",
+    "PPDT practice online",
+    "SSB screening test",
+    "TAT WAT SRT practice",
+    "GTO tasks SSB",
+    "SSB PIQ form",
+    "NDA SSB preparation",
+    "CDS SSB preparation",
+    "AFCAT AFSB",
+    "15 OLQs",
+    "CSSS OPAM test",
+  ],
+  openGraph: {
+    title: "SSB Astra | Complete SSB Interview Preparation Guide & Simulators",
+    description:
+      "Learn how the 5-day SSB process works and practice OIR reasoning, PPDT story writing, computerised CSSS/OPAM screening, and PIQ interview prep.",
+    type: "website",
+  },
   manifest: "/manifest.json",
   icons: {
     icon: [
@@ -70,8 +94,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-military-grid selection:bg-amber-500/20 selection:text-amber-500">
-        {children}
+      <body className="min-h-screen flex flex-col selection:bg-amber-500/20 selection:text-amber-500">
+        <InteractiveGridBackground className="min-h-screen flex flex-col flex-1">
+          {children}
+        </InteractiveGridBackground>
       </body>
     </html>
   );

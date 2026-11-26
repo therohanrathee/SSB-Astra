@@ -1,32 +1,32 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, HelpCircle, ShieldCheck } from "lucide-react";
+import { ChevronDown, HelpCircle } from "lucide-react";
 
 const faqs = [
   {
-    q: "How does the Day 1 Screening split work between the Legacy (OIR+PPDT) and New DIPR (CSSS+OPAM) systems?",
-    a: "The Legacy System (OIR booklets + PPDT picture perception & group discussion) remains the active operational standard across all Selection Centres in India. Simultaneously, the New Computerised System (CSSS cognitive micro-timers + OPAM psychometrics), developed by DRDO's Defence Institute of Psychological Research (DIPR), is being administered in trial batches at select computer labs (e.g. 1 AFSB, 24 SSB). SSB Astra provides realistic simulators for both systems so candidates are 100% prepared regardless of board allocation.",
+    q: "What is the 5-day SSB interview selection process?",
+    a: "The Services Selection Board (SSB), Air Force Selection Board (AFSB), and Naval Selection Board (NSB) run over five days after Day 0 arrival. Day 1 is Stage-1 Screening (OIR + PPDT, or CSSS + OPAM in trial centres). Candidates who screen in stay for Stage-2: Day 2 has written psychology tests (TAT, WAT, SRT, SD), Days 3 and 4 cover GTO outdoor group and obstacle tasks alongside individual personal interviews, and Day 5 is the final conference where recommended chest numbers are announced.",
   },
   {
-    q: "How do the 3 assessors (Psychologist, GTO, Interviewing Officer) evaluate candidates independently?",
-    a: "The Services Selection Board evaluates candidates across three independent testing techniques: Psychological Assessment (written subconscious projection), Personal Interview (conscious life history and character dialogue), and Group Testing (outdoor teamwork and physical problem solving). The Psychologist tests your subconscious projection in writing (TAT, WAT, SRT, SD) without speaking to you; the Interviewing Officer evaluates your conscious life history, moral character, and intellectual clarity in a one-on-one dialogue (PIQ, CIQs); and the Group Testing Officer evaluates your real physical and group dynamics on the obstacle ground. Each assessor marks you across the 15 Officer Like Qualities (OLQs) independently before meeting at the Day 5 Final Board Conference.",
+    q: "How do I prepare for SSB Stage-1 Screening (OIR and PPDT)?",
+    a: "For OIR (Officer Intelligence Rating), practice solving 40–50 basic verbal and non-verbal reasoning questions under tight time limits (around 17–30 minutes per booklet) to aim for an OIR-1 or OIR-2 score. For PPDT (Picture Perception & Discussion Test), practice observing a hazy picture for 30 seconds, noting characters clearly, writing a practical story in 4 minutes, narrating clearly in 1 minute, and participating constructively in the group discussion.",
   },
   {
-    q: "Is there any 'right' or 'wrong' perspective or story theme in PPDT and TAT?",
-    a: "No. Assessors explicitly emphasize that no perspective or theme is inherently right or wrong. What assessors evaluate is how you perceive situations, structure solutions, and exhibit constructive action. Rote coaching, forcing artificial military heroes or tragic accidents onto neutral pictures, and unearned 'wishful thinking' endings raise red flags. Natural, realistic, and positive initiative is what earns recommendations.",
+    q: "Is there a 'right' or 'wrong' story in PPDT and TAT?",
+    a: "No. There is no single right story theme. Assessors do not grade you for matching a template—they look at how clearly you observe the picture, how your main character handles a real situation step-by-step, and whether the ending is practical. Avoid forced tragedies, unrealistic solo heroics, or memorized coaching book plots.",
   },
   {
-    q: "Why are per-question micro-timers (16 to 30 seconds) enforced in CSSS?",
-    a: "Unlike civilian competitive exams where candidates can skip and return, the Armed Forces specifically assess rapid cognitive processing velocity, spatial orientation under stress, and split-second decisiveness. If a candidate cannot resolve a spatial cube rotation or sound differentiation within 20 seconds, it indicates hesitation under high-tempo operational environments.",
+    q: "What is the difference between OIR + PPDT and the new CSSS + OPAM test?",
+    a: "OIR + PPDT is still the standard Stage-1 screening process used across SSB centres. Alongside it, DIPR (DRDO) has introduced computer-based trials (CSSS + OPAM) at select selection labs. CSSS tests quick thinking, memory grids, 3D cube folding, and headphone audio cues on strict 16–30s timers with no going back, while OPAM checks personality traits and consistency across the 15 OLQs.",
   },
   {
-    q: "What is the Lie Scale / Saint Trap in the OPAM psychometric test?",
-    a: "The Lie Scale (Social Desirability Scale) is an embedded psychological mechanism designed by DRDO to catch candidates who attempt to portray an artificially perfect or coached persona (e.g., claiming they 'never get angry', 'have never told a lie', or 'never procrastinate'). Selecting unrealistically virtuous responses raises your Lie score and can disqualify you from Stage-1 screening.",
+    q: "What are the 15 OLQs (Officer Like Qualities) checked in SSB?",
+    a: "The Psychologist, GTO, and Interviewing Officer independently check candidates across 15 OLQs grouped under four areas: Planning & Organising (effective intelligence, reasoning, organising ability, expression), Social Adjustment (social adaptability, cooperation, responsibility), Social Effectiveness (initiative, self-confidence, speed of decision, influencing the group, liveliness), and Dynamic qualities (determination, courage, stamina).",
   },
   {
-    q: "How does SSB Astra prepare candidates for the complete 5-day gauntlet?",
-    a: "SSB Astra provides precision-calibrated digital simulators covering every stage: AI PIQ Form 107-A validation and IO CIQ question forecasting, digitized OIR booklets with official DIPR 1-5 rating benchmarks, physical PPDT & TAT timers with mobile QR photo upload and psychological diagnostics, real-time Web Audio CSSS synthesizer batteries, interactive sand-model GPE crisis solvers, and rapid-fire interview audio drills.",
+    q: "Why is filling the SSB PIQ Form accurately so important?",
+    a: "Your PIQ (Personal Information Questionnaire / Form 107-A) goes directly to the Psychologist and the Interviewing Officer. Most personal interview questions—about your school and college marks, family background, sports, hobbies, responsibilities, and past SSB attempts—come straight from what you write in your PIQ. Keeping it honest, neat, and consistent helps you answer smoothly in the interview.",
   },
 ];
 
@@ -38,20 +38,19 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" className="scroll-mt-16 py-24 sm:py-32 border-b border-[var(--canvas-border)] bg-[var(--canvas-bg)]">
+    <section className="py-20 sm:py-24 border-b border-[var(--canvas-border)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center mb-16 space-y-4">
+        {/* Header (anchor target placed here so scroll lands flush at the title) */}
+        <div id="faq" className="scroll-mt-[72px] text-center mb-14 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold uppercase tracking-wider bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] border border-[var(--service-badge-border)] shadow-xs">
             <HelpCircle className="w-3.5 h-3.5 text-[var(--primary-accent)]" />
-            <span>Assessor Intelligence & FAQ</span>
+            <span>Common Questions</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[var(--fg-primary)] tracking-tight">
-            Frequently Asked Questions
+            SSB Preparation FAQs
           </h2>
           <p className="text-sm sm:text-base text-[var(--fg-secondary)] max-w-xl mx-auto">
-            Essential clarity on the 5-day selection science, the Stage-1 screening bifurcation, and assessor evaluation parameters.
+            Straight answers on SSB screening, Stage-2 tests, the 15 OLQs, and how to practice.
           </p>
         </div>
 
@@ -88,7 +87,6 @@ export default function FAQ() {
             );
           })}
         </div>
-
       </div>
     </section>
   );

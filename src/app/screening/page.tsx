@@ -1,34 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { 
-  FileText, 
-  Terminal, 
-  Clock, 
-  CheckCircle2, 
-  AlertTriangle, 
-  ChevronRight, 
-  PlayCircle, 
-  Download, 
-  QrCode, 
-  Sparkles, 
-  Award, 
-  Layers, 
-  BookOpen, 
-  ShieldAlert, 
-  ShieldCheck,
+import {
+  FileText,
+  Terminal,
+  PlayCircle,
+  Sparkles,
+  Award,
+  ShieldAlert,
   Zap,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default function ScreeningHubPage() {
-  const [selectedTab, setSelectedTab] = useState<"legacy" | "new" | "both">("both");
 
   return (
-    <div className="min-h-screen bg-military-grid flex flex-col font-mono text-[var(--fg-primary)]">
+    <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)]">
       
       {/* Top Floating Action Pill Header */}
       <header className="sticky top-0 z-40 px-4 sm:px-8 py-3.5 pointer-events-none">
@@ -37,9 +27,9 @@ export default function ScreeningHubPage() {
           {/* Left: Brand / Home Link */}
           <Link 
             href="/dashboard" 
-            className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)]/85 backdrop-blur-md hover:border-[var(--primary-accent)] transition-all shadow-sm group"
+            className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-[var(--canvas-border)]/40 bg-[var(--canvas-surface)]/10 backdrop-blur-[3px] hover:border-[var(--primary-accent)] transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] group"
           >
-            <div className="w-7 h-7 rounded-md border border-[var(--primary-accent)]/60 bg-[var(--canvas-surface)] flex items-center justify-center shadow-sm">
+            <div className="w-7 h-7 rounded-md border border-[var(--primary-accent)]/60 bg-[var(--canvas-surface)]/20 flex items-center justify-center shadow-xs">
               <CrossedSwords className="w-4 h-4 text-[var(--primary-accent)]" />
             </div>
             <div>
@@ -54,9 +44,9 @@ export default function ScreeningHubPage() {
           <div className="pointer-events-auto flex items-center gap-2">
             <Link
               href="/dashboard"
-              className="px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-all"
+              className="px-3 py-1.5 rounded-lg border border-[var(--canvas-border)]/40 bg-[var(--canvas-surface)]/10 backdrop-blur-[3px] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:border-[var(--primary-accent)] transition-all shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)]"
             >
-              Candidate HQ
+              Candidate Dashboard
             </Link>
             <ThemeToggle compact />
           </div>

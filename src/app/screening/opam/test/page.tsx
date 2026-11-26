@@ -162,7 +162,7 @@ function OpamTestRunner() {
   );
 
   return (
-    <div className="min-h-screen bg-military-grid flex flex-col font-mono text-[var(--fg-primary)] select-none">
+    <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)] select-none">
       {/* Top Testing Terminal HUD */}
       <header className="sticky top-0 z-40 px-4 sm:px-8 py-3 bg-[var(--canvas-surface)]/95 backdrop-blur-md border-b border-[var(--canvas-border)] shadow-md">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
@@ -405,7 +405,7 @@ export default function OpamTestPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-military-grid flex items-center justify-center text-emerald-500 font-mono text-sm">
+        <div className="min-h-screen flex items-center justify-center text-emerald-500 font-mono text-sm">
           INITIALIZING OPAM PSYCHOMETRIC ENGINE...
         </div>
       }

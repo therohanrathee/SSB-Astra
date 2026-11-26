@@ -3,44 +3,41 @@
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { 
-  User, 
-  Award, 
-  CheckCircle2, 
-  ChevronRight, 
-  LogOut, 
-  Terminal, 
-  BookOpen, 
-  Compass, 
-  Shield, 
-  ShieldAlert, 
-  Sparkles, 
-  Clock, 
-  Flame, 
+import {
+  Award,
+  ChevronRight,
+  LogOut,
+  Terminal,
+  BookOpen,
+  Compass,
+  Shield,
+  ShieldAlert,
+  Sparkles,
+  Flame,
   Target,
   Edit3,
   PlayCircle,
   ArrowRight,
   UserCheck,
-  AlertTriangle,
   Zap,
-  BarChart3,
   FileText,
-  Layers,
-  HelpCircle,
   Crosshair,
-  TrendingUp,
-  RotateCcw,
   MessageSquareQuote,
-  Radio,
-  Briefcase
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
 import { supabase } from "@/lib/supabaseClient";
 import { clearCandidateLocalState, signOutCandidate, syncActiveUserStorage } from "@/lib/authClient";
 import { getDynamicOfficerGreeting } from "@/lib/greeting";
+import { smoothScrollToId } from "@/lib/scrollUtils";
 import type { PiqAssessment, PiqFormData } from "@/app/profile/page";
+
+const GLASS_PANEL =
+  "bg-[var(--canvas-surface)]/[0.05] backdrop-blur-[2px] border border-[var(--canvas-border)]/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)]";
+const GLASS_SUBPANEL =
+  "bg-[var(--canvas-surface)]/[0.04] backdrop-blur-[1.5px] border border-[var(--canvas-border)]/30";
+const GLASS_CHIP =
+  "bg-[var(--canvas-surface)]/[0.06] backdrop-blur-[1.5px] border border-[var(--canvas-border)]/35";
 
 interface UserProfile {
   id: string;
@@ -212,7 +209,7 @@ export default function DashboardPage() {
               badge: "STEP 1 OF 5",
               actionUrl: "/profile",
               actionLabel: "Complete Dossier",
-              estTime: "5 min AI scan",
+              estTime: "5 min review",
               progressPct: activeProfile.profile_completion_pct || 30,
               timestamp: "Pending Verification",
             });
@@ -272,8 +269,7 @@ export default function DashboardPage() {
       } else {
         setActiveTab("interview");
       }
-      const el = document.getElementById("suites-section");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+      smoothScrollToId("suites-section", 76);
     }
   };
 
@@ -283,26 +279,28 @@ export default function DashboardPage() {
     estTime: string
   ) => {
     const activityMap: Record<typeof moduleKey, { label: string; badge: string }> = {
-      interview: { label: "Stage-2 Interview Wing", badge: "IO DRILL IN PROGRESS" },
-      screening: { label: "Stage-1 Screening Wing", badge: "CSSS COGNITIVE BATTERY" },
-      psychology: { label: "Stage-2 Psychology Lab", badge: "STAGE-2 PSYCHOLOGY" },
-      gto: { label: "Stage-2 GTO Ground Tasks", badge: "TACTICAL SAND MODEL" }
+      interview: { label: "Stage-2 Interview", badge: "INTERVIEW PRACTICE" },
+      screening: { label: "Stage-1 Screening", badge: "SCREENING PRACTICE" },
+      psychology: { label: "Stage-2 Psychology", badge: "PSYCHOLOGY PRACTICE" },
+      gto: { label: "Stage-2 GTO Tasks", badge: "GTO PRACTICE" },
     };
 
     updateLastActivity({
       id: moduleKey,
       title: drillName,
-      subtitle: `Active drill simulation in ${activityMap[moduleKey].label}`,
+      subtitle: `Selected module in ${activityMap[moduleKey].label}`,
       moduleLabel: activityMap[moduleKey].label,
       badge: activityMap[moduleKey].badge,
       actionUrl: `#${moduleKey}`,
-      actionLabel: "Continue Drill",
+      actionLabel: "Open Module",
       estTime,
       progressPct: 45,
-      timestamp: "Just Now"
+      timestamp: "Recent",
     });
 
-    setDrillLaunchedNotice(`⚡ Loading ${drillName} environment (${estTime})...`);
+    setDrillLaunchedNotice(
+      `Coming Soon: Interactive ${drillName} (${estTime}) is planned for the Stage-2 release.`
+    );
     setTimeout(() => {
       setDrillLaunchedNotice(null);
     }, 3500);
@@ -310,9 +308,9 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-military-grid flex flex-col items-center justify-center font-mono text-xs text-[var(--fg-muted)] gap-3">
+      <div className="min-h-screen flex flex-col items-center justify-center font-mono text-xs text-[var(--fg-muted)] gap-3">
         <CrossedSwords className="w-8 h-8 text-[var(--primary-accent)] animate-pulse" />
-        <span className="tracking-widest">AUTHENTICATING CANDIDATE DOSSIER...</span>
+        <span className="tracking-widest">LOADING CANDIDATE DASHBOARD...</span>
       </div>
     );
   }
@@ -323,7 +321,6 @@ export default function DashboardPage() {
   );
   const targetEntry = profile?.target_entry || piqData?.target_entry || "CDS";
   const piqScore = assessment?.piq_score || null;
-  const verdict = assessment?.overall_verdict || "Assessment Pending";
   const predictedQuestions: string[] = assessment?.io_probable_questions || [];
 
   // Dynamic Board Naming (Services Selection Board, Air Force Selection Board, Naval Selection Board)
@@ -338,25 +335,25 @@ export default function DashboardPage() {
     return "SERVICES SELECTION BOARD (SSB)";
   })();
 
-  // Dynamic Concise Tactical Suggestion Based on Candidate Dossier
-  const tacticalSuggestion = (() => {
+  // Concise next focus suggestion based on candidate PIQ profile
+  const focusSuggestion = (() => {
     if (assessment?.recommendations_for_improvement && assessment.recommendations_for_improvement.length > 0) {
       return assessment.recommendations_for_improvement[0];
     }
     if (assessment?.vulnerabilities_and_red_flags && assessment.vulnerabilities_and_red_flags.length > 0) {
-      return `Targeted Focus: Work on ${assessment.vulnerabilities_and_red_flags[0]} in your upcoming drills.`;
+      return `Focus area: Review ${assessment.vulnerabilities_and_red_flags[0]} ahead of your Personal Interview.`;
     }
     if (completionPct < 80) {
-      return "Complete your PIQ dossier to unlock tailored Interviewing Officer predictions.";
+      return "Complete your PIQ Form 107-A to unlock personalized Interviewing Officer questions.";
     }
     if (piqScore && piqScore < 70) {
-      return "Practice your OIR & GPE modules; daily drills will improve your reasoning score.";
+      return "Practice OIR booklets regularly to sharpen speed and raise your Stage-1 grade.";
     }
-    return "Practice Day-1 Screening (OIR & PPDT) to secure your Screen-In at the board.";
+    return "Practice Day-1 Screening (OIR & PPDT) to build timing before your reporting date.";
   })();
 
   return (
-    <div className="min-h-screen bg-military-grid flex flex-col font-mono text-[var(--fg-primary)]">
+    <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)]">
       
       {/* Top Floating Action Pill Header */}
       <header className="sticky top-0 z-40 px-4 sm:px-8 py-3.5 pointer-events-none">
@@ -365,31 +362,44 @@ export default function DashboardPage() {
           {/* Left: Brand / Home Link */}
           <Link 
             href="/" 
-            className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)]/85 backdrop-blur-md hover:border-[var(--primary-accent)] transition-all shadow-sm group"
+            className={`pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl ${GLASS_PANEL} hover:border-[var(--primary-accent)] transition-all group`}
           >
-            <div className="w-7 h-7 rounded-md border border-[var(--primary-accent)]/60 bg-[var(--canvas-surface)] flex items-center justify-center shadow-sm">
+            <div className="w-7 h-7 rounded-md border border-[var(--primary-accent)]/60 bg-[var(--canvas-surface)]/15 flex items-center justify-center shadow-xs">
               <CrossedSwords className="w-4 h-4 text-[var(--primary-accent)]" />
             </div>
             <div>
               <span className="text-xs sm:text-sm font-extrabold tracking-wider">
                 SSB<span className="text-[var(--gold-accent)] font-semibold">ASTRA</span>
               </span>
-              <span className="text-[8px] sm:text-[9px] block text-[var(--fg-muted)] leading-none uppercase">CANDIDATE HQ</span>
+              <span className="text-[8px] sm:text-[9px] block text-[var(--fg-muted)] leading-none uppercase">CANDIDATE PORTAL</span>
             </div>
           </Link>
 
-          {/* Center Navigation Shortcuts (Desktop) */}
-          <div className="pointer-events-auto hidden md:flex items-center gap-1.5 px-2 py-1 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)]/85 backdrop-blur-md shadow-sm text-xs">
+          {/* Center Navigation Pill (Desktop) */}
+          <nav className={`pointer-events-auto hidden md:flex items-center gap-1 p-1 rounded-xl ${GLASS_PANEL} text-xs`}>
             <button
+              type="button"
               onClick={() => {
                 setActiveTab("screening");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="px-3 py-1 rounded-lg font-bold text-[var(--primary-accent)] bg-[var(--primary-accent)]/10 transition-colors"
+              className="px-3 py-1 rounded-lg font-bold text-[var(--primary-accent)] bg-[var(--primary-accent)]/15 border border-[var(--primary-accent)]/25 transition-colors cursor-pointer"
             >
-              HQ Dashboard
+              Candidate Dashboard
             </button>
-          </div>
+            <Link
+              href="/screening"
+              className="px-3 py-1 rounded-lg font-medium text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]/15 transition-colors"
+            >
+              Screening Hub
+            </Link>
+            <Link
+              href="/profile"
+              className="px-3 py-1 rounded-lg font-medium text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]/15 transition-colors"
+            >
+              PIQ Form
+            </Link>
+          </nav>
 
           {/* Right: Floating Theme Toggle & User Profile Widget */}
           <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3">
@@ -398,7 +408,7 @@ export default function DashboardPage() {
             <div className="relative" ref={menuRef}>
               {completionPct < 100 ? (
                 /* Extended Profile Window when profile is not complete */
-                <div className="flex items-center gap-2 sm:gap-2.5 bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] rounded-lg py-1 px-2.5 shadow-sm">
+                <div className={`flex items-center gap-2 sm:gap-2.5 ${GLASS_PANEL} rounded-lg py-1 px-2.5`}>
                   <Link
                     href="/profile"
                     className="text-[10px] font-bold px-2 py-1 rounded bg-[var(--primary-accent)] text-white hover:bg-[var(--primary-hover)] transition-all whitespace-nowrap active:scale-95 shadow-sm"
@@ -417,27 +427,29 @@ export default function DashboardPage() {
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => setMenuOpen(!menuOpen)}
                     className="w-7 h-7 rounded-full border border-[var(--primary-accent)]/50 bg-[var(--primary-accent)]/15 text-[var(--primary-accent)] hover:border-[var(--primary-accent)] flex items-center justify-center font-bold text-xs shrink-0 cursor-pointer"
                     title="Account menu"
                   >
-                    {profile?.full_name?.charAt(0).toUpperCase() || "C"}
+                    {profile?.full_name?.charAt(0).toUpperCase() || "A"}
                   </button>
                 </div>
               ) : (
                 /* Compact Icon when profile is 100% complete */
                 <button
+                  type="button"
                   onClick={() => setMenuOpen(!menuOpen)}
-                  className="w-8 h-8 rounded-full border border-[var(--primary-accent)]/60 bg-[var(--primary-accent)]/15 text-[var(--primary-accent)] hover:border-[var(--primary-accent)] flex items-center justify-center font-bold text-xs shrink-0 transition-transform active:scale-95 shadow-sm cursor-pointer"
+                  className={`w-8 h-8 rounded-full border border-[var(--primary-accent)]/60 bg-[var(--primary-accent)]/15 backdrop-blur-[2px] text-[var(--primary-accent)] hover:border-[var(--primary-accent)] flex items-center justify-center font-bold text-xs shrink-0 transition-transform active:scale-95 shadow-sm cursor-pointer`}
                   title="Account menu"
                 >
-                  {profile?.full_name?.charAt(0).toUpperCase() || "C"}
+                  {profile?.full_name?.charAt(0).toUpperCase() || "A"}
                 </button>
               )}
 
               {/* Profile Dropdown Menu */}
               {menuOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100 font-mono">
+                <div className="absolute right-0 mt-2 w-64 rounded-xl border border-[var(--canvas-border)]/60 bg-[var(--canvas-bg)]/90 backdrop-blur-xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100 font-mono">
                   <div className="p-2 border-b border-[var(--canvas-border)] mb-1">
                     <div className="text-xs font-bold text-[var(--fg-primary)] truncate">
                       {profile?.full_name}
@@ -456,6 +468,15 @@ export default function DashboardPage() {
                       )}
                     </div>
                   </div>
+
+                  <Link
+                    href="/screening"
+                    onClick={() => setMenuOpen(false)}
+                    className="w-full text-left flex items-center gap-2 px-2.5 py-2 text-xs rounded-lg hover:bg-[var(--canvas-surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-colors md:hidden"
+                  >
+                    <Terminal className="w-3.5 h-3.5 text-[var(--primary-accent)]" />
+                    <span>Screening Hub</span>
+                  </Link>
 
                   <Link
                     href="/profile"
@@ -486,69 +507,88 @@ export default function DashboardPage() {
       {/* Main Command Workspace */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-12 w-full space-y-6 sm:space-y-8 flex-1">
         
-        {/* Notice Toast when drill is triggered */}
+        {/* Notice Toast when upcoming module is clicked */}
         {drillLaunchedNotice && (
-          <div className="p-3 rounded-xl border border-[var(--primary-accent)] bg-[var(--primary-accent)]/10 text-[var(--primary-accent)] text-xs font-bold flex items-center justify-between shadow-sm animate-in fade-in duration-200">
+          <div className={`p-3 rounded-xl border-[var(--primary-accent)]/40 bg-[var(--primary-accent)]/10 backdrop-blur-[2px] text-[var(--primary-accent)] text-xs font-bold flex items-center justify-between shadow-sm animate-in fade-in duration-200`}>
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 animate-bounce" />
+              <Zap className="w-4 h-4 shrink-0" />
               <span>{drillLaunchedNotice}</span>
             </div>
-            <span className="text-[10px] text-[var(--fg-muted)]">Terminal Launching</span>
+            <span className="text-[10px] text-[var(--fg-muted)] shrink-0 ml-3">Upcoming Module</span>
           </div>
         )}
 
-        {/* 1. Personalised Command Briefing Header */}
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-[var(--canvas-border)] pb-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] border border-[var(--service-badge-border)] mb-2">
+        {/* 1. Candidate Briefing Header & Key Metrics */}
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-b border-[var(--canvas-border)]/45 pb-6">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--service-badge-bg)]/25 backdrop-blur-[2px] text-[var(--service-badge-text)] border border-[var(--service-badge-border)]/50">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              ENTRY: {targetEntry} • {boardName}
+              <span>ENTRY: {targetEntry} • {boardName}</span>
             </div>
-            
+
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--fg-primary)] tracking-tight">
               {greeting}
             </h1>
-            
-            <p className="text-xs sm:text-sm text-[var(--fg-secondary)] font-medium max-w-2xl mt-1 flex items-center gap-1.5">
-              <span className="text-[var(--primary-accent)] font-bold">Recommendation:</span>
-              <span>{tacticalSuggestion}</span>
-            </p>
+
+            {/* Balanced Symmetrical Focus Callout */}
+            <div className={`w-fit max-w-2xl rounded-xl border-[var(--primary-accent)]/25 ${GLASS_SUBPANEL} px-4 py-3`}>
+              <p className="text-xs sm:text-sm text-[var(--fg-secondary)] font-sans leading-relaxed">
+                <span className="inline-flex items-center px-2 py-0.5 mr-2 -translate-y-[1px] rounded-md bg-[var(--primary-accent)]/15 border border-[var(--primary-accent)]/30 text-[var(--primary-accent)] text-[10px] font-mono font-bold uppercase tracking-wider align-middle">
+                  Focus
+                </span>
+                <span>{focusSuggestion}</span>
+              </p>
+            </div>
           </div>
 
-          {/* Tactical Candidate Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full lg:w-auto text-xs font-mono bg-[var(--canvas-surface)] border border-[var(--canvas-border)] p-2.5 rounded-xl shadow-sm">
-            <div className="p-2 rounded-lg bg-[var(--canvas-surface-subtle)]">
-              <span className="text-[9px] text-[var(--fg-muted)] block uppercase">TARGET</span>
-              <span className="font-extrabold text-[var(--primary-accent)]">{targetEntry}</span>
+          {/* Symmetrical Glassmorphic Metrics Row */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full lg:w-auto shrink-0 text-xs font-mono">
+            <div className={`px-3.5 py-2.5 rounded-xl ${GLASS_PANEL} min-w-[96px] flex flex-col items-center justify-center text-center gap-0.5`}>
+              <span className="text-[9px] text-[var(--fg-muted)] block uppercase tracking-wider">
+                TARGET
+              </span>
+              <span className="font-extrabold text-[var(--primary-accent)] whitespace-nowrap">
+                {targetEntry}
+              </span>
             </div>
 
-            <div className="p-2 rounded-lg bg-[var(--canvas-surface-subtle)]">
-              <span className="text-[9px] text-[var(--fg-muted)] block uppercase">PIQ SCORE</span>
-              <span className={`font-extrabold ${piqScore && piqScore >= 70 ? "text-[var(--military-olive)]" : "text-[var(--gold-accent)]"}`}>
+            <div className={`px-3.5 py-2.5 rounded-xl ${GLASS_PANEL} min-w-[96px] flex flex-col items-center justify-center text-center gap-0.5`}>
+              <span className="text-[9px] text-[var(--fg-muted)] block uppercase tracking-wider">
+                PIQ SCORE
+              </span>
+              <span
+                className={`font-extrabold whitespace-nowrap ${
+                  piqScore && piqScore >= 70 ? "text-[var(--military-olive)]" : "text-[var(--gold-accent)]"
+                }`}
+              >
                 {piqScore !== null ? `${piqScore}/100` : "Pending"}
               </span>
             </div>
 
-            <div className="p-2 rounded-lg bg-[var(--canvas-surface-subtle)]">
-              <span className="text-[9px] text-[var(--fg-muted)] block uppercase">DOSSIER</span>
-              <span className="font-extrabold text-emerald-500">
+            <div className={`px-3.5 py-2.5 rounded-xl ${GLASS_PANEL} min-w-[96px] flex flex-col items-center justify-center text-center gap-0.5`}>
+              <span className="text-[9px] text-[var(--fg-muted)] block uppercase tracking-wider">
+                DOSSIER
+              </span>
+              <span className="font-extrabold text-emerald-500 whitespace-nowrap">
                 {completionPct === 100 ? "100% Ready" : `${completionPct}%`}
               </span>
             </div>
 
-            <div className="p-2 rounded-lg bg-[var(--canvas-surface-subtle)]">
-              <span className="text-[9px] text-[var(--fg-muted)] block uppercase">IO FORECAST</span>
-              <span className="font-extrabold text-[var(--fg-primary)]">
+            <div className={`px-3.5 py-2.5 rounded-xl ${GLASS_PANEL} min-w-[96px] flex flex-col items-center justify-center text-center gap-0.5`}>
+              <span className="text-[9px] text-[var(--fg-muted)] block uppercase tracking-wider">
+                IO FORECAST
+              </span>
+              <span className="font-extrabold text-[var(--fg-primary)] whitespace-nowrap">
                 {predictedQuestions.length > 0 ? `${predictedQuestions.length} Qs` : "Pending"}
               </span>
             </div>
           </div>
         </div>
 
-        {/* 2. Top Hero: Continue Where You Left Off Module */}
+        {/* 2. Top Card: Continue Where You Left Off */}
         {lastActivity && (
-          <div className="p-4 sm:p-5 rounded-2xl border border-[var(--primary-accent)]/50 bg-gradient-to-r from-[var(--canvas-surface)] via-[var(--canvas-surface-subtle)] to-[var(--canvas-surface)] relative overflow-hidden shadow-md group">
-            <div className="absolute top-0 right-0 w-80 h-full bg-[var(--primary-accent)]/5 rounded-full blur-3xl pointer-events-none" />
+          <div className={`p-4 sm:p-5 rounded-2xl ${GLASS_PANEL} border-[var(--primary-accent)]/40 relative overflow-hidden group`}>
+            <div className="absolute top-0 right-0 w-72 h-full bg-[var(--primary-accent)]/5 rounded-full blur-3xl pointer-events-none" />
             
             {/* Top row metadata */}
             <div className="flex items-center justify-between mb-3">
@@ -558,7 +598,7 @@ export default function DashboardPage() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--primary-accent)]" />
                 </span>
                 <span className="text-[10px] font-bold text-[var(--primary-accent)] uppercase tracking-wider">
-                  CONTINUE MISSION • WHERE YOU LEFT OFF
+                  CONTINUE WHERE YOU LEFT OFF
                 </span>
               </div>
               <span className="text-[9px] px-2 py-0.5 rounded bg-[var(--primary-accent)]/15 text-[var(--primary-accent)] font-bold border border-[var(--primary-accent)]/30">
@@ -598,15 +638,15 @@ export default function DashboardPage() {
             </div>
 
             {/* Quick module jumps */}
-            <div className="mt-4 pt-3 border-t border-[var(--canvas-border)] flex items-center gap-2 text-[10px] text-[var(--fg-muted)] flex-wrap">
+            <div className="mt-4 pt-3 border-t border-[var(--canvas-border)]/40 flex items-center gap-2 text-[10px] text-[var(--fg-muted)] flex-wrap">
               <span className="font-bold text-[var(--fg-secondary)]">Quick Jump:</span>
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab("interview");
-                  document.getElementById("suites-section")?.scrollIntoView({ behavior: "smooth" });
+                  smoothScrollToId("suites-section", 76);
                 }}
-                className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] hover:text-[var(--primary-accent)] transition-colors cursor-pointer"
+                className={`px-2.5 py-0.5 rounded-md ${GLASS_CHIP} hover:border-[var(--primary-accent)] hover:text-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/15 transition-colors cursor-pointer`}
               >
                 Personal Interview
               </button>
@@ -614,9 +654,9 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => {
                   setActiveTab("screening");
-                  document.getElementById("suites-section")?.scrollIntoView({ behavior: "smooth" });
+                  smoothScrollToId("suites-section", 76);
                 }}
-                className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] hover:text-[var(--primary-accent)] transition-colors cursor-pointer"
+                className={`px-2.5 py-0.5 rounded-md ${GLASS_CHIP} hover:border-[var(--primary-accent)] hover:text-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/15 transition-colors cursor-pointer`}
               >
                 Stage-1 Screening
               </button>
@@ -624,9 +664,9 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => {
                   setActiveTab("psychology");
-                  document.getElementById("suites-section")?.scrollIntoView({ behavior: "smooth" });
+                  smoothScrollToId("suites-section", 76);
                 }}
-                className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] hover:text-[var(--primary-accent)] transition-colors cursor-pointer"
+                className={`px-2.5 py-0.5 rounded-md ${GLASS_CHIP} hover:border-[var(--primary-accent)] hover:text-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/15 transition-colors cursor-pointer`}
               >
                 Psychology (TAT/WAT)
               </button>
@@ -634,9 +674,9 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => {
                   setActiveTab("gto");
-                  document.getElementById("suites-section")?.scrollIntoView({ behavior: "smooth" });
+                  smoothScrollToId("suites-section", 76);
                 }}
-                className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] hover:text-[var(--primary-accent)] transition-colors cursor-pointer"
+                className={`px-2.5 py-0.5 rounded-md ${GLASS_CHIP} hover:border-[var(--primary-accent)] hover:text-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/15 transition-colors cursor-pointer`}
               >
                 GTO Ground Tasks
               </button>
@@ -644,32 +684,32 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* 3. Tactical Testing Hub & Segmented Suite Switcher */}
-        <div id="suites-section" className="space-y-4">
+        {/* 3. SSB Practice Modules & Day-Wise Tabs */}
+        <div id="suites-section" className="scroll-mt-[76px] space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-[var(--fg-muted)]">
-                Armed Forces Selection Testing Suites
+                5-Day SSB Practice Modules
               </h2>
               <p className="text-[11px] text-[var(--fg-secondary)] font-sans">
-                Full-spectrum 5-day assessment battery matching Services Selection Board (DIPR) standards
+                Practice Stage-1 screening and Stage-2 tasks organized across all five days at the Selection Board.
               </p>
             </div>
 
             <div className="text-[11px] font-bold text-[var(--gold-accent)] shrink-0">
-              4 Tactical Assessment Wings
+              Day 1 to Day 4 Modules
             </div>
           </div>
 
           {/* Responsive Segmented Tabs Bar (4 Day-Wise Classifications) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] w-full text-xs font-bold">
+          <div className={`grid grid-cols-2 lg:grid-cols-4 gap-1.5 p-1.5 rounded-xl ${GLASS_PANEL} w-full text-xs font-bold`}>
             <button
               type="button"
               onClick={() => setActiveTab("screening")}
               className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg transition-all cursor-pointer ${
                 activeTab === "screening"
                   ? "bg-[var(--primary-accent)] text-white shadow-sm"
-                  : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]"
+                  : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]/15"
               }`}
             >
               <Terminal className="w-3.5 h-3.5" />
@@ -682,7 +722,7 @@ export default function DashboardPage() {
               className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg transition-all cursor-pointer ${
                 activeTab === "psychology"
                   ? "bg-[var(--primary-accent)] text-white shadow-sm"
-                  : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]"
+                  : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]/15"
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
@@ -695,7 +735,7 @@ export default function DashboardPage() {
               className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg transition-all cursor-pointer ${
                 activeTab === "gto"
                   ? "bg-[var(--primary-accent)] text-white shadow-sm"
-                  : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]"
+                  : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]/15"
               }`}
             >
               <Compass className="w-3.5 h-3.5" />
@@ -709,7 +749,7 @@ export default function DashboardPage() {
               className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg transition-all cursor-pointer ${
                 activeTab === "interview"
                   ? "bg-[var(--primary-accent)] text-white shadow-sm"
-                  : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]"
+                  : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]/15"
               }`}
             >
               <UserCheck className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
@@ -718,63 +758,63 @@ export default function DashboardPage() {
           </div>
 
 
-          {/* VIEW B: DEDICATED PERSONAL INTERVIEW COMMAND WING */}
+          {/* VIEW B: PERSONAL INTERVIEW PRACTICE */}
           {activeTab === "interview" && (
             <div className="space-y-6 animate-in fade-in duration-200">
               
-              {/* Senior Assessor Strategy Overview */}
-              <div className="p-4 sm:p-5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-sm">
-                <div className="flex items-center justify-between mb-3 border-b border-[var(--canvas-border)] pb-2.5">
+              {/* Senior Assessor Overview */}
+              <div className={`p-4 sm:p-5 rounded-xl ${GLASS_PANEL}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-[var(--canvas-border)]/45 pb-2.5">
                   <div className="flex items-center gap-2">
                     <UserCheck className="w-5 h-5 text-[var(--gold-accent)]" />
                     <span className="text-sm font-extrabold tracking-wide">
-                      INTERVIEWING OFFICER (IO) COMMAND CENTER
+                      PERSONAL INTERVIEW (IO) OVERVIEW
                     </span>
                   </div>
                   <span className="text-[10px] font-bold text-[var(--fg-muted)]">
-                    CONDUCTED BY BRIGADIER / COLONEL ASSESSOR
+                    BRIGADIER / COLONEL ASSESSOR
                   </span>
                 </div>
 
                 <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed mb-4">
-                  The Personal Interview assesses all 15 Officer Like Qualities (OLQs) through directed conversation. The IO utilizes the <strong className="text-[var(--fg-primary)]">Comprehensive Information Questionnaire (CIQ)</strong> technique to evaluate your logical memory, self-awareness, moral values, and poise under deliberate stress and rapid questioning.
+                  The Personal Interview checks all 15 Officer Like Qualities (OLQs) through natural conversation. The Interviewing Officer uses rapid-fire <strong className="text-[var(--fg-primary)]">CIQ sequences</strong> to understand your academic choices, family and friendships, general awareness, and clarity of thought under pressure.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
-                  <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                  <div className={`p-2.5 rounded-lg ${GLASS_SUBPANEL}`}>
                     <span className="text-[10px] text-[var(--primary-accent)] font-bold block mb-1">
                       FACTOR I: INTELLECT
                     </span>
-                    <span className="text-[11px] text-[var(--fg-secondary)] block">
-                      Assessed through academic performance, reasons for fluctuations, and current defense knowledge.
+                    <span className="text-[11px] text-[var(--fg-secondary)] block font-sans">
+                      Academic performance, subject choices, and practical current affairs awareness.
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                  <div className={`p-2.5 rounded-lg ${GLASS_SUBPANEL}`}>
                     <span className="text-[10px] text-[var(--military-olive)] font-bold block mb-1">
-                      FACTOR II & III: SOCIAL DYNAMICS
+                      FACTOR II &amp; III: SOCIAL DYNAMICS
                     </span>
-                    <span className="text-[11px] text-[var(--fg-secondary)] block">
-                      Assessed via relations with family, friends, teachers, team sports, and conflict resolution.
+                    <span className="text-[11px] text-[var(--fg-secondary)] block font-sans">
+                      Relations with family, teachers, and friends, team sports, and responsibilities handled.
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                  <div className={`p-2.5 rounded-lg ${GLASS_SUBPANEL}`}>
                     <span className="text-[10px] text-[var(--gold-accent)] font-bold block mb-1">
                       FACTOR IV: DYNAMIC QUALITIES
                     </span>
-                    <span className="text-[11px] text-[var(--fg-secondary)] block">
-                      Assessed through stamina, determination under pressure, and conviction in joining Armed Forces.
+                    <span className="text-[11px] text-[var(--fg-secondary)] block font-sans">
+                      Determination under stress, clear decision-making, and conviction for service life.
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Personalised Predicted Questions based on Cadet's PIQ */}
-              <div className="p-4 sm:p-5 rounded-xl border-2 border-dashed border-[var(--gold-accent)]/50 bg-[var(--canvas-surface)] shadow-sm space-y-4">
+              {/* Personalised Predicted Questions based on Candidate's PIQ */}
+              <div className={`p-4 sm:p-5 rounded-xl border-2 border-dashed border-[var(--gold-accent)]/45 bg-[var(--canvas-surface)]/[0.04] backdrop-blur-[2px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] space-y-4`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-[var(--gold-accent)] animate-pulse" />
                     <span className="text-xs sm:text-sm font-extrabold tracking-wide">
-                      PREDICTED IO QUESTIONS FOR {profile?.full_name?.toUpperCase() || "CADET"}
+                      PROBABLE IO QUESTIONS FOR {profile?.full_name?.toUpperCase() || "ASPIRANT"}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -794,7 +834,7 @@ export default function DashboardPage() {
                 {predictedQuestions.length > 0 ? (
                   <div className="space-y-2.5">
                     <p className="text-[11px] text-[var(--fg-muted)] font-sans">
-                      These rapid-fire questions were formulated directly from your uploaded DIPR Form 107-A scan. Click any question to practice your response composure:
+                      Questions generated from your Form 107-A PIQ details. Click any card to review how to answer clearly:
                     </p>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -802,7 +842,7 @@ export default function DashboardPage() {
                         <div 
                           key={idx}
                           onClick={() => setSelectedQuestion(q)}
-                          className="p-3 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] bg-[var(--canvas-surface-subtle)] hover:bg-[var(--canvas-surface)] transition-all cursor-pointer group flex flex-col justify-between"
+                          className={`p-3 rounded-lg ${GLASS_SUBPANEL} hover:border-[var(--gold-accent)]/60 hover:bg-[var(--canvas-surface)]/10 transition-all cursor-pointer group flex flex-col justify-between`}
                         >
                           <div className="flex items-start gap-2 mb-2">
                             <span className="w-5 h-5 rounded bg-[var(--gold-accent)]/15 text-[var(--gold-accent)] flex items-center justify-center font-bold text-[10px] shrink-0">
@@ -813,8 +853,8 @@ export default function DashboardPage() {
                             </span>
                           </div>
                           
-                          <div className="flex items-center justify-between pt-2 border-t border-[var(--canvas-border)] text-[10px] text-[var(--fg-muted)]">
-                            <span className="font-mono text-[9px] uppercase">Senior IO Question</span>
+                          <div className="flex items-center justify-between pt-2 border-t border-[var(--canvas-border)]/40 text-[10px] text-[var(--fg-muted)]">
+                            <span className="font-mono text-[9px] uppercase">IO Question</span>
                             <span className="text-[var(--gold-accent)] font-bold group-hover:underline flex items-center gap-1">
                               Practice <ChevronRight className="w-3 h-3" />
                             </span>
@@ -824,16 +864,16 @@ export default function DashboardPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-lg bg-[var(--canvas-surface-subtle)] text-center space-y-2">
+                  <div className={`p-4 rounded-lg ${GLASS_SUBPANEL} text-center space-y-2`}>
                     <p className="text-xs text-[var(--fg-secondary)] font-sans">
-                      Upload your handwritten or printed PIQ scan to generate senior assessor interview questions tailored specifically to your schools, marks, family background, and sports records.
+                      Complete or scan your PIQ Form 107-A to generate probable interview questions tailored to your marks, hobbies, family background, and sports record.
                     </p>
                     <Link
                       href="/profile"
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold transition-all shadow-sm active:scale-95"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
-                      <span>Upload PIQ to Unlock Personalized Questions</span>
+                      <span>Upload PIQ to Unlock Questions</span>
                     </Link>
                   </div>
                 )}
@@ -843,11 +883,11 @@ export default function DashboardPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 
                 {/* DRILL 1: CIQ RAPID FIRE */}
-                <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] flex flex-col justify-between shadow-sm hover:border-[var(--primary-accent)] transition-all">
+                <div className={`p-4 rounded-xl ${GLASS_PANEL} flex flex-col justify-between hover:border-[var(--primary-accent)]/60 transition-all`}>
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[10px] font-bold text-[var(--primary-accent)] uppercase">
-                        Drill Suite 1
+                        Practice Set 1
                       </span>
                       <span className="text-[9px] px-2 py-0.5 rounded bg-[var(--primary-accent)]/15 text-[var(--primary-accent)] font-bold">
                         15 MINS
@@ -858,31 +898,31 @@ export default function DashboardPage() {
                       <span>CIQ 1 to 5 Rapid-Fire Sequences</span>
                     </h3>
                     <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed mb-3">
-                      Simulate the IO delivering 10 to 15 interrelated questions in one continuous breath. Train your working memory to recall all questions in chronological order without asking the assessor to repeat.
+                      Practice remembering and answering multi-part question chains asked in one go by the Interviewing Officer, in order and without missing points.
                     </p>
                     <div className="space-y-1 text-[11px] text-[var(--fg-muted)] mb-4">
-                      <div>• CIQ-1: Academics, Teachers, Fluctuations</div>
-                      <div>• CIQ-2: Family Structure & Financial Independence</div>
-                      <div>• CIQ-3: Friends, Mutual Disagreements & Leisure</div>
+                      <div>• CIQ-1: Academics, Teachers, Score Fluctuations</div>
+                      <div>• CIQ-2: Family Responsibilities &amp; Pocket Money</div>
+                      <div>• CIQ-3: Friends, Hobbies &amp; Daily Routine</div>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => handleLaunchDrill("interview", "CIQ 1 to 5 Rapid-Fire Drill", "15 mins")}
+                    onClick={() => handleLaunchDrill("interview", "CIQ Rapid-Fire Practice", "15 mins")}
                     className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
                   >
                     <PlayCircle className="w-3.5 h-3.5" />
-                    <span>Launch CIQ Rapid-Fire Simulator</span>
+                    <span>CIQ Practice (Coming Soon)</span>
                   </button>
                 </div>
 
-                {/* DRILL 2: RED FLAGS & VULNERABILITY DEFENSE */}
-                <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] flex flex-col justify-between shadow-sm hover:border-[var(--gold-accent)] transition-all">
+                {/* DRILL 2: VULNERABILITY DEFENSE */}
+                <div className={`p-4 rounded-xl ${GLASS_PANEL} flex flex-col justify-between hover:border-[var(--gold-accent)]/60 transition-all`}>
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[10px] font-bold text-[var(--gold-accent)] uppercase">
-                        Drill Suite 2
+                        Practice Set 2
                       </span>
                       <span className="text-[9px] px-2 py-0.5 rounded bg-[var(--gold-accent)]/15 text-[var(--gold-accent)] font-bold">
                         10 MINS
@@ -890,34 +930,34 @@ export default function DashboardPage() {
                     </div>
                     <h3 className="text-sm font-extrabold text-[var(--fg-primary)] mb-1.5 flex items-center gap-1.5">
                       <Shield className="w-4 h-4 text-[var(--gold-accent)]" />
-                      <span>Vulnerability Defense & Cross-Exam</span>
+                      <span>Cross-Questioning &amp; Weak Areas</span>
                     </h3>
                     <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed mb-3">
-                      Prepare airtight, honest justifications for common assessor pressure points: academic drops, gap years, repeat SSB attempts, lack of NCC/sports, and handling high-stress hypothetical dilemmas.
+                      Prepare clear, honest explanations for tough follow-up questions around low marks, gap years, repeat attempts, or missed sports/NCC participation.
                     </p>
                     <div className="space-y-1 text-[11px] text-[var(--fg-muted)] mb-4">
-                      <div>• Addressing Low Percentage or Backlogs</div>
-                      <div>• Handling Why Armed Forces over Corporate/Civil</div>
-                      <div>• Prior SSB Failure Self-Analysis</div>
+                      <div>• Explaining Academic Drops Clearly</div>
+                      <div>• Answering Why Armed Forces</div>
+                      <div>• Self-Review for Repeaters</div>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => handleLaunchDrill("interview", "Vulnerability Defense Drill", "10 mins")}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] bg-[var(--canvas-surface-subtle)] hover:bg-[var(--canvas-surface)] text-[var(--fg-primary)] text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                    onClick={() => handleLaunchDrill("interview", "Cross-Questioning Prep", "10 mins")}
+                    className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-lg ${GLASS_CHIP} hover:border-[var(--gold-accent)] hover:bg-[var(--canvas-surface)]/15 text-[var(--fg-primary)] text-xs font-bold transition-all active:scale-95 cursor-pointer`}
                   >
                     <PlayCircle className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
-                    <span>Practice Vulnerability Defense</span>
+                    <span>Cross-Exam Prep (Coming Soon)</span>
                   </button>
                 </div>
 
                 {/* DRILL 3: ARMED FORCES & GEOPOLITICS */}
-                <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] flex flex-col justify-between shadow-sm hover:border-[var(--military-olive)] transition-all">
+                <div className={`p-4 rounded-xl ${GLASS_PANEL} flex flex-col justify-between hover:border-[var(--military-olive)]/60 transition-all`}>
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[10px] font-bold text-[var(--military-olive)] uppercase">
-                        Drill Suite 3
+                        Practice Set 3
                       </span>
                       <span className="text-[9px] px-2 py-0.5 rounded bg-[var(--military-olive)]/15 text-[var(--military-olive)] font-bold">
                         12 MINS
@@ -925,34 +965,34 @@ export default function DashboardPage() {
                     </div>
                     <h3 className="text-sm font-extrabold text-[var(--fg-primary)] mb-1.5 flex items-center gap-1.5">
                       <Crosshair className="w-4 h-4 text-[var(--military-olive)]" />
-                      <span>Defense Awareness & Geopolitics</span>
+                      <span>Defence Knowledge &amp; Current Affairs</span>
                     </h3>
                     <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed mb-3">
-                      Master operational military intelligence expected of an officer candidate: command structure across Army, Navy & Air Force, weapons platforms, recent defense procurements, and strategic border geography.
+                      Brush up on service ranks, commands, core platforms, border geography, and recent national current affairs expected during interview questions.
                     </p>
                     <div className="space-y-1 text-[11px] text-[var(--fg-muted)] mb-4">
-                      <div>• Tri-Services Equivalent Ranks & Insignias</div>
-                      <div>• Theater Commands & Border Management</div>
-                      <div>• Recent Indigenous Defense Developments</div>
+                      <div>• Army, Navy &amp; Air Force Equivalent Ranks</div>
+                      <div>• Commands &amp; Operational Geography</div>
+                      <div>• Recent Indigenous Defence Platforms</div>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => handleLaunchDrill("interview", "Defense Knowledge Drill", "12 mins")}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--military-olive)] bg-[var(--canvas-surface-subtle)] hover:bg-[var(--canvas-surface)] text-[var(--fg-primary)] text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                    onClick={() => handleLaunchDrill("interview", "Defence Awareness Quiz", "12 mins")}
+                    className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-lg ${GLASS_CHIP} hover:border-[var(--military-olive)] hover:bg-[var(--canvas-surface)]/15 text-[var(--fg-primary)] text-xs font-bold transition-all active:scale-95 cursor-pointer`}
                   >
                     <PlayCircle className="w-3.5 h-3.5 text-[var(--military-olive)]" />
-                    <span>Test Military Awareness</span>
+                    <span>Defence Quiz (Coming Soon)</span>
                   </button>
                 </div>
 
                 {/* DRILL 4: MOTIVATION & SELF-KNOWLEDGE */}
-                <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] flex flex-col justify-between shadow-sm hover:border-[var(--primary-accent)] transition-all">
+                <div className={`p-4 rounded-xl ${GLASS_PANEL} flex flex-col justify-between hover:border-[var(--primary-accent)]/60 transition-all`}>
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[10px] font-bold text-[var(--primary-accent)] uppercase">
-                        Drill Suite 4
+                        Practice Set 4
                       </span>
                       <span className="text-[9px] px-2 py-0.5 rounded bg-[var(--primary-accent)]/15 text-[var(--primary-accent)] font-bold">
                         8 MINS
@@ -960,25 +1000,25 @@ export default function DashboardPage() {
                     </div>
                     <h3 className="text-sm font-extrabold text-[var(--fg-primary)] mb-1.5 flex items-center gap-1.5">
                       <Target className="w-4 h-4 text-[var(--primary-accent)]" />
-                      <span>Officer Motivation & Self-Drive</span>
+                      <span>Self-Awareness &amp; Career Goals</span>
                     </h3>
                     <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed mb-3">
-                      Formulate authentic, non-cliché responses to foundational questions: Why Armed Forces? What if you are not selected? 3 strengths you will bring to the academy and 3 genuine weaknesses you are working on.
+                      Structure grounded, honest answers to core interview questions: strengths, weaknesses you are improving, and practical backup career plans.
                     </p>
                     <div className="space-y-1 text-[11px] text-[var(--fg-muted)] mb-4">
-                      <div>• Alternative Career Backup Plan Analysis</div>
-                      <div>• Authentic Self-Improvement Identification</div>
-                      <div>• Conviction & Determination Demonstration</div>
+                      <div>• Practical Backup Career Plan</div>
+                      <div>• Real Strengths &amp; Areas of Growth</div>
+                      <div>• Clear Reasons for Joining the Forces</div>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => handleLaunchDrill("interview", "Officer Motivation Drill", "8 mins")}
+                    onClick={() => handleLaunchDrill("interview", "Self-Awareness Prep", "8 mins")}
                     className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
                   >
                     <PlayCircle className="w-3.5 h-3.5" />
-                    <span>Practice Motivation Response</span>
+                    <span>Self-Awareness (Coming Soon)</span>
                   </button>
                 </div>
 
@@ -992,7 +1032,7 @@ export default function DashboardPage() {
             <div className="space-y-6 animate-in fade-in duration-200">
               
               {/* Official Operational Advisory Banner */}
-              <div className="p-4 sm:p-5 rounded-2xl border border-[var(--gold-accent)]/40 bg-gradient-to-r from-[var(--canvas-surface)] via-[var(--canvas-surface-subtle)] to-[var(--canvas-surface)] relative overflow-hidden shadow-sm">
+              <div className={`p-4 sm:p-5 rounded-2xl ${GLASS_PANEL} border-[var(--gold-accent)]/40 relative overflow-hidden`}>
                 <div className="flex items-start gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-[var(--gold-accent)]/15 border border-[var(--gold-accent)]/30 flex items-center justify-center text-[var(--gold-accent)] shrink-0 mt-0.5">
                     <ShieldAlert className="w-5 h-5" />
@@ -1000,14 +1040,14 @@ export default function DashboardPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-bold text-[var(--gold-accent)] uppercase tracking-wider">
-                        OFFICIAL SCREENING PROTOCOL ADVISORY
+                        STAGE-1 SCREENING NOTE
                       </span>
                       <span className="text-[9px] px-2 py-0.5 rounded bg-[var(--gold-accent)]/15 text-[var(--gold-accent)] font-bold border border-[var(--gold-accent)]/30">
-                        DUAL-BATTERY PREPARATION
+                        BOTH FORMATS SUPPORTED
                       </span>
                     </div>
                     <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed">
-                      The <strong>New System (CSSS + OPAM)</strong> is currently being tested at select boards in some batches, but the <strong>Legacy System (OIR + PPDT)</strong> is also still being followed across all boards. Practice both to ensure full recommendation readiness.
+                      The <strong>New System (CSSS + OPAM)</strong> is being tested in trial batches at select centres, while the <strong>Standard System (OIR + PPDT)</strong> remains in active use across selection boards. Practice both so you are ready either way.
                     </p>
                   </div>
                 </div>
@@ -1016,23 +1056,23 @@ export default function DashboardPage() {
               {/* Dual-Column Symmetrical Viewport */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 
-                {/* LEFT COLUMN: ACTIVE OPERATIONAL LEGACY SCREENING (OIR + PPDT) */}
-                <div className="p-5 sm:p-6 rounded-2xl border-2 border-[var(--primary-accent)]/40 bg-[var(--canvas-surface)] flex flex-col justify-between shadow-md relative overflow-hidden group space-y-6">
+                {/* LEFT COLUMN: STANDARD LEGACY SCREENING (OIR + PPDT) */}
+                <div className={`p-5 sm:p-6 rounded-2xl ${GLASS_PANEL} border-[var(--primary-accent)]/40 flex flex-col justify-between relative overflow-hidden group space-y-6`}>
                   <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--primary-accent)]/5 rounded-full blur-3xl pointer-events-none" />
 
                   <div>
                     {/* Header Badge */}
-                    <div className="flex items-center justify-between mb-3 border-b border-[var(--canvas-border)] pb-3">
+                    <div className="flex items-center justify-between mb-3 border-b border-[var(--canvas-border)]/45 pb-3">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-lg bg-[var(--primary-accent)]/10 text-[var(--primary-accent)] flex items-center justify-center border border-[var(--primary-accent)]/20">
                           <FileText className="w-4 h-4" />
                         </div>
                         <div>
                           <h2 className="text-sm font-extrabold tracking-wide text-[var(--fg-primary)]">
-                            LEGACY SCREENING SYSTEM
+                            STANDARD SCREENING (OIR + PPDT)
                           </h2>
                           <span className="text-[9px] text-[var(--primary-accent)] font-bold tracking-wider uppercase block">
-                            Active Operational Protocol (All Boards)
+                            Active Across All Selection Boards
                           </span>
                         </div>
                       </div>
@@ -1043,11 +1083,11 @@ export default function DashboardPage() {
                     </div>
 
                     <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed mb-5">
-                      The battle-tested 2-stage battery followed across Prayagraj (Allahabad), Bhopal, Bengaluru, Kapurthala, Gandhinagar, Varanasi, Dehradun, Coimbatore, Visakhapatnam, and Kolkata.
+                      Followed across Prayagraj (Allahabad), Bhopal, Bengaluru, Kapurthala, Gandhinagar, Varanasi, Dehradun, Coimbatore, Visakhapatnam, and Kolkata.
                     </p>
 
-                    {/* Sub-Module 1: OIR CBT Question Simulator */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-3 mb-4">
+                    {/* Sub-Module 1: OIR Simulator */}
+                    <div className={`p-4 rounded-xl ${GLASS_SUBPANEL} space-y-3 mb-4`}>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Terminal className="w-4 h-4 text-[var(--primary-accent)]" />
@@ -1056,7 +1096,7 @@ export default function DashboardPage() {
                           </span>
                         </div>
                         <span className="text-[10px] font-mono text-[var(--primary-accent)] font-bold">
-                          Basic Reasoning & Speed
+                          Verbal &amp; Non-Verbal
                         </span>
                       </div>
 
@@ -1065,18 +1105,18 @@ export default function DashboardPage() {
                           <strong className="text-[var(--fg-primary)]">What to Expect:</strong> 40–50 verbal and non-verbal reasoning problems solved under strict booklet time limits (approx. 17–30 mins).
                         </p>
                         <p className="text-[var(--fg-muted)]">
-                          <strong className="text-[var(--fg-primary)]">Assessor Motive:</strong> Assessors evaluate your innate analytical acumen, numerical-logical reasoning, and mental processing speed under pressure. Your rating establishes your official DIPR OIR benchmark (Rating 1 to 5).
+                          <strong className="text-[var(--fg-primary)]">Assessor Check:</strong> Measures accuracy and reasoning speed under time pressure to calculate your OIR Grade from 1 to 5.
                         </p>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-                        <div className="p-2 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          <span className="text-[var(--fg-muted)] block">EVALUATION METRIC</span>
-                          <span className="font-bold text-[var(--fg-primary)]">Logical & Spatial Reasoning</span>
+                        <div className={`p-2 rounded ${GLASS_CHIP}`}>
+                          <span className="text-[var(--fg-muted)] block">FOCUS AREAS</span>
+                          <span className="font-bold text-[var(--fg-primary)]">Logical &amp; Spatial Speed</span>
                         </div>
-                        <div className="p-2 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          <span className="text-[var(--fg-muted)] block">BENCHMARK</span>
-                          <span className="font-bold text-[var(--primary-accent)]">DIPR OIR Grade 1 to 5</span>
+                        <div className={`p-2 rounded ${GLASS_CHIP}`}>
+                          <span className="text-[var(--fg-muted)] block">OUTPUT SCORE</span>
+                          <span className="font-bold text-[var(--primary-accent)]">OIR Grade 1 to 5</span>
                         </div>
                       </div>
 
@@ -1091,46 +1131,43 @@ export default function DashboardPage() {
                     </div>
 
                     {/* Sub-Module 2: PPDT Simulator */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-3">
+                    <div className={`p-4 rounded-xl ${GLASS_SUBPANEL} space-y-3`}>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-[var(--gold-accent)]" />
                           <span className="text-xs font-bold text-[var(--fg-primary)]">
-                            Part 2: PPDT (Picture Perception & Discussion)
+                            Part 2: PPDT (Picture Perception &amp; Discussion)
                           </span>
                         </div>
                         <span className="text-[10px] font-mono text-[var(--gold-accent)] font-bold">
-                          Perceptual Projection
+                          Observation &amp; Story
                         </span>
                       </div>
 
                       <div className="space-y-1.5 text-[11px] font-sans leading-relaxed">
                         <p className="text-[var(--fg-secondary)]">
-                          <strong className="text-[var(--fg-primary)]">What to Expect:</strong> 30s observation of an ambiguous, hazy picture, 1 min to record character details (number, age, sex, mood) & action, followed by 4 mins to formulate a complete individual story.
+                          <strong className="text-[var(--fg-primary)]">What to Expect:</strong> 30s view of a hazy picture, 1 min to fill the character box (age, sex, mood &amp; action), then 4 mins to write your story.
                         </p>
                         <p className="text-[var(--fg-muted)]">
-                          <strong className="text-[var(--gold-accent)]">Assessor Motive:</strong> Assessors evaluate how you perceive situations and project your spontaneous thought processes. <span className="text-[var(--fg-primary)] font-semibold">Remember: No perspective or story theme is right or wrong</span> — assessors strictly observe how you structure thinking, maintain realism, and exhibit constructive, action-oriented leadership.
+                          <strong className="text-[var(--gold-accent)]">Assessor Check:</strong> How clearly you notice details and plan a practical action. <span className="text-[var(--fg-primary)] font-semibold">No single theme is right or wrong</span>—just stay realistic and constructive.
                         </p>
                       </div>
 
                       <div className="flex items-center gap-1.5 text-[10px] text-[var(--fg-muted)] flex-wrap">
-                        <span className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          30s Ambiguous Observation
+                        <span className={`px-2 py-0.5 rounded ${GLASS_CHIP}`}>
+                          30s Picture View
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          No Perspective Is Wrong or Right
+                        <span className={`px-2 py-0.5 rounded ${GLASS_CHIP}`}>
+                          4 Min Story Timer
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          Constructive Action & Initiative
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          Individual Narrative Framing
+                        <span className={`px-2 py-0.5 rounded ${GLASS_CHIP}`}>
+                          Upload Sheet or Type
                         </span>
                       </div>
 
                       <Link
                         href="/screening/ppdt"
-                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] bg-[var(--canvas-surface)] text-[var(--fg-primary)] text-xs font-bold transition-all shadow-sm active:scale-95"
+                        className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-lg ${GLASS_CHIP} hover:border-[var(--gold-accent)] hover:bg-[var(--canvas-surface)]/15 text-[var(--fg-primary)] text-xs font-bold transition-all active:scale-95`}
                       >
                         <PlayCircle className="w-4 h-4 text-[var(--gold-accent)]" />
                         <span>Launch PPDT Simulator</span>
@@ -1139,26 +1176,26 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
-                  <div className="pt-2 text-[10px] text-[var(--fg-muted)] flex items-center justify-between border-t border-[var(--canvas-border)]">
-                    <span>Includes Official Authentic Booklets & Scored Sets</span>
+                  <div className="pt-2 text-[10px] text-[var(--fg-muted)] flex items-center justify-between border-t border-[var(--canvas-border)]/45">
+                    <span>Timed OIR Booklets &amp; PPDT Practice Slides</span>
                     <span className="text-emerald-500 font-bold">Ready to Practice</span>
                   </div>
                 </div>
 
                 {/* RIGHT COLUMN: NEW DIPR SYSTEM (CSSS + OPAM COMPUTERIZED) */}
-                <div className="p-5 sm:p-6 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] flex flex-col justify-between shadow-md relative overflow-hidden group space-y-6">
+                <div className={`p-5 sm:p-6 rounded-2xl ${GLASS_PANEL} flex flex-col justify-between relative overflow-hidden group space-y-6`}>
                   <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
 
                   <div>
                     {/* Header Badge */}
-                    <div className="flex items-center justify-between mb-3 border-b border-[var(--canvas-border)] pb-3">
+                    <div className="flex items-center justify-between mb-3 border-b border-[var(--canvas-border)]/45 pb-3">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center border border-emerald-500/20">
                           <Terminal className="w-4 h-4" />
                         </div>
                         <div>
                           <h2 className="text-sm font-extrabold tracking-wide text-[var(--fg-primary)]">
-                            NEW DIPR SCREENING BATTERY
+                            NEW DIPR COMPUTERISED TRIALS
                           </h2>
                           <span className="text-[9px] text-emerald-500 font-bold tracking-wider uppercase block">
                             Computerised Testing (CSSS + OPAM)
@@ -1172,96 +1209,91 @@ export default function DashboardPage() {
                     </div>
 
                     <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed mb-5">
-                      The next-generation computerized selection battery developed by the Defence Institute of Psychological Research (DRDO), being rolled out at select SSB computer labs.
+                      Computer-based screening trial developed by DIPR (DRDO) and conducted at select Selection Board computer labs.
                     </p>
 
                     {/* Sub-Module 1: CSSS Cognitive Battery */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-3 mb-4">
+                    <div className={`p-4 rounded-xl ${GLASS_SUBPANEL} space-y-3 mb-4`}>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Zap className="w-4 h-4 text-emerald-500" />
                           <span className="text-xs font-bold text-[var(--fg-primary)]">
-                            Battery 1: CSSS Cognitive Engine
+                            Part 1: CSSS Cognitive Test
                           </span>
                         </div>
                         <span className="text-[10px] font-mono text-emerald-500 font-bold">
-                          Cognitive Speed & Memory
+                          Memory, Spatial &amp; Audio
                         </span>
                       </div>
 
                       <div className="space-y-1.5 text-[11px] font-sans leading-relaxed">
                         <p className="text-[var(--fg-secondary)]">
-                          <strong className="text-[var(--fg-primary)]">What to Expect:</strong> Rapid computerised battery measuring working memory recall, selective attention, spatial box folding, and audio signal discrimination under strict 16–30s micro-timers with zero backtracking.
+                          <strong className="text-[var(--fg-primary)]">What to Expect:</strong> Timed computer questions across working memory flashes, 3D cube folding, visual speed, and headphone tone checks under 16–30s limits with no going back.
                         </p>
                         <p className="text-[var(--fg-muted)]">
-                          <strong className="text-emerald-500">Assessor Motive:</strong> Assessors evaluate your cognitive processing speed, divided attention, and short-term retention fidelity required during high-tempo military operational tasks.
+                          <strong className="text-emerald-500">Assessor Check:</strong> Measures attention, quick recall, and processing speed when questions advance automatically.
                         </p>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-                        <div className="p-2 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          <span className="text-[var(--fg-muted)] block">CORE TESTING</span>
-                          <span className="font-bold text-emerald-500">Memory, Spatial & Audio</span>
+                        <div className={`p-2 rounded ${GLASS_CHIP}`}>
+                          <span className="text-[var(--fg-muted)] block">SUBTESTS</span>
+                          <span className="font-bold text-emerald-500">Memory, Spatial &amp; Audio</span>
                         </div>
-                        <div className="p-2 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          <span className="text-[var(--fg-muted)] block">TEMPO RULE</span>
-                          <span className="font-bold text-[var(--fg-primary)]">16-30s / Q Auto-Advance</span>
+                        <div className={`p-2 rounded ${GLASS_CHIP}`}>
+                          <span className="text-[var(--fg-muted)] block">PACING</span>
+                          <span className="font-bold text-[var(--fg-primary)]">16–30s Auto-Advance</span>
                         </div>
                       </div>
 
                       <Link
                         href="/screening/csss"
-                        onClick={() => handleLaunchDrill("screening", "CSSS Cognitive Drill", "25 mins")}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
                       >
                         <PlayCircle className="w-4 h-4" />
-                        <span>Start CSSS Cognitive Trial</span>
+                        <span>Start CSSS Cognitive Test</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
 
                     {/* Sub-Module 2: OPAM Psychometric Measure */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-3">
+                    <div className={`p-4 rounded-xl ${GLASS_SUBPANEL} space-y-3`}>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Award className="w-4 h-4 text-emerald-500" />
                           <span className="text-xs font-bold text-[var(--fg-primary)]">
-                            Battery 2: OPAM Psychometrics
+                            Part 2: OPAM Psychometrics
                           </span>
                         </div>
                         <span className="text-[10px] font-mono text-emerald-500 font-bold">
-                          15 OLQs & Temperament
+                          15 OLQs &amp; Consistency
                         </span>
                       </div>
 
                       <div className="space-y-1.5 text-[11px] font-sans leading-relaxed">
                         <p className="text-[var(--fg-secondary)]">
-                          <strong className="text-[var(--fg-primary)]">What to Expect:</strong> Timed self-administered psychometric statements evaluating personal attitudes, work habits, social dynamics, and decision-making under stress.
+                          <strong className="text-[var(--fg-primary)]">What to Expect:</strong> Timed personality statements, forced-choice questions, and everyday decisions completed in quick succession.
                         </p>
                         <p className="text-[var(--fg-muted)]">
-                          <strong className="text-emerald-500">Assessor Motive:</strong> Assessors evaluate your natural temperament across the 15 Officer Like Qualities (OLQs), testing for behavioural congruence, emotional resilience, and honesty through embedded consistency twin-pairs.
+                          <strong className="text-emerald-500">Assessor Check:</strong> Compares paired questions for consistency across the 15 OLQs and spots overly idealized &ldquo;too good to be true&rdquo; answers.
                         </p>
                       </div>
 
                       <div className="flex items-center gap-1.5 text-[10px] text-[var(--fg-muted)] flex-wrap">
-                        <span className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          15 Factor OLQ Dimensions
+                        <span className={`px-2 py-0.5 rounded ${GLASS_CHIP}`}>
+                          15 OLQ Profile
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          Behavioural Authenticity
+                        <span className={`px-2 py-0.5 rounded ${GLASS_CHIP}`}>
+                          Consistency Checks
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          Consistency Twin-Pairing
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
-                          Emotional Resilience
+                        <span className={`px-2 py-0.5 rounded ${GLASS_CHIP}`}>
+                          20s Question Timer
                         </span>
                       </div>
 
                       <Link
                         href="/screening/opam"
-                        onClick={() => handleLaunchDrill("screening", "OPAM Psychometric Battery", "20 mins")}
-                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-[var(--canvas-border)] hover:border-emerald-500 bg-[var(--canvas-surface)] text-[var(--fg-primary)] text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                        className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-lg ${GLASS_CHIP} hover:border-emerald-500 hover:bg-[var(--canvas-surface)]/15 text-[var(--fg-primary)] text-xs font-bold transition-all active:scale-95 cursor-pointer`}
                       >
                         <PlayCircle className="w-4 h-4 text-emerald-500" />
                         <span>Start OPAM Assessment</span>
@@ -1270,9 +1302,9 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
-                  <div className="pt-2 text-[10px] text-[var(--fg-muted)] flex items-center justify-between border-t border-[var(--canvas-border)]">
-                    <span>Trial Protocol (Computer Labs at 1 AFSB, 24 SSB, etc.)</span>
-                    <span className="text-emerald-500 font-bold">In Active Development</span>
+                  <div className="pt-2 text-[10px] text-[var(--fg-muted)] flex items-center justify-between border-t border-[var(--canvas-border)]/45">
+                    <span>3 Full Practice Sets Available Each</span>
+                    <span className="text-emerald-500 font-bold">Ready to Practice</span>
                   </div>
                 </div>
 
@@ -1283,77 +1315,81 @@ export default function DashboardPage() {
 
           {/* VIEW D: PSYCHOLOGY WING */}
           {activeTab === "psychology" && (
-            <div className="p-6 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-sm space-y-6 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3">
+            <div className={`p-6 rounded-xl ${GLASS_PANEL} space-y-6 animate-in fade-in duration-200`}>
+              <div className="flex items-center justify-between border-b border-[var(--canvas-border)]/45 pb-3">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-[var(--military-olive)]" />
                   <span className="text-sm font-extrabold tracking-wide">
-                    STAGE-2 PSYCHOLOGY LABORATORY
+                    STAGE-2 PSYCHOLOGY TESTS
                   </span>
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[var(--military-olive)]/15 text-[var(--military-olive)]">
-                  DAY 02 SELECTION
+                  DAY 2 SELECTION
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex flex-col justify-between">
+                <div className={`p-4 rounded-lg ${GLASS_SUBPANEL} flex flex-col justify-between`}>
                   <div>
                     <span className="text-xs font-bold text-[var(--military-olive)] block mb-1">TAT (Thematic Apperception)</span>
                     <p className="text-[11px] text-[var(--fg-muted)] font-sans mb-3">
-                      11 ambiguous slides + 1 blank slide. 30 seconds viewing, exactly 4 minutes per story.
+                      11 picture slides + 1 blank slide. 30 seconds viewing and 4 minutes per story.
                     </p>
                   </div>
                   <button 
-                    onClick={() => handleLaunchDrill("psychology", "TAT Slide Projection Session", "50 mins")}
+                    type="button"
+                    onClick={() => handleLaunchDrill("psychology", "TAT Practice Module", "50 mins")}
                     className="w-full py-2 rounded bg-[var(--military-olive)] text-white text-xs font-bold hover:opacity-90 transition-all cursor-pointer"
                   >
-                    Start TAT Drill
+                    TAT (Coming Soon)
                   </button>
                 </div>
 
-                <div className="p-4 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex flex-col justify-between">
+                <div className={`p-4 rounded-lg ${GLASS_SUBPANEL} flex flex-col justify-between`}>
                   <div>
                     <span className="text-xs font-bold text-[var(--military-olive)] block mb-1">WAT (Word Association)</span>
                     <p className="text-[11px] text-[var(--fg-muted)] font-sans mb-3">
-                      60 rapid-fire words flashing for 15 seconds each. Instant sentence construction.
+                      60 everyday words shown for 15 seconds each to write natural first-thought sentences.
                     </p>
                   </div>
                   <button 
-                    onClick={() => handleLaunchDrill("psychology", "WAT 60-Word Rapid Flash", "15 mins")}
+                    type="button"
+                    onClick={() => handleLaunchDrill("psychology", "WAT 60-Word Timer", "15 mins")}
                     className="w-full py-2 rounded bg-[var(--military-olive)] text-white text-xs font-bold hover:opacity-90 transition-all cursor-pointer"
                   >
-                    Start WAT Drill
+                    WAT (Coming Soon)
                   </button>
                 </div>
 
-                <div className="p-4 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex flex-col justify-between">
+                <div className={`p-4 rounded-lg ${GLASS_SUBPANEL} flex flex-col justify-between`}>
                   <div>
                     <span className="text-xs font-bold text-[var(--military-olive)] block mb-1">SRT (Situation Reaction)</span>
                     <p className="text-[11px] text-[var(--fg-muted)] font-sans mb-3">
-                      60 real-life dilemmas in exactly 30 minutes. Tests practical intelligence & initiative.
+                      60 practical situations in 30 minutes testing spontaneous reaction and common sense.
                     </p>
                   </div>
                   <button 
-                    onClick={() => handleLaunchDrill("psychology", "SRT 60-Situation Pacing", "30 mins")}
+                    type="button"
+                    onClick={() => handleLaunchDrill("psychology", "SRT 60-Situation Practice", "30 mins")}
                     className="w-full py-2 rounded bg-[var(--military-olive)] text-white text-xs font-bold hover:opacity-90 transition-all cursor-pointer"
                   >
-                    Start SRT Drill
+                    SRT (Coming Soon)
                   </button>
                 </div>
 
-                <div className="p-4 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex flex-col justify-between">
+                <div className={`p-4 rounded-lg ${GLASS_SUBPANEL} flex flex-col justify-between`}>
                   <div>
                     <span className="text-xs font-bold text-[var(--military-olive)] block mb-1">SD (Self-Description)</span>
                     <p className="text-[11px] text-[var(--fg-muted)] font-sans mb-3">
-                      5 paragraphs: Parents, Teachers, Friends, Self, and Future Aims. Paced 15-min drill.
+                      5 paragraphs covering Parents, Teachers, Friends, Self, and Future Goals in 15 minutes.
                     </p>
                   </div>
                   <button 
-                    onClick={() => handleLaunchDrill("psychology", "SD 5-Paragraph Drafter", "15 mins")}
+                    type="button"
+                    onClick={() => handleLaunchDrill("psychology", "SD 5-Paragraph Practice", "15 mins")}
                     className="w-full py-2 rounded bg-[var(--military-olive)] text-white text-xs font-bold hover:opacity-90 transition-all cursor-pointer"
                   >
-                    Start SD Drafter
+                    SD (Coming Soon)
                   </button>
                 </div>
               </div>
@@ -1362,56 +1398,65 @@ export default function DashboardPage() {
 
           {/* VIEW E: GTO GROUND TASKS WING */}
           {activeTab === "gto" && (
-            <div className="p-6 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-sm space-y-6 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3">
+            <div className={`p-6 rounded-xl ${GLASS_PANEL} space-y-6 animate-in fade-in duration-200`}>
+              <div className="flex items-center justify-between border-b border-[var(--canvas-border)]/45 pb-3">
                 <div className="flex items-center gap-2">
                   <Compass className="w-5 h-5 text-[var(--gold-accent)]" />
                   <span className="text-sm font-extrabold tracking-wide">
-                    STAGE-2 GTO GROUND TESTING SERIES
+                    STAGE-2 GTO OUTDOOR &amp; GROUP TASKS
                   </span>
                 </div>
                 <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[var(--gold-accent)]/15 text-[var(--gold-accent)]">
-                  DAY 03 & 04 SELECTION
+                  DAY 3 &amp; 4 SELECTION
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2">
-                  <span className="text-xs font-bold text-[var(--gold-accent)] block">1. GPE (Group Planning Exercise)</span>
-                  <p className="text-[11px] text-[var(--fg-muted)] font-sans">
-                    Tactical sand model map scenarios. Practice scale calculation, multi-priority crisis management, and individual plan drafting.
-                  </p>
+                <div className={`p-4 rounded-lg ${GLASS_SUBPANEL} space-y-2 flex flex-col justify-between`}>
+                  <div>
+                    <span className="text-xs font-bold text-[var(--gold-accent)] block mb-1">1. GPE (Group Planning Exercise)</span>
+                    <p className="text-[11px] text-[var(--fg-muted)] font-sans">
+                      Sand-model problem solving with distances, time calculation, multiple tasks, and team coordination.
+                    </p>
+                  </div>
                   <button 
-                    onClick={() => handleLaunchDrill("gto", "GPE Sand Model Tactical Map", "25 mins")}
+                    type="button"
+                    onClick={() => handleLaunchDrill("gto", "GPE Map Exercise", "25 mins")}
                     className="w-full mt-2 py-2 rounded bg-[var(--gold-accent)] text-white text-xs font-bold hover:opacity-90 transition-all cursor-pointer"
                   >
-                    Open GPE Simulator
+                    GPE (Coming Soon)
                   </button>
                 </div>
 
-                <div className="p-4 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2">
-                  <span className="text-xs font-bold text-[var(--gold-accent)] block">2. PGT/HGT & Command Task</span>
-                  <p className="text-[11px] text-[var(--fg-muted)] font-sans">
-                    Physics of cantilever, fulcrum, tying rope, and bridging techniques. Understand Red, Blue, and White boundary rules.
-                  </p>
+                <div className={`p-4 rounded-lg ${GLASS_SUBPANEL} space-y-2 flex flex-col justify-between`}>
+                  <div>
+                    <span className="text-xs font-bold text-[var(--gold-accent)] block mb-1">2. PGT, HGT &amp; Command Task</span>
+                    <p className="text-[11px] text-[var(--fg-muted)] font-sans">
+                      Understanding leverage, rope knots, plank placement, and Red/Blue/White obstacle rules.
+                    </p>
+                  </div>
                   <button 
-                    onClick={() => handleLaunchDrill("gto", "PGT Bridging Mechanics Guide", "15 mins")}
+                    type="button"
+                    onClick={() => handleLaunchDrill("gto", "PGT Obstacle Guide", "15 mins")}
                     className="w-full mt-2 py-2 rounded bg-[var(--gold-accent)] text-white text-xs font-bold hover:opacity-90 transition-all cursor-pointer"
                   >
-                    Review Ground Physics
+                    PGT Guide (Coming Soon)
                   </button>
                 </div>
 
-                <div className="p-4 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2">
-                  <span className="text-xs font-bold text-[var(--gold-accent)] block">3. Lecturette & GD Intel</span>
-                  <p className="text-[11px] text-[var(--fg-muted)] font-sans">
-                    Curated defense intelligence, geopolitical developments, national security doctrine, and structured 3-minute speech frameworks.
-                  </p>
+                <div className={`p-4 rounded-lg ${GLASS_SUBPANEL} space-y-2 flex flex-col justify-between`}>
+                  <div>
+                    <span className="text-xs font-bold text-[var(--gold-accent)] block mb-1">3. Lecturette &amp; Group Discussion</span>
+                    <p className="text-[11px] text-[var(--fg-muted)] font-sans">
+                      Topic cards and clear 3-minute speaking structures for social and current-affairs subjects.
+                    </p>
+                  </div>
                   <button 
-                    onClick={() => handleLaunchDrill("gto", "Defense Lecturette Drills", "15 mins")}
-                    className="w-full mt-2 py-2 rounded border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-[var(--fg-primary)] text-xs font-bold hover:border-[var(--gold-accent)] transition-all cursor-pointer"
+                    type="button"
+                    onClick={() => handleLaunchDrill("gto", "Lecturette Topic Practice", "15 mins")}
+                    className={`w-full mt-2 py-2 rounded ${GLASS_CHIP} text-[var(--fg-primary)] text-xs font-bold hover:border-[var(--gold-accent)] hover:bg-[var(--canvas-surface)]/15 transition-all cursor-pointer`}
                   >
-                    Explore Defense Feeds
+                    Lecturette (Coming Soon)
                   </button>
                 </div>
               </div>
@@ -1420,34 +1465,34 @@ export default function DashboardPage() {
 
         </div>
 
-        {/* 4. Candidate Dossier & Officer Assessment Sync Panel */}
-        <div className="p-4 sm:p-5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--canvas-border)]">
+        {/* 4. Candidate PIQ Dossier & Review Panel */}
+        <div className={`p-4 sm:p-5 rounded-xl ${GLASS_PANEL}`}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--canvas-border)]/45">
             <div className="flex items-center gap-2">
               <Award className="w-5 h-5 text-[var(--primary-accent)]" />
               <div>
                 <h3 className="text-xs sm:text-sm font-extrabold tracking-wide">
-                  OFFICER CANDIDATE DOSSIER & OLQ ASSESSMENT
+                  PIQ FORM 107-A &amp; INTERVIEW READINESS
                 </h3>
                 <span className="text-[10px] text-[var(--fg-muted)]">
-                  Standardized Armed Forces DIPR Questionnaire No. 107-A (Revised)
+                  Services Selection Board Questionnaire No. 107-A (Revised)
                 </span>
               </div>
             </div>
 
             <Link
               href="/profile"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] bg-[var(--canvas-surface-subtle)] text-xs font-bold text-[var(--primary-accent)] transition-all shrink-0"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${GLASS_CHIP} hover:border-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/15 text-xs font-bold text-[var(--primary-accent)] transition-all shrink-0`}
             >
-              <span>{assessment ? "View Full Assessment" : "Complete / Scan PIQ"}</span>
+              <span>{assessment ? "View Full PIQ Review" : "Complete / Scan PIQ"}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           {assessment ? (
             <div className="mt-4 grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="p-3 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
-                <span className="text-[10px] text-[var(--fg-muted)] block">COMPOSITE SCORE</span>
+              <div className={`p-3 rounded-lg ${GLASS_SUBPANEL}`}>
+                <span className="text-[10px] text-[var(--fg-muted)] block">PIQ REVIEW SCORE</span>
                 <span className="text-xl font-extrabold text-[var(--primary-accent)]">
                   {assessment.piq_score} <span className="text-xs text-[var(--fg-muted)] font-normal">/ 100</span>
                 </span>
@@ -1456,23 +1501,23 @@ export default function DashboardPage() {
                 </span>
               </div>
 
-              <div className="p-3 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
-                <span className="text-[10px] text-[var(--fg-muted)] block">TOP STRENGTH</span>
+              <div className={`p-3 rounded-lg ${GLASS_SUBPANEL}`}>
+                <span className="text-[10px] text-[var(--fg-muted)] block">KEY STRENGTH</span>
                 <span className="text-xs font-bold text-[var(--fg-primary)] line-clamp-2 mt-1">
                   {assessment.key_strengths?.[0] || "Academic & Sports Foundation"}
                 </span>
               </div>
 
-              <div className="p-3 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+              <div className={`p-3 rounded-lg ${GLASS_SUBPANEL}`}>
                 <span className="text-[10px] text-[var(--fg-muted)] block">INTERVIEW FOCUS AREA</span>
                 <span className="text-xs font-bold text-[var(--gold-accent)] line-clamp-2 mt-1">
-                  {assessment.vulnerabilities_and_red_flags?.[0] || "Be ready for CIQ-2 cross-examination"}
+                  {assessment.vulnerabilities_and_red_flags?.[0] || "Prepare follow-ups on CIQ-2 questions"}
                 </span>
               </div>
 
-              <div className="p-3 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex flex-col justify-between">
+              <div className={`p-3 rounded-lg ${GLASS_SUBPANEL} flex flex-col justify-between`}>
                 <div>
-                  <span className="text-[10px] text-[var(--fg-muted)] block">PREDICTED QUESTIONS</span>
+                  <span className="text-[10px] text-[var(--fg-muted)] block">PROBABLE QUESTIONS</span>
                   <span className="text-sm font-extrabold text-[var(--fg-primary)]">
                     {predictedQuestions.length} Questions Ready
                   </span>
@@ -1486,20 +1531,20 @@ export default function DashboardPage() {
               </div>
             </div>
           ) : (
-            <div className="mt-4 p-4 rounded-lg bg-[var(--canvas-surface-subtle)] border border-dashed border-[var(--canvas-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className={`mt-4 p-4 rounded-lg bg-[var(--canvas-surface)]/[0.04] backdrop-blur-[1.5px] border border-dashed border-[var(--canvas-border)]/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
               <div>
                 <span className="text-xs font-bold text-[var(--fg-primary)] block">
-                  Unlock Personalized Officer Score & IO Forecast
+                  Complete Your PIQ to See Probable IO Questions
                 </span>
                 <p className="text-[11px] text-[var(--fg-muted)] font-sans mt-0.5">
-                  Upload your handwritten DIPR 107-A scan in PDF or Photo format. Senior Assessor AI will evaluate your dossier and formulate predicted questions.
+                  Fill out or upload your Form 107-A scan (PDF or Photo) to check gaps early and generate interview questions based on your background.
                 </p>
               </div>
               <Link
                 href="/profile"
                 className="px-4 py-2 rounded-lg bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold shrink-0 text-center transition-all shadow-sm"
               >
-                Scan PIQ Form 107-A
+                Open PIQ Form 107-A
               </Link>
             </div>
           )}
@@ -1510,18 +1555,18 @@ export default function DashboardPage() {
       {/* Interactive Practice Modal for Predicted Question */}
       {selectedQuestion && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-lg rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-5 sm:p-6 shadow-2xl space-y-4 font-mono">
-            <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3">
+          <div className="w-full max-w-lg rounded-2xl border border-[var(--canvas-border)]/60 bg-[var(--canvas-bg)]/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl space-y-4 font-mono">
+            <div className="flex items-center justify-between border-b border-[var(--canvas-border)]/50 pb-3">
               <div className="flex items-center gap-2">
                 <MessageSquareQuote className="w-4 h-4 text-[var(--gold-accent)]" />
                 <span className="text-xs font-extrabold text-[var(--fg-primary)] uppercase">
-                  Interviewing Officer Practice Drill
+                  Personal Interview Question Practice
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedQuestion(null)}
-                className="text-xs text-[var(--fg-muted)] hover:text-[var(--fg-primary)] px-2 py-1 rounded border border-[var(--canvas-border)] cursor-pointer"
+                className={`text-xs text-[var(--fg-muted)] hover:text-[var(--fg-primary)] px-2 py-1 rounded ${GLASS_CHIP} cursor-pointer`}
               >
                 ESC
               </button>
@@ -1529,19 +1574,19 @@ export default function DashboardPage() {
 
             <div className="space-y-2">
               <span className="text-[10px] text-[var(--fg-muted)] uppercase tracking-wider block">
-                Target Question (From Your PIQ):
+                Question From Your PIQ:
               </span>
-              <p className="text-sm font-bold text-[var(--fg-primary)] leading-relaxed bg-[var(--canvas-surface-subtle)] p-3 rounded-xl border border-[var(--canvas-border)]">
+              <p className={`text-sm font-bold text-[var(--fg-primary)] leading-relaxed ${GLASS_SUBPANEL} p-3 rounded-xl font-sans`}>
                 &ldquo;{selectedQuestion}&rdquo;
               </p>
             </div>
 
             <div className="space-y-1.5 text-xs text-[var(--fg-secondary)] font-sans">
               <span className="text-[11px] font-bold text-[var(--gold-accent)] uppercase font-mono block">
-                Senior Assessor Advice:
+                Interview Tip:
               </span>
               <p className="text-[11px] leading-relaxed">
-                Maintain direct eye contact, avoid defensive hand gestures, and provide a direct factual answer before elaborating on the context. Never fabricate details that contradict items in your written Form 107-A.
+                Keep eye contact, stay calm without getting defensive, give a direct factual answer first, and ensure every detail aligns honestly with what you wrote in Form 107-A.
               </p>
             </div>
 
@@ -1549,19 +1594,9 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setSelectedQuestion(null)}
-                className="px-4 py-2 rounded-lg border border-[var(--canvas-border)] text-xs font-bold hover:bg-[var(--canvas-surface-subtle)] cursor-pointer"
+                className={`px-4 py-2 rounded-lg ${GLASS_CHIP} text-xs font-bold hover:bg-[var(--canvas-surface)]/15 cursor-pointer`}
               >
                 Close
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedQuestion(null);
-                  handleLaunchDrill("interview", "PIQ Question Audio Drill", "5 mins");
-                }}
-                className="px-4 py-2 rounded-lg bg-[var(--primary-accent)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
-              >
-                Record Spoken Response
               </button>
             </div>
           </div>

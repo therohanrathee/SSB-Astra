@@ -2,9 +2,9 @@
 
 /**
  * High-speed eased smooth scrolling (~320ms) for anchor sections,
- * avoiding multi-second native smooth scroll hangs over tall pages.
+ * aligning section headings cleanly just beneath the 61px fixed header.
  */
-export function smoothScrollToId(id: string, headerOffset: number = 68) {
+export function smoothScrollToId(id: string, headerOffset: number = 72) {
   if (typeof window === "undefined") return;
   const el = document.getElementById(id.replace(/^#/, ""));
   if (!el) return;

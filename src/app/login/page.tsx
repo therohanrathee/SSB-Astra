@@ -202,7 +202,7 @@ function LoginPageInner() {
   };
 
   return (
-    <div className="min-h-screen bg-military-grid flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative">
+    <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative">
       {/* Floating Theme Switcher */}
       <div className="fixed top-4 right-4 z-50">
         <ThemeToggle compact />
@@ -521,7 +521,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-military-grid flex items-center justify-center font-mono text-xs text-[var(--fg-muted)]">
+        <div className="min-h-screen flex items-center justify-center font-mono text-xs text-[var(--fg-muted)]">
           LOADING AUTH TERMINAL...
         </div>
       }

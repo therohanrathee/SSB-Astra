@@ -22,7 +22,7 @@ import { opamSets } from "@/data/opam";
 
 export default function OpamHubPage() {
   return (
-    <div className="min-h-screen bg-military-grid flex flex-col font-mono text-[var(--fg-primary)]">
+    <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)]">
       {/* Header */}
       <header className="sticky top-0 z-40 px-4 sm:px-8 py-3.5 pointer-events-none">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">

@@ -84,7 +84,7 @@ function OpamResultContent() {
 
   if (!result) {
     return (
-      <div className="min-h-screen bg-military-grid flex flex-col items-center justify-center p-6 text-center font-mono space-y-4">
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center font-mono space-y-4">
         <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
           <CrossedSwords className="w-6 h-6" />
         </div>
@@ -108,7 +108,7 @@ function OpamResultContent() {
   const isBorderline = result.recommendationVerdict.includes("BORDERLINE");
 
   return (
-    <div className="min-h-screen bg-military-grid flex flex-col font-mono text-[var(--fg-primary)]">
+    <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)]">
       {/* Header */}
       <header className="sticky top-0 z-40 px-4 sm:px-8 py-3.5 bg-[var(--canvas-surface)]/90 backdrop-blur-md border-b border-[var(--canvas-border)] shadow-sm">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
@@ -599,7 +599,7 @@ export default function OpamResultPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-military-grid flex items-center justify-center text-emerald-500 font-mono text-sm">
+        <div className="min-h-screen flex items-center justify-center text-emerald-500 font-mono text-sm">
           GENERATING OPAM 15-OLQ DIAGNOSTICS...
         </div>
       }

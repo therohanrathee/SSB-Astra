@@ -1249,7 +1249,7 @@ export default function ProfilePage() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-military-grid flex flex-col items-center justify-center font-mono text-xs text-[var(--fg-muted)] gap-3">
+      <div className="min-h-screen flex flex-col items-center justify-center font-mono text-xs text-[var(--fg-muted)] gap-3">
         <CrossedSwords className="w-8 h-8 text-[var(--primary-accent)] animate-pulse" />
         <span className="tracking-widest uppercase">AUTHENTICATING CANDIDATE DOSSIER...</span>
       </div>
@@ -3010,7 +3010,7 @@ export default function ProfilePage() {
     );
 
     return (
-      <div className="min-h-screen bg-military-grid flex flex-col font-mono text-[var(--fg-primary)]">
+      <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)]">
         
         {/* Floating Top HUD (Invisible Header Container with Floating Action Pills) */}
         <header className="sticky top-0 z-40 px-3 sm:px-6 py-3.5 pointer-events-none">
