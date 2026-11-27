@@ -7,7 +7,7 @@ import { smoothScrollToId } from "@/lib/scrollUtils";
 
 export default function SSBHero() {
   return (
-    <section className="relative border-b border-[var(--canvas-border)] pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 overflow-hidden">
+    <section className="relative pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 overflow-hidden">
       {/* Soft top ambient radial tint */}
       <div
         className="pointer-events-none absolute inset-0 -z-10"
@@ -33,7 +33,7 @@ export default function SSBHero() {
           </h1>
 
           {/* Crystal-clear glassmorphic container so the interactive grid & hover glow stay sharp behind readable text */}
-          <div className="max-w-2xl mx-auto px-5 py-3.5 rounded-2xl bg-[var(--canvas-surface)]/[0.03] backdrop-blur-[1.5px] border border-[var(--canvas-border)]/25 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]">
+          <div className="max-w-2xl mx-auto px-5 py-3.5 rounded-2xl glass-subpanel">
             <p className="text-sm sm:text-base lg:text-lg text-[var(--fg-primary)] leading-relaxed font-sans">
               Preparing for{" "}
               <strong className="text-[var(--fg-primary)] font-bold">
@@ -49,7 +49,7 @@ export default function SSBHero() {
 
           {/* Symmetrical 4-Card Summary Grid (Uniform 1-line values, centered spacing) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto font-mono pt-1">
-            <div className="px-3.5 py-3 rounded-xl border border-[var(--canvas-border)]/30 bg-[var(--canvas-surface)]/5 backdrop-blur-[2px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] flex flex-col items-center justify-center text-center gap-0.5">
+            <div className="px-3.5 py-3 rounded-xl glass-panel flex flex-col items-center justify-center text-center gap-0.5">
               <span className="text-[9px] text-[var(--fg-muted)] uppercase tracking-wider">
                 SCHEDULE
               </span>
@@ -58,7 +58,7 @@ export default function SSBHero() {
               </span>
             </div>
 
-            <div className="px-3.5 py-3 rounded-xl border border-[var(--canvas-border)]/30 bg-[var(--canvas-surface)]/5 backdrop-blur-[2px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] flex flex-col items-center justify-center text-center gap-0.5">
+            <div className="px-3.5 py-3 rounded-xl glass-panel flex flex-col items-center justify-center text-center gap-0.5">
               <span className="text-[9px] text-[var(--fg-muted)] uppercase tracking-wider">
                 ASSESSED TRAITS
               </span>
@@ -67,7 +67,7 @@ export default function SSBHero() {
               </span>
             </div>
 
-            <div className="px-3.5 py-3 rounded-xl border border-[var(--canvas-border)]/30 bg-[var(--canvas-surface)]/5 backdrop-blur-[2px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] flex flex-col items-center justify-center text-center gap-0.5">
+            <div className="px-3.5 py-3 rounded-xl glass-panel flex flex-col items-center justify-center text-center gap-0.5">
               <span className="text-[9px] text-[var(--fg-muted)] uppercase tracking-wider">
                 BOARD PANEL
               </span>
@@ -76,7 +76,7 @@ export default function SSBHero() {
               </span>
             </div>
 
-            <div className="px-3.5 py-3 rounded-xl border border-[var(--canvas-border)]/30 bg-[var(--canvas-surface)]/5 backdrop-blur-[2px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] flex flex-col items-center justify-center text-center gap-0.5">
+            <div className="px-3.5 py-3 rounded-xl glass-panel flex flex-col items-center justify-center text-center gap-0.5">
               <span className="text-[9px] text-[var(--fg-muted)] uppercase tracking-wider">
                 ENTRIES
               </span>
@@ -99,7 +99,7 @@ export default function SSBHero() {
 
             <Link
               href="/dashboard"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-mono text-xs font-bold uppercase tracking-wider border border-[var(--canvas-border)]/40 bg-[var(--canvas-surface)]/10 backdrop-blur-[2px] text-[var(--fg-primary)] hover:border-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/20 transition-all active:scale-95 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-mono text-xs font-bold uppercase tracking-wider glass-chip text-[var(--fg-primary)] hover:border-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/15 transition-all active:scale-95"
             >
               <span>Start Practicing Tests</span>
               <ChevronRight className="w-4 h-4 text-[var(--gold-accent)]" />
@@ -108,7 +108,7 @@ export default function SSBHero() {
 
           {/* Practical Guidance Note */}
           <div className="pt-3 flex items-center justify-center">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--canvas-surface)]/[0.03] backdrop-blur-[1.5px] border border-[var(--canvas-border)]/25 text-[11px] sm:text-xs font-mono text-[var(--fg-secondary)] max-w-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-chip text-[11px] sm:text-xs font-mono text-[var(--fg-secondary)] max-w-xl">
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--gold-accent)] shrink-0" />
               <span>
                 Assessors look for honest, practical thinking—not memorized coaching stories.
@@ -117,6 +117,7 @@ export default function SSBHero() {
           </div>
         </div>
       </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[var(--primary-accent)]/25 to-transparent" />
     </section>
   );
 }

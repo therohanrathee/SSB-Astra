@@ -27,6 +27,9 @@
 
     --radar-grid: rgba(2, 132, 199, 0.12);
     --hud-border: #94a3b8;
+    --glass-border: rgba(15, 23, 42, 0.16);
+    --glass-border-subtle: rgba(15, 23, 42, 0.11);
+    --glass-border-strong: rgba(15, 23, 42, 0.24);
   }
 
   .dark {
@@ -55,6 +58,9 @@
 
     --radar-grid: rgba(101, 163, 13, 0.15);
     --hud-border: #3f523b;
+    --glass-border: rgba(163, 194, 148, 0.24);
+    --glass-border-subtle: rgba(163, 194, 148, 0.17);
+    --glass-border-strong: rgba(163, 194, 148, 0.34);
   }
 }
 
@@ -64,6 +70,37 @@ body {
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
   overflow-x: hidden;
+}
+
+@layer components {
+  /* Unified Crystal Glassmorphic Surface Language with uniform 4-sided borders */
+  .glass-panel {
+    background-color: color-mix(in oklab, var(--canvas-surface) 5%, transparent);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    border: 1px solid var(--glass-border);
+  }
+
+  .glass-subpanel {
+    background-color: color-mix(in oklab, var(--canvas-surface) 4%, transparent);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    border: 1px solid var(--glass-border-subtle);
+  }
+
+  .glass-chip {
+    background-color: color-mix(in oklab, var(--canvas-surface) 7%, transparent);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    border: 1px solid var(--glass-border);
+  }
+
+  .glass-modal {
+    background-color: color-mix(in oklab, var(--canvas-bg) 88%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-border-strong);
+  }
 }
 
 /* Military Grid & Cockpit HUD Patterns */

@@ -42,7 +42,7 @@ function StageConnector({ height = 64, label }: { height?: number; label?: strin
 
 export default function SSBProcessJourney() {
   return (
-    <section className="relative py-20 sm:py-24 text-[var(--fg-primary)] font-sans border-b border-[var(--canvas-border)] overflow-hidden">
+    <section className="relative py-20 sm:py-24 text-[var(--fg-primary)] font-sans overflow-hidden">
       <div
         className="pointer-events-none absolute top-0 left-0 right-0 h-[550px] -z-10"
         style={{
@@ -79,14 +79,14 @@ export default function SSBProcessJourney() {
           {/* STAGE 0: DAY 00 — ARRIVAL & REPORTING */}
           <div className="relative max-w-4xl mx-auto">
             <div className="flex items-center justify-center mb-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] shadow-sm font-mono text-xs font-bold text-[var(--primary-accent)]">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border glass-chip shadow-xs font-mono text-xs font-bold text-[var(--primary-accent)]">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>DAY 0: REPORTING &amp; DOCUMENT CHECK</span>
               </div>
             </div>
 
-            <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-sm space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+            <div className="hud-corner rounded-2xl border glass-panel p-6 sm:p-8 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)]/40 pb-4">
                 <div>
                   <span className="text-[10px] font-mono text-[var(--fg-muted)] uppercase tracking-wider block">
                     ARRIVAL &amp; VERIFICATION
@@ -95,7 +95,7 @@ export default function SSBProcessJourney() {
                     Reporting at the Selection Centre
                   </h3>
                 </div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)]/30 backdrop-blur-[2px] border border-[var(--service-badge-border)]/50 text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
                   <Clock className="w-3.5 h-3.5" />
                   <span>06:30 – 10:00 HRS</span>
                 </div>
@@ -106,7 +106,7 @@ export default function SSBProcessJourney() {
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-1">
-                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                <div className="p-3.5 rounded-xl glass-subpanel border space-y-1.5">
                   <span className="text-xs font-bold text-[var(--fg-primary)] block">
                     1. Document Verification
                   </span>
@@ -115,7 +115,7 @@ export default function SSBProcessJourney() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                <div className="p-3.5 rounded-xl glass-subpanel border space-y-1.5">
                   <span className="text-xs font-bold text-[var(--fg-primary)] block">
                     2. Stage-1 Chest Numbers
                   </span>
@@ -124,7 +124,7 @@ export default function SSBProcessJourney() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                <div className="p-3.5 rounded-xl glass-subpanel border space-y-1.5">
                   <span className="text-xs font-bold text-[var(--fg-primary)] block">
                     3. Opening Briefing
                   </span>
@@ -134,7 +134,7 @@ export default function SSBProcessJourney() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[var(--canvas-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between text-xs font-mono text-[var(--fg-muted)] gap-2">
+              <div className="pt-3 border-t border-[var(--canvas-border-subtle)]/40 flex flex-col sm:flex-row sm:items-center justify-between text-xs font-mono text-[var(--fg-muted)] gap-2">
                 <span>No testing marks are given on Day 0 (Administrative only)</span>
                 <span className="text-[var(--gold-accent)] font-semibold">Ready for Stage-1</span>
               </div>
@@ -147,13 +147,13 @@ export default function SSBProcessJourney() {
           <div className="relative">
             <div className="max-w-3xl mx-auto">
               <div className="flex items-center justify-center mb-3">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--gold-accent)]/15 border border-[var(--gold-accent)]/30 font-mono text-xs font-bold text-[var(--gold-accent)] shadow-xs">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--gold-accent)]/15 backdrop-blur-[2px] border border-[var(--gold-accent)]/30 font-mono text-xs font-bold text-[var(--gold-accent)] shadow-xs">
                   <GitBranch className="w-4 h-4" />
                   <span>DAY 1: STAGE-1 SCREENING TEST</span>
                 </div>
               </div>
 
-              <div className="text-center space-y-2 p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-xs">
+              <div className="text-center space-y-2 p-5 rounded-2xl border glass-panel">
                 <h3 className="text-xl sm:text-2xl font-extrabold text-[var(--fg-primary)] font-sans">
                   Two Screening Formats: OIR + PPDT or CSSS + OPAM
                 </h3>
@@ -189,9 +189,9 @@ export default function SSBProcessJourney() {
             {/* Parallel Stage-1 Screening Branches */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-stretch pt-3 lg:pt-0">
               {/* PATH A: REGULAR OIR + PPDT */}
-              <div className="hud-corner rounded-2xl border-2 border-[var(--primary-accent)]/50 bg-[var(--canvas-surface)] p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-6">
+              <div className="hud-corner rounded-2xl border-2 glass-panel border-[var(--primary-accent)]/45 p-6 sm:p-7 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3.5">
+                  <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)]/40 pb-3.5">
                     <div>
                       <span className="text-[10px] font-mono text-[var(--primary-accent)] font-bold uppercase tracking-wider block">
                         PATH A • STANDARD SCREENING
@@ -210,7 +210,7 @@ export default function SSBProcessJourney() {
                   </p>
 
                   {/* OIR */}
-                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2">
+                  <div className="p-4 rounded-xl border glass-subpanel space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
                         <Terminal className="w-4 h-4 text-[var(--primary-accent)]" />
@@ -226,7 +226,7 @@ export default function SSBProcessJourney() {
                   </div>
 
                   {/* PPDT */}
-                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
+                  <div className="p-4 rounded-xl border glass-subpanel space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
                         <Sparkles className="w-4 h-4 text-[var(--gold-accent)]" />
@@ -244,7 +244,7 @@ export default function SSBProcessJourney() {
                       <p>• <strong>Narration &amp; GD:</strong> 1-minute narration per candidate followed by a group discussion to agree on a common story.</p>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[var(--canvas-surface)] border border-[var(--gold-accent)]/30 text-[10px] text-[var(--gold-accent)] font-medium">
+                    <div className="p-2.5 rounded-lg glass-chip border border-[var(--gold-accent)]/30 text-[10px] text-[var(--gold-accent)] font-medium">
                       <strong>What Assessors Check:</strong> Basic reasoning in OIR, and honest, practical observation plus calm participation in PPDT. No story idea is right or wrong.
                     </div>
                   </div>
@@ -260,9 +260,9 @@ export default function SSBProcessJourney() {
               </div>
 
               {/* PATH B: NEW DIPR COMPUTERISED SCREENING */}
-              <div className="hud-corner rounded-2xl border-2 border-emerald-500/50 bg-[var(--canvas-surface)] p-6 sm:p-7 shadow-sm flex flex-col justify-between space-y-6">
+              <div className="hud-corner rounded-2xl border-2 glass-panel border-emerald-500/45 p-6 sm:p-7 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)] pb-3.5">
+                  <div className="flex items-center justify-between border-b border-[var(--canvas-border-subtle)]/40 pb-3.5">
                     <div>
                       <span className="text-[10px] font-mono text-emerald-500 font-bold uppercase tracking-wider block">
                         PATH B • COMPUTERISED BATTERY
@@ -281,7 +281,7 @@ export default function SSBProcessJourney() {
                   </p>
 
                   {/* CSSS */}
-                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2">
+                  <div className="p-4 rounded-xl border glass-subpanel space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
                         <Zap className="w-4 h-4 text-emerald-500" />
@@ -297,7 +297,7 @@ export default function SSBProcessJourney() {
                   </div>
 
                   {/* OPAM */}
-                  <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
+                  <div className="p-4 rounded-xl border glass-subpanel space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
                         <Award className="w-4 h-4 text-emerald-500" />
@@ -314,7 +314,7 @@ export default function SSBProcessJourney() {
                       <p>• <strong>Over-Perfection Checks:</strong> Flags unnatural, overly idealized answers coached from books.</p>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[var(--canvas-surface)] border border-emerald-500/30 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    <div className="p-2.5 rounded-lg glass-chip border border-emerald-500/30 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
                       <strong>What Assessors Check:</strong> Mental speed, working memory, attention to audio/visual cues, and genuine everyday attitude.
                     </div>
                   </div>
@@ -355,7 +355,7 @@ export default function SSBProcessJourney() {
 
             {/* CONVERGENCE NODE: SCREEN-IN RESULT */}
             <div className="max-w-2xl mx-auto pt-3 lg:pt-0">
-              <div className="p-5 sm:p-6 rounded-2xl border-2 border-emerald-500/40 bg-[var(--canvas-surface)] shadow-sm text-center space-y-2.5">
+              <div className="p-5 sm:p-6 rounded-2xl border-2 glass-panel border-emerald-500/40 text-center space-y-2.5">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>STAGE-1 RESULT • 13:00 – 14:00 HRS</span>
@@ -377,14 +377,14 @@ export default function SSBProcessJourney() {
           {/* STAGE 2: DAY 02 — PSYCHOLOGY TESTS */}
           <div className="relative max-w-4xl mx-auto">
             <div className="flex items-center justify-center mb-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] shadow-sm font-mono text-xs font-bold text-[var(--primary-accent)]">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border glass-chip shadow-xs font-mono text-xs font-bold text-[var(--primary-accent)]">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>DAY 2: SSB PSYCHOLOGY TESTS</span>
               </div>
             </div>
 
-            <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-sm space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+            <div className="hud-corner rounded-2xl border glass-panel p-6 sm:p-8 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)]/40 pb-4">
                 <div>
                   <span className="text-[10px] font-mono text-[var(--fg-muted)] uppercase tracking-wider block">
                     WRITTEN PROJECTION SERIES
@@ -393,7 +393,7 @@ export default function SSBProcessJourney() {
                     TAT, WAT, SRT &amp; Self-Description (SD)
                   </h3>
                 </div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)]/30 backdrop-blur-[2px] border border-[var(--service-badge-border)]/50 text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
                   <Clock className="w-3.5 h-3.5" />
                   <span>07:00 – 10:30 HRS</span>
                 </div>
@@ -404,7 +404,7 @@ export default function SSBProcessJourney() {
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                <div className="p-3.5 rounded-xl glass-subpanel border space-y-1.5">
                   <div className="flex items-center justify-between font-bold text-xs text-[var(--fg-primary)]">
                     <span>1. TAT (Thematic Apperception Test)</span>
                     <span className="text-[10px] font-mono text-[var(--primary-accent)]">11 Slides + 1 Blank</span>
@@ -414,7 +414,7 @@ export default function SSBProcessJourney() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                <div className="p-3.5 rounded-xl glass-subpanel border space-y-1.5">
                   <div className="flex items-center justify-between font-bold text-xs text-[var(--fg-primary)]">
                     <span>2. WAT (Word Association Test)</span>
                     <span className="text-[10px] font-mono text-[var(--primary-accent)]">60 Words • 15s Each</span>
@@ -424,7 +424,7 @@ export default function SSBProcessJourney() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                <div className="p-3.5 rounded-xl glass-subpanel border space-y-1.5">
                   <div className="flex items-center justify-between font-bold text-xs text-[var(--fg-primary)]">
                     <span>3. SRT (Situation Reaction Test)</span>
                     <span className="text-[10px] font-mono text-[var(--primary-accent)]">60 Situations • 30 Mins</span>
@@ -434,7 +434,7 @@ export default function SSBProcessJourney() {
                   </p>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1.5">
+                <div className="p-3.5 rounded-xl glass-subpanel border space-y-1.5">
                   <div className="flex items-center justify-between font-bold text-xs text-[var(--fg-primary)]">
                     <span>4. SD (Self-Description Test)</span>
                     <span className="text-[10px] font-mono text-[var(--primary-accent)]">5 Paragraphs • 15 Mins</span>
@@ -445,7 +445,7 @@ export default function SSBProcessJourney() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[var(--canvas-border-subtle)] text-xs font-mono text-[var(--gold-accent)]">
+              <div className="pt-3 border-t border-[var(--canvas-border-subtle)]/40 text-xs font-mono text-[var(--gold-accent)]">
                 What Assessors Check: Consistency across your PIQ, stories, reactions, and self-description—not bookish answers.
               </div>
             </div>
@@ -456,14 +456,14 @@ export default function SSBProcessJourney() {
           {/* STAGE 3 & 4: DAY 03 & 04 — GTO TASKS */}
           <div className="relative max-w-4xl mx-auto">
             <div className="flex items-center justify-center mb-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] shadow-sm font-mono text-xs font-bold text-[var(--gold-accent)]">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border glass-chip shadow-xs font-mono text-xs font-bold text-[var(--gold-accent)]">
                 <Compass className="w-3.5 h-3.5" />
                 <span>DAY 3 &amp; 4: GTO GROUND TASKS</span>
               </div>
             </div>
 
-            <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-sm space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+            <div className="hud-corner rounded-2xl border glass-panel p-6 sm:p-8 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)]/40 pb-4">
                 <div>
                   <span className="text-[10px] font-mono text-[var(--fg-muted)] uppercase tracking-wider block">
                     OUTDOOR GROUP &amp; INDIVIDUAL TASKS
@@ -472,7 +472,7 @@ export default function SSBProcessJourney() {
                     9 Tasks Conducted by the Group Testing Officer (GTO)
                   </h3>
                 </div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)]/30 backdrop-blur-[2px] border border-[var(--service-badge-border)]/50 text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
                   <Clock className="w-3.5 h-3.5" />
                   <span>DAY 3 &amp; DAY 4</span>
                 </div>
@@ -483,53 +483,53 @@ export default function SSBProcessJourney() {
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">1. Group Discussion (GD)</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Two 20-minute open discussions on current affairs and social topics.</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">2. Group Planning (GPE)</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Plan how to solve multiple urgent problems on a sand-model map within time limits.</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">3. Progressive Task (PGT)</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Four group obstacle stages crossed with planks, ballis, ropes, and load.</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">4. Half Group Task (HGT)</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Group split in two so quieter candidates get clear room to contribute.</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">5. Individual Obstacles</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">10 obstacles (Burma Bridge, Tiger Leap, etc.) worth 1–10 points in 3 minutes.</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">6. Command Task</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">Act as commander, brief 2 helpers, and solve a ground obstacle under constraints.</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">7. Snake Race (GOR)</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">High-energy team obstacle race carrying a rolled tent roll together.</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">8. Lecturette</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">3 minutes to prepare, followed by a 3-minute solo talk on your chosen topic.</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] space-y-1 sm:col-span-2 md:col-span-1">
+                <div className="p-3 rounded-xl glass-subpanel border space-y-1 sm:col-span-2 md:col-span-1">
                   <strong className="block text-xs font-bold text-[var(--fg-primary)]">9. Final Group Task</strong>
                   <p className="text-[11px] text-[var(--fg-muted)] leading-relaxed">One last obstacle where the full group works together to wrap up.</p>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[var(--canvas-border-subtle)] text-xs font-mono text-[var(--gold-accent)]">
+              <div className="pt-3 border-t border-[var(--canvas-border-subtle)]/40 text-xs font-mono text-[var(--gold-accent)]">
                 What Assessors Check: Cooperation, willingness to work, calm execution under stress, and helpful leadership.
               </div>
             </div>
@@ -540,14 +540,14 @@ export default function SSBProcessJourney() {
           {/* PARALLEL TRACK: PERSONAL INTERVIEW */}
           <div className="relative max-w-4xl mx-auto">
             <div className="flex items-center justify-center mb-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] shadow-sm font-mono text-xs font-bold text-[var(--primary-accent)]">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border glass-chip shadow-xs font-mono text-xs font-bold text-[var(--primary-accent)]">
                 <UserCheck className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
                 <span>DAY 2 TO 4: PERSONAL INTERVIEW</span>
               </div>
             </div>
 
-            <div className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-sm space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+            <div className="hud-corner rounded-2xl border glass-panel p-6 sm:p-8 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)]/40 pb-4">
                 <div>
                   <span className="text-[10px] font-mono text-[var(--fg-muted)] uppercase tracking-wider block">
                     ONE-ON-ONE WITH INTERVIEWING OFFICER (IO)
@@ -556,7 +556,7 @@ export default function SSBProcessJourney() {
                     SSB Personal Interview &amp; PIQ Cross-Check
                   </h3>
                 </div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--service-badge-bg)]/30 backdrop-blur-[2px] border border-[var(--service-badge-border)]/50 text-[var(--service-badge-text)] text-xs font-mono font-semibold self-start sm:self-auto">
                   <Clock className="w-3.5 h-3.5" />
                   <span>45 – 90 MINUTES</span>
                 </div>
@@ -567,33 +567,33 @@ export default function SSBProcessJourney() {
               </p>
 
               <div className="space-y-2.5 text-xs text-[var(--fg-secondary)] font-sans">
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                <div className="p-3 rounded-xl glass-subpanel border">
                   <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">1. Education &amp; Academic Track</strong>
                   <span className="text-[11px] text-[var(--fg-muted)]">Marks from 10th to graduation, reasons for drops or jumps, favourite subjects, teachers, and sports/NCC roles.</span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                <div className="p-3 rounded-xl glass-subpanel border">
                   <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">2. Family &amp; Home Responsibilities</strong>
                   <span className="text-[11px] text-[var(--fg-muted)]">Relationship with parents and siblings, how you spend pocket money, and how you handle responsibilities at home.</span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                <div className="p-3 rounded-xl glass-subpanel border">
                   <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">3. Friends, Hobbies &amp; Daily Routine</strong>
                   <span className="text-[11px] text-[var(--fg-muted)]">Types of friends you get along with, spare-time interests, and depth of knowledge in hobbies you listed in your PIQ.</span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                <div className="p-3 rounded-xl glass-subpanel border">
                   <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">4. Current Affairs &amp; Defence Knowledge</strong>
                   <span className="text-[11px] text-[var(--fg-muted)]">National and international news, Armed Forces commands and ranks, and basics related to your preferred service.</span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)]">
+                <div className="p-3 rounded-xl glass-subpanel border">
                   <strong className="text-[var(--fg-primary)] block font-bold mb-0.5">5. Self-Awareness &amp; Career Goals</strong>
                   <span className="text-[11px] text-[var(--fg-muted)]">Why you want to join the forces, strengths, weak areas you are improving, and realistic backup options.</span>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[var(--canvas-border-subtle)] text-xs font-mono text-[var(--gold-accent)]">
+              <div className="pt-3 border-t border-[var(--canvas-border-subtle)]/40 text-xs font-mono text-[var(--gold-accent)]">
                 What Assessors Check: Honesty, clarity about your own life, calmness under follow-up questions, and sense of responsibility.
               </div>
             </div>
@@ -604,14 +604,14 @@ export default function SSBProcessJourney() {
           {/* STAGE 5: DAY 05 — CONFERENCE & RECOMMENDATION */}
           <div className="relative max-w-4xl mx-auto">
             <div className="flex items-center justify-center mb-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 shadow-sm font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 backdrop-blur-[2px] border border-emerald-500/30 shadow-xs font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
                 <Award className="w-4 h-4" />
                 <span>DAY 5: FINAL CONFERENCE &amp; SSB RESULT</span>
               </div>
             </div>
 
-            <div className="hud-corner rounded-2xl border-2 border-emerald-500/60 bg-[var(--canvas-surface)] p-6 sm:p-8 shadow-md space-y-5 relative overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)] pb-4">
+            <div className="hud-corner rounded-2xl border-2 glass-panel border-emerald-500/50 p-6 sm:p-8 space-y-5 relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border-subtle)]/40 pb-4">
                 <div>
                   <span className="text-[10px] font-mono text-emerald-500 font-bold uppercase tracking-wider block">
                     FINAL SELECTION BOARD REVIEW
@@ -653,7 +653,7 @@ export default function SSBProcessJourney() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border-subtle)] flex flex-col sm:flex-row items-center justify-between text-xs font-mono gap-3">
+              <div className="p-4 rounded-xl glass-subpanel border flex flex-col sm:flex-row items-center justify-between text-xs font-mono gap-3">
                 <span className="text-[var(--fg-muted)]">Next After SSB Recommendation:</span>
                 <span className="text-emerald-500 font-bold">
                   Medical Board (SMB) → Merit List → NDA / IMA / OTA / AFA / INA
@@ -663,6 +663,7 @@ export default function SSBProcessJourney() {
           </div>
         </div>
       </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[var(--primary-accent)]/25 to-transparent" />
     </section>
   );
 }

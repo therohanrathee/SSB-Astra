@@ -18,9 +18,10 @@ import {
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthGuard from "@/components/AuthGuard";
 import { opamSets } from "@/data/opam";
 
-export default function OpamHubPage() {
+function OpamHubContent() {
   return (
     <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)]">
       {/* Header */}
@@ -28,9 +29,9 @@ export default function OpamHubPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <Link
             href="/screening"
-            className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)]/85 backdrop-blur-md hover:border-emerald-500 transition-all shadow-sm"
+            className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl border glass-panel hover:border-emerald-500 transition-all"
           >
-            <div className="w-7 h-7 rounded-md border border-emerald-500/50 bg-[var(--canvas-surface)] flex items-center justify-center shadow-sm">
+            <div className="w-7 h-7 rounded-md border border-emerald-500/50 glass-chip flex items-center justify-center shadow-sm">
               <CrossedSwords className="w-4 h-4 text-emerald-500" />
             </div>
             <div>
@@ -46,7 +47,7 @@ export default function OpamHubPage() {
           <div className="pointer-events-auto flex items-center gap-2">
             <Link
               href="/screening"
-              className="px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-all"
+              className="px-3 py-1.5 rounded-lg border glass-chip text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:border-emerald-500 transition-all"
             >
               Screening Hub
             </Link>
@@ -58,7 +59,7 @@ export default function OpamHubPage() {
       {/* Main Workspace */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-16 w-full space-y-8 flex-1">
         {/* Hero Briefing Card */}
-        <div className="p-6 sm:p-8 rounded-3xl border-2 border-emerald-500/30 bg-gradient-to-br from-[var(--canvas-surface)] via-[var(--canvas-surface-subtle)] to-[var(--canvas-surface)] relative overflow-hidden shadow-lg">
+        <div className="p-6 sm:p-8 rounded-3xl border-2 glass-panel border-emerald-500/35 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 space-y-4 max-w-3xl">
@@ -72,17 +73,17 @@ export default function OpamHubPage() {
             </h1>
 
             <p className="text-xs sm:text-sm text-[var(--fg-secondary)] font-sans leading-relaxed">
-              <strong>OPAM (Objective Personality Assessment Measure)</strong> is the standardized psychometric component of the new computerized Stage-1 screening battery formulated by <strong>DIPR (DRDO)</strong>. It maps a candidate's inherent behavioral tendencies directly against the <strong>15 Officer-Like Qualities (OLQs)</strong> across 4 classical assessment factors, equipped with sophisticated <strong>Lie-Scale (Social Desirability)</strong> filters and paired consistency tracking.
+              <strong>OPAM (Objective Personality Assessment Measure)</strong> is the standardized psychometric component of the new computerized Stage-1 screening battery formulated by <strong>DIPR (DRDO)</strong>. It maps a candidate&apos;s inherent behavioral tendencies directly against the <strong>15 Officer-Like Qualities (OLQs)</strong> across 4 classical assessment factors, equipped with sophisticated <strong>Lie-Scale (Social Desirability)</strong> filters and paired consistency tracking.
             </p>
 
             <div className="flex items-center gap-3 pt-2 flex-wrap text-[11px] font-mono">
-              <span className="px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500 font-bold">
+              <span className="px-2.5 py-1 rounded glass-chip border text-emerald-500 font-bold">
                 🎯 15 OLQ Radar Mapping
               </span>
-              <span className="px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-amber-500 font-bold">
+              <span className="px-2.5 py-1 rounded glass-chip border text-amber-500 font-bold">
                 ⚖️ Built-in Lie Scale Traps
               </span>
-              <span className="px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-cyan-500 font-bold">
+              <span className="px-2.5 py-1 rounded glass-chip border text-cyan-500 font-bold">
                 🔄 Cross-Validation Twins
               </span>
             </div>
@@ -90,8 +91,8 @@ export default function OpamHubPage() {
         </div>
 
         {/* DIPR Psychometric Traps & "Avoid Faking" Advisory */}
-        <div className="p-5 sm:p-6 rounded-2xl border border-[var(--gold-accent)]/30 bg-[var(--canvas-surface)] space-y-4 shadow-sm">
-          <div className="flex items-center gap-3 border-b border-[var(--canvas-border)] pb-3">
+        <div className="p-5 sm:p-6 rounded-2xl border glass-panel border-[var(--gold-accent)]/35 space-y-4">
+          <div className="flex items-center gap-3 border-b border-[var(--canvas-border)]/45 pb-3">
             <div className="w-9 h-9 rounded-xl bg-[var(--gold-accent)]/15 border border-[var(--gold-accent)]/30 flex items-center justify-center text-[var(--gold-accent)]">
               <ShieldAlert className="w-5 h-5" />
             </div>
@@ -106,16 +107,16 @@ export default function OpamHubPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-sans">
-            <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2">
+            <div className="p-4 rounded-xl glass-subpanel border space-y-2">
               <span className="font-bold text-amber-500 font-mono text-[11px] block">
-                1. THE "SAINT SCALE" (LIE TRAP)
+                1. THE &ldquo;SAINT SCALE&rdquo; (LIE TRAP)
               </span>
               <p className="text-[var(--fg-secondary)] leading-relaxed">
-                Items asserting absolute perfection (e.g. <em>"I have never spoken a white lie"</em> or <em>"I never get angry"</em>). Candidates who select <strong>Strongly Agree</strong> to look like an unblemished hero trigger high Social Desirability flags, diminishing credibility.
+                Items asserting absolute perfection (e.g. <em>&ldquo;I have never spoken a white lie&rdquo;</em> or <em>&ldquo;I never get angry&rdquo;</em>). Candidates who select <strong>Strongly Agree</strong> to look like an unblemished hero trigger high Social Desirability flags, diminishing credibility.
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2">
+            <div className="p-4 rounded-xl glass-subpanel border space-y-2">
               <span className="font-bold text-emerald-500 font-mono text-[11px] block">
                 2. CROSS-VALIDATION TWIN PAIRS
               </span>
@@ -124,7 +125,7 @@ export default function OpamHubPage() {
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2">
+            <div className="p-4 rounded-xl glass-subpanel border space-y-2">
               <span className="font-bold text-cyan-500 font-mono text-[11px] block">
                 3. FORCED-CHOICE DILEMMAS
               </span>
@@ -172,7 +173,7 @@ export default function OpamHubPage() {
               return (
                 <div
                   key={idx}
-                  className="p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3 shadow-sm flex flex-col justify-between"
+                  className="p-5 rounded-2xl border glass-panel space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -209,7 +210,7 @@ export default function OpamHubPage() {
                 Each set is calibrated to test all 15 OLQs with authentic trap mechanisms.
               </p>
             </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500">
+            <span className="text-xs font-bold px-2.5 py-1 rounded border glass-chip text-emerald-500">
               3 Sets Available
             </span>
           </div>
@@ -218,10 +219,10 @@ export default function OpamHubPage() {
             {opamSets.map((set) => (
               <div
                 key={set.id}
-                className="p-6 rounded-2xl border-2 border-[var(--canvas-border)] hover:border-emerald-500 bg-[var(--canvas-surface)] flex flex-col justify-between shadow-md transition-all group space-y-6"
+                className="p-6 rounded-2xl border-2 glass-panel hover:border-emerald-500 flex flex-col justify-between transition-all group space-y-6"
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3">
+                  <div className="flex items-center justify-between border-b border-[var(--canvas-border)]/45 pb-3">
                     <span className="text-[10px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                       {set.code}
                     </span>
@@ -240,21 +241,21 @@ export default function OpamHubPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-                    <div className="p-2 rounded bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                    <div className="p-2 rounded glass-subpanel border">
                       <span className="text-[var(--fg-muted)] block">TOTAL ITEMS</span>
                       <span className="font-bold text-[var(--fg-primary)]">
                         {set.totalItems} Items
                       </span>
                     </div>
-                    <div className="p-2 rounded bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                    <div className="p-2 rounded glass-subpanel border">
                       <span className="text-[var(--fg-muted)] block">FORMAT</span>
                       <span className="font-bold text-emerald-500">
-                        Likert & Dilemmas
+                        Likert &amp; Dilemmas
                       </span>
                     </div>
                   </div>
 
-                  <div className="space-y-1.5 text-[11px] font-sans text-[var(--fg-secondary)] border-t border-[var(--canvas-border)] pt-3">
+                  <div className="space-y-1.5 text-[11px] font-sans text-[var(--fg-secondary)] border-t border-[var(--canvas-border)]/45 pt-3">
                     <div className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                       <span>Maps all 15 Officer-Like Qualities</span>
@@ -284,5 +285,13 @@ export default function OpamHubPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function OpamHubPage() {
+  return (
+    <AuthGuard>
+      <OpamHubContent />
+    </AuthGuard>
   );
 }

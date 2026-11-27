@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthGuard from "@/components/AuthGuard";
 import QuestionFigures, { OptionVisual } from "@/components/oir/QuestionFigures";
 import {
   OIRBooklet,
@@ -88,7 +89,7 @@ function getBookletDisplayMeta(booklet: OIRBooklet): {
   };
 }
 
-export default function OIRSimulatorPage() {
+function OIRSimulatorContent() {
   const router = useRouter();
 
   // Test Selection & Flow States
@@ -278,15 +279,15 @@ export default function OIRSimulatorPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[var(--canvas-bg)] text-[var(--fg-primary)] flex flex-col font-mono selection:bg-[var(--primary-accent)] selection:text-white">
+    <div className="min-h-screen text-[var(--fg-primary)] flex flex-col font-mono selection:bg-[var(--primary-accent)] selection:text-white">
       {/* 1. TOP HEADER / APP BAR */}
-      <header className="sticky top-0 z-40 bg-[var(--canvas-surface)]/90 backdrop-blur-md border-b border-[var(--canvas-border)] px-4 py-2.5 sm:px-6">
+      <header className="sticky top-0 z-40 bg-[var(--canvas-bg)]/55 backdrop-blur-md border-b border-[var(--canvas-border)]/45 px-4 py-2.5 sm:px-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Left: Branding & Breadcrumb */}
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="p-1.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] hover:bg-[var(--canvas-surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border glass-chip hover:border-[var(--primary-accent)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-colors cursor-pointer"
               title="Return to Dashboard"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -317,7 +318,7 @@ export default function OIRSimulatorPage() {
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold font-mono transition-all ${
                   isTimeCritical
                     ? "bg-red-500/15 border-red-500 text-red-500 animate-pulse shadow-sm shadow-red-500/20"
-                    : "bg-[var(--canvas-surface-subtle)] border-[var(--canvas-border)] text-[var(--fg-primary)]"
+                    : "glass-chip border text-[var(--fg-primary)]"
                 }`}
               >
                 <Clock className="w-4 h-4 text-[var(--gold-accent)]" />
@@ -336,7 +337,7 @@ export default function OIRSimulatorPage() {
                 <button
                   type="button"
                   onClick={() => setShowMobilePalette(!showMobilePalette)}
-                  className="lg:hidden p-2 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] text-[var(--fg-primary)]"
+                  className="lg:hidden p-2 rounded-lg border glass-chip text-[var(--fg-primary)]"
                   title="Toggle Question Palette"
                 >
                   <Menu className="w-4 h-4" />
@@ -363,7 +364,7 @@ export default function OIRSimulatorPage() {
         {testState === "catalog" && (
           <div className="max-w-6xl mx-auto w-full p-4 sm:p-6 space-y-6">
             {/* Unified Combined Top Card: SSB Stage-1 Procedure Guide & 2-Set Battery Launcher */}
-            <div className="p-6 rounded-2xl border-2 border-[var(--gold-accent)]/50 bg-[var(--canvas-surface)] shadow-md relative overflow-hidden space-y-4">
+            <div className="p-6 rounded-2xl border-2 glass-panel border-[var(--gold-accent)]/45 relative overflow-hidden space-y-4">
               <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--gold-accent)]/5 rounded-full blur-3xl pointer-events-none" />
 
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -398,20 +399,20 @@ export default function OIRSimulatorPage() {
               </div>
 
               {/* 3 Ground-Truth Rules Candidates Must Know */}
-              <div className="pt-3 border-t border-[var(--canvas-border)] grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] font-mono">
-                <div className="p-2.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
-                  <span className="text-[var(--gold-accent)] font-bold block mb-0.5">1. SPEED & ACCURACY</span>
+              <div className="pt-3 border-t border-[var(--canvas-border)]/45 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] font-mono">
+                <div className="p-2.5 rounded-xl glass-subpanel border">
+                  <span className="text-[var(--gold-accent)] font-bold block mb-0.5">1. SPEED &amp; ACCURACY</span>
                   <p className="text-[10px] text-[var(--fg-muted)] font-sans leading-snug">
                     You get ~20-30 seconds per question. Never spend too much time on a single problem.
                   </p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                <div className="p-2.5 rounded-xl glass-subpanel border">
                   <span className="text-emerald-500 font-bold block mb-0.5">2. ZERO NEGATIVE MARKING</span>
                   <p className="text-[10px] text-[var(--fg-muted)] font-sans leading-snug">
                     There is no negative marking in OIR. Never leave any question unattempted.
                   </p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                <div className="p-2.5 rounded-xl glass-subpanel border">
                   <span className="text-[var(--primary-accent)] font-bold block mb-0.5">3. OIR-1 / OIR-2 TARGET</span>
                   <p className="text-[10px] text-[var(--fg-muted)] font-sans leading-snug">
                     Securing an OIR 1 or 2 significantly boosts your recommendation odds in the screening conference.
@@ -421,8 +422,8 @@ export default function OIRSimulatorPage() {
             </div>
 
             {/* Centered 3-Tab Filter */}
-            <div className="flex flex-col items-center justify-center border-b border-[var(--canvas-border)] pb-4 gap-2">
-              <div className="inline-flex items-center justify-center gap-1.5 p-1 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+            <div className="flex flex-col items-center justify-center border-b border-[var(--canvas-border)]/45 pb-4 gap-2">
+              <div className="inline-flex items-center justify-center gap-1.5 p-1 rounded-xl glass-panel border">
                 <button
                   type="button"
                   onClick={() => setCatalogFilter("all")}
@@ -470,7 +471,7 @@ export default function OIRSimulatorPage() {
                 return (
                 <div
                   key={booklet.id}
-                  className="p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-[var(--primary-accent)]/60 transition-all shadow-sm flex flex-col justify-between group relative overflow-hidden"
+                  className="p-5 rounded-2xl border glass-panel hover:border-[var(--primary-accent)]/60 transition-all flex flex-col justify-between group relative overflow-hidden"
                 >
                   <div className="absolute top-0 right-0 w-28 h-28 bg-[var(--primary-accent)]/5 rounded-full blur-2xl pointer-events-none" />
 
@@ -501,13 +502,13 @@ export default function OIRSimulatorPage() {
                     </p>
 
                     <div className="grid grid-cols-2 gap-2 text-[10px] font-mono pt-1">
-                      <div className="p-2 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                      <div className="p-2 rounded-lg glass-subpanel border">
                         <span className="text-[var(--fg-muted)] block">QUESTIONS</span>
                         <span className="font-bold text-[var(--fg-primary)] text-xs">
                           {booklet.totalQuestions} Questions
                         </span>
                       </div>
-                      <div className="p-2 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                      <div className="p-2 rounded-lg glass-subpanel border">
                         <span className="text-[var(--fg-muted)] block">TIME ALLOTTED</span>
                         <span className="font-bold text-[var(--gold-accent)] text-xs">
                           {booklet.durationMinutes} Minutes
@@ -524,11 +525,11 @@ export default function OIRSimulatorPage() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="pt-4 mt-3 border-t border-[var(--canvas-border)] grid grid-cols-2 gap-2">
+                  <div className="pt-4 mt-3 border-t border-[var(--canvas-border)]/45 grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => handleStartTest(booklet, "practice")}
-                      className="py-2 px-3 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] bg-[var(--canvas-surface-subtle)] text-[11px] font-bold text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="py-2 px-3 rounded-lg border glass-chip hover:border-[var(--primary-accent)] text-[11px] font-bold text-[var(--fg-primary)] hover:bg-[var(--canvas-surface)]/15 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5 text-[var(--fg-muted)]" />
                       <span>Practice</span>
@@ -553,8 +554,8 @@ export default function OIRSimulatorPage() {
         {/* VIEW B: TEST INSTRUCTION MODAL / SCREEN */}
         {testState === "instruction" && (
           <div className="max-w-3xl mx-auto w-full p-4 sm:p-6 my-auto space-y-6 animate-in fade-in duration-200">
-            <div className="p-6 rounded-2xl border-2 border-[var(--primary-accent)] bg-[var(--canvas-surface)] shadow-2xl space-y-6">
-              <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-4">
+            <div className="p-6 rounded-2xl border-2 glass-panel border-[var(--primary-accent)]/60 space-y-6">
+              <div className="flex items-center justify-between border-b border-[var(--canvas-border)]/45 pb-4">
                 <div>
                   <span className="text-[10px] font-bold text-[var(--gold-accent)] uppercase tracking-wider block">
                     SSB STAGE-1 PRE-EXAMINATION BRIEFING
@@ -570,17 +571,17 @@ export default function OIRSimulatorPage() {
 
               {/* Instructions List */}
               <div className="space-y-3 text-xs text-[var(--fg-secondary)] font-sans leading-relaxed">
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                <div className="flex items-start gap-3 p-3 rounded-xl glass-subpanel border">
                   <div className="w-6 h-6 rounded-full bg-[var(--primary-accent)]/20 text-[var(--primary-accent)] flex items-center justify-center shrink-0 font-mono font-bold text-xs">
                     1
                   </div>
                   <div>
-                    <span className="font-bold text-[var(--fg-primary)] block">Total Questions & Duration:</span>
+                    <span className="font-bold text-[var(--fg-primary)] block">Total Questions &amp; Duration:</span>
                     This booklet contains <strong>{selectedBooklet.totalQuestions} questions</strong>. The total time allowed is <strong>{selectedBooklet.durationMinutes} minutes</strong> ({selectedBooklet.durationMinutes * 60} seconds).
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                <div className="flex items-start gap-3 p-3 rounded-xl glass-subpanel border">
                   <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0 font-mono font-bold text-xs">
                     2
                   </div>
@@ -590,17 +591,17 @@ export default function OIRSimulatorPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                <div className="flex items-start gap-3 p-3 rounded-xl glass-subpanel border">
                   <div className="w-6 h-6 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0 font-mono font-bold text-xs">
                     3
                   </div>
                   <div>
-                    <span className="font-bold text-[var(--fg-primary)] block">Modular Figure Graphics & Dynamic Choices:</span>
+                    <span className="font-bold text-[var(--fg-primary)] block">Modular Figure Graphics &amp; Dynamic Choices:</span>
                     All non-verbal spatial cube configurations are accurately projected in 3D isometric view. Options display the exact candidate cubes (Cube 1, Cube 2, Cube 3) with their respective symbols so you can compare and mark directly.
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                <div className="flex items-start gap-3 p-3 rounded-xl glass-subpanel border">
                   <div className="w-6 h-6 rounded-full bg-[var(--gold-accent)]/20 text-[var(--gold-accent)] flex items-center justify-center shrink-0 font-mono font-bold text-xs">
                     4
                   </div>
@@ -617,7 +618,7 @@ export default function OIRSimulatorPage() {
                         <span className="w-3 h-3 rounded bg-purple-600 inline-block" /> Marked for Review
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] inline-block" /> Not Visited
+                        <span className="w-3 h-3 rounded glass-chip border inline-block" /> Not Visited
                       </span>
                     </div>
                   </div>
@@ -625,11 +626,11 @@ export default function OIRSimulatorPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-between pt-4 border-t border-[var(--canvas-border)]">
+              <div className="flex items-center justify-between pt-4 border-t border-[var(--canvas-border)]/45">
                 <button
                   type="button"
                   onClick={() => setTestState("catalog")}
-                  className="px-4 py-2.5 rounded-xl border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border glass-chip hover:bg-[var(--canvas-surface)]/15 text-xs font-bold transition-all cursor-pointer"
                 >
                   Back to Booklet Catalog
                 </button>
@@ -662,7 +663,7 @@ export default function OIRSimulatorPage() {
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[var(--primary-accent)]/15 text-[var(--primary-accent)] border border-[var(--primary-accent)]/30 uppercase">
                       {currentQuestion.subType.replace(/_/g, " ")}
                     </span>
-                    <span className="text-[9px] px-2 py-0.5 rounded bg-[var(--canvas-surface-subtle)] text-[var(--fg-muted)] border border-[var(--canvas-border)] hidden sm:inline-block">
+                    <span className="text-[9px] px-2 py-0.5 rounded glass-chip text-[var(--fg-muted)] border hidden sm:inline-block">
                       ID: {currentQuestion.id}
                     </span>
                   </div>
@@ -702,8 +703,8 @@ export default function OIRSimulatorPage() {
                           onClick={() => handleSelectOption(opt.key)}
                           className={`w-full p-3.5 sm:p-4 rounded-xl border text-left transition-all flex items-center justify-between cursor-pointer group ${
                             isSelected
-                              ? "border-[var(--primary-accent)] bg-[var(--primary-accent)]/10 shadow-md ring-1 ring-[var(--primary-accent)]"
-                              : "border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-[var(--fg-secondary)]/50 hover:bg-[var(--canvas-surface-subtle)]"
+                              ? "border-[var(--primary-accent)] bg-[var(--primary-accent)]/15 backdrop-blur-[2px] shadow-md ring-1 ring-[var(--primary-accent)]"
+                              : "glass-panel hover:border-[var(--fg-secondary)]/50 hover:bg-[var(--canvas-surface)]/10"
                           }`}
                         >
                           <div className="flex items-center gap-3.5 flex-wrap sm:flex-nowrap">
@@ -712,7 +713,7 @@ export default function OIRSimulatorPage() {
                               className={`w-7 h-7 rounded-lg border flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-colors ${
                                 isSelected
                                   ? "border-[var(--primary-accent)] bg-[var(--primary-accent)] text-white"
-                                  : "border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] text-[var(--fg-secondary)] group-hover:border-[var(--primary-accent)]/50"
+                                  : "glass-chip text-[var(--fg-secondary)] group-hover:border-[var(--primary-accent)]/50"
                               }`}
                             >
                               {opt.key}
@@ -769,7 +770,7 @@ export default function OIRSimulatorPage() {
                     className={`px-3 py-2 rounded-lg border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                       isCurrentMarked
                         ? "bg-purple-600 text-white border-purple-600"
-                        : "border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] hover:border-purple-500 text-purple-400"
+                        : "glass-chip border hover:border-purple-500 text-purple-400"
                     }`}
                   >
                     <Flag className="w-3.5 h-3.5" />
@@ -780,7 +781,7 @@ export default function OIRSimulatorPage() {
                     type="button"
                     onClick={handleClearResponse}
                     disabled={!isCurrentAnswered}
-                    className="px-3 py-2 rounded-lg border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs text-[var(--fg-muted)] hover:text-red-400 transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    className="px-3 py-2 rounded-lg border glass-chip hover:bg-[var(--canvas-surface)]/15 text-xs text-[var(--fg-muted)] hover:text-red-400 transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                   >
                     Clear Response
                   </button>
@@ -791,7 +792,7 @@ export default function OIRSimulatorPage() {
                     type="button"
                     onClick={() => navigateToQuestion(currentIdx - 1)}
                     disabled={currentIdx === 0}
-                    className="px-3 py-2 rounded-lg border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-2 rounded-lg border glass-chip hover:bg-[var(--canvas-surface)]/15 text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Previous</span>
@@ -812,8 +813,8 @@ export default function OIRSimulatorPage() {
             {/* RIGHT SIDEBAR: QUESTION PALETTE (30% ON DESKTOP) */}
             <aside
               className={`${
-                showMobilePalette ? "fixed inset-0 z-50 bg-[var(--canvas-bg)] p-4 overflow-y-auto" : "hidden lg:flex"
-              } lg:w-80 flex flex-col justify-between bg-[var(--canvas-surface)] p-4 sm:p-5 border-l border-[var(--canvas-border)] space-y-4`}
+                showMobilePalette ? "fixed inset-0 z-50 glass-modal p-4 overflow-y-auto" : "hidden lg:flex"
+              } lg:w-80 flex flex-col justify-between glass-panel p-4 sm:p-5 border-l space-y-4`}
             >
               <div className="space-y-4">
                 {/* Header in mobile */}
@@ -837,29 +838,29 @@ export default function OIRSimulatorPage() {
 
                 {/* Status Legend Counters */}
                 <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-                  <div className="flex items-center gap-2 p-1.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                  <div className="flex items-center gap-2 p-1.5 rounded-lg glass-subpanel border">
                     <span className="w-3.5 h-3.5 rounded bg-emerald-600 text-white font-bold flex items-center justify-center text-[9px]">
                       {Object.keys(userAnswers).length}
                     </span>
                     <span className="text-[var(--fg-secondary)]">Answered</span>
                   </div>
 
-                  <div className="flex items-center gap-2 p-1.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                  <div className="flex items-center gap-2 p-1.5 rounded-lg glass-subpanel border">
                     <span className="w-3.5 h-3.5 rounded bg-red-500/20 text-red-400 border border-red-500/40 font-bold flex items-center justify-center text-[9px]">
                       {selectedBooklet.questions.length - Object.keys(userAnswers).length}
                     </span>
                     <span className="text-[var(--fg-secondary)]">Unanswered</span>
                   </div>
 
-                  <div className="flex items-center gap-2 p-1.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                  <div className="flex items-center gap-2 p-1.5 rounded-lg glass-subpanel border">
                     <span className="w-3.5 h-3.5 rounded bg-purple-600 text-white font-bold flex items-center justify-center text-[9px]">
                       {markedForReview.size}
                     </span>
                     <span className="text-[var(--fg-secondary)]">Marked Review</span>
                   </div>
 
-                  <div className="flex items-center gap-2 p-1.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
-                    <span className="w-3.5 h-3.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-[var(--fg-muted)] font-bold flex items-center justify-center text-[9px]">
+                  <div className="flex items-center gap-2 p-1.5 rounded-lg glass-subpanel border">
+                    <span className="w-3.5 h-3.5 rounded glass-chip border text-[var(--fg-muted)] font-bold flex items-center justify-center text-[9px]">
                       {selectedBooklet.questions.length - visitedQuestions.size}
                     </span>
                     <span className="text-[var(--fg-secondary)]">Not Visited</span>
@@ -878,7 +879,7 @@ export default function OIRSimulatorPage() {
                       const isCurrent = idx === currentIdx;
                       const isVisited = visitedQuestions.has(idx);
 
-                      let stateStyle = "bg-[var(--canvas-surface-subtle)] text-[var(--fg-muted)] border-[var(--canvas-border)]";
+                      let stateStyle = "glass-subpanel text-[var(--fg-muted)] border";
 
                       if (isMarked && isAnswered) {
                         stateStyle = "bg-purple-600 text-white border-purple-500 ring-2 ring-emerald-400";
@@ -930,10 +931,10 @@ export default function OIRSimulatorPage() {
               const ratingData = calculateOirRating(testResult.score, testResult.totalQuestions);
 
               return (
-                <div className="p-6 rounded-2xl border-2 border-[var(--gold-accent)]/50 bg-[var(--canvas-surface)] shadow-xl relative overflow-hidden space-y-6">
+                <div className="p-6 rounded-2xl border-2 glass-panel border-[var(--gold-accent)]/45 relative overflow-hidden space-y-6">
                   <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--gold-accent)]/5 rounded-full blur-3xl pointer-events-none" />
 
-                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-[var(--canvas-border)] pb-5">
+                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-[var(--canvas-border)]/45 pb-5">
                     <div>
                       <div className="flex items-center gap-2">
                         <Award className="w-5 h-5 text-[var(--gold-accent)]" />
@@ -956,12 +957,12 @@ export default function OIRSimulatorPage() {
 
                   {/* Probability Meter & Stats Row */}
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1">
+                    <div className="p-4 rounded-xl glass-subpanel border space-y-1">
                       <span className="text-[10px] text-[var(--fg-muted)] block">STAGE-1 CLEARANCE PROBABILITY</span>
                       <span className="text-2xl font-black text-emerald-500">
                         {ratingData.screenInProbabilityPct}%
                       </span>
-                      <div className="w-full bg-[var(--canvas-border)] h-1.5 rounded-full overflow-hidden mt-1">
+                      <div className="w-full bg-[var(--canvas-border)]/60 h-1.5 rounded-full overflow-hidden mt-1">
                         <div
                           className="bg-emerald-500 h-full rounded-full transition-all duration-500"
                           style={{ width: `${ratingData.screenInProbabilityPct}%` }}
@@ -969,7 +970,7 @@ export default function OIRSimulatorPage() {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1">
+                    <div className="p-4 rounded-xl glass-subpanel border space-y-1">
                       <span className="text-[10px] text-[var(--fg-muted)] block">RAW SCORE</span>
                       <span className="text-2xl font-black text-[var(--fg-primary)]">
                         {testResult.score} / {testResult.totalQuestions}
@@ -979,7 +980,7 @@ export default function OIRSimulatorPage() {
                       </span>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1">
+                    <div className="p-4 rounded-xl glass-subpanel border space-y-1">
                       <span className="text-[10px] text-[var(--fg-muted)] block">ACCURACY RATE</span>
                       <span className="text-2xl font-black text-[var(--primary-accent)]">
                         {testResult.accuracyPct}%
@@ -989,7 +990,7 @@ export default function OIRSimulatorPage() {
                       </span>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1">
+                    <div className="p-4 rounded-xl glass-subpanel border space-y-1">
                       <span className="text-[10px] text-[var(--fg-muted)] block">TIME EXPENDITURE</span>
                       <span className="text-2xl font-black text-[var(--gold-accent)]">
                         {formatTime(testResult.timeSpentSeconds)}
@@ -1001,9 +1002,9 @@ export default function OIRSimulatorPage() {
                   </div>
 
                   {/* Assessor Commentary Box */}
-                  <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1.5">
+                  <div className="p-4 rounded-xl glass-subpanel border space-y-1.5">
                     <span className="text-[10px] font-bold text-[var(--gold-accent)] uppercase tracking-wider block">
-                      OFFICER PSYCHOLOGICAL APPRAISAL & SCREENING LEVERAGE
+                      OFFICER PSYCHOLOGICAL APPRAISAL &amp; SCREENING LEVERAGE
                     </span>
                     <p className="text-xs text-[var(--fg-secondary)] font-sans leading-relaxed">
                       {ratingData.assessorCommentary}
@@ -1011,12 +1012,12 @@ export default function OIRSimulatorPage() {
                   </div>
 
                   {/* CTAs */}
-                  <div className="flex items-center justify-between pt-2 border-t border-[var(--canvas-border)] flex-wrap gap-2">
+                  <div className="flex items-center justify-between pt-2 border-t border-[var(--canvas-border)]/45 flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleStartTest(selectedBooklet, examMode)}
-                        className="px-4 py-2 rounded-xl border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 rounded-xl border glass-chip hover:bg-[var(--canvas-surface)]/15 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Retake Booklet</span>
@@ -1025,7 +1026,7 @@ export default function OIRSimulatorPage() {
                       <button
                         type="button"
                         onClick={() => setTestState("catalog")}
-                        className="px-4 py-2 rounded-xl border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all cursor-pointer"
+                        className="px-4 py-2 rounded-xl border glass-chip hover:bg-[var(--canvas-surface)]/15 text-xs font-bold transition-all cursor-pointer"
                       >
                         Choose Other Booklet
                       </button>
@@ -1044,8 +1045,8 @@ export default function OIRSimulatorPage() {
             })()}
 
             {/* Question Review Section */}
-            <div className="p-6 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3 flex-wrap gap-2">
+            <div className="p-6 rounded-2xl border glass-panel space-y-4">
+              <div className="flex items-center justify-between border-b border-[var(--canvas-border)]/45 pb-3 flex-wrap gap-2">
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-[var(--primary-accent)]" />
                   <span className="text-xs font-bold uppercase tracking-wider">
@@ -1053,7 +1054,7 @@ export default function OIRSimulatorPage() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[11px]">
+                <div className="flex items-center gap-1.5 p-1 rounded-xl glass-subpanel border text-[11px]">
                   <button
                     type="button"
                     onClick={() => setReviewFilter("all")}
@@ -1118,10 +1119,10 @@ export default function OIRSimulatorPage() {
                         key={q.questionNumber}
                         className={`p-4 rounded-xl border space-y-3 ${
                           isSkipped
-                            ? "border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)]/50"
+                            ? "glass-subpanel"
                             : isCorrect
-                            ? "border-emerald-500/40 bg-emerald-500/5"
-                            : "border-red-500/40 bg-red-500/5"
+                            ? "border-emerald-500/40 bg-emerald-500/[0.06] backdrop-blur-[2px]"
+                            : "border-red-500/40 bg-red-500/[0.06] backdrop-blur-[2px]"
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -1129,7 +1130,7 @@ export default function OIRSimulatorPage() {
                             <span className="text-xs font-bold text-[var(--fg-primary)]">
                               Q{q.questionNumber}.
                             </span>
-                            <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-[var(--fg-secondary)]">
+                            <span className="text-[10px] px-2 py-0.5 rounded glass-chip border text-[var(--fg-secondary)]">
                               {q.subType.replace(/_/g, " ")}
                             </span>
                             <span className="text-[9px] text-[var(--fg-muted)]">
@@ -1161,7 +1162,7 @@ export default function OIRSimulatorPage() {
                             const isUserPick = isOptionSelected(userAns, opt.key);
                             const isAnswerKey = isOptionSelected(q.correctOption, opt.key);
 
-                            let optBorder = "border-[var(--canvas-border)] bg-[var(--canvas-surface)]";
+                            let optBorder = "glass-chip border";
                             if (isAnswerKey) {
                               optBorder = "border-emerald-500 bg-emerald-500/15 text-emerald-400 font-bold";
                             } else if (isUserPick) {
@@ -1185,7 +1186,7 @@ export default function OIRSimulatorPage() {
                           })}
                         </div>
 
-                        <div className="p-3 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-xs font-sans text-[var(--fg-secondary)]">
+                        <div className="p-3 rounded-lg glass-subpanel border text-xs font-sans text-[var(--fg-secondary)]">
                           <span className="font-bold text-[var(--fg-primary)] block mb-0.5">DIPR Solution:</span>
                           {q.explanation}
                         </div>
@@ -1202,7 +1203,7 @@ export default function OIRSimulatorPage() {
       {showSubmitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150">
           <div className="fixed inset-0" onClick={() => setShowSubmitModal(false)} />
-          <div className="relative z-10 w-full max-w-md bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+          <div className="relative z-10 w-full max-w-md glass-modal border-2 border-[var(--primary-accent)] rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-500">
                 <AlertCircle className="w-5 h-5" />
@@ -1218,7 +1219,7 @@ export default function OIRSimulatorPage() {
             </div>
 
             {/* Test Summary Breakdown */}
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+            <div className="grid grid-cols-2 gap-2 text-xs font-mono p-3 rounded-xl glass-subpanel">
               <div>
                 <span className="text-[var(--fg-muted)] block text-[10px]">TOTAL QUESTIONS</span>
                 <span className="font-bold text-[var(--fg-primary)]">{selectedBooklet.questions.length}</span>
@@ -1249,7 +1250,7 @@ export default function OIRSimulatorPage() {
               <button
                 type="button"
                 onClick={() => setShowSubmitModal(false)}
-                className="px-4 py-2 rounded-lg border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all cursor-pointer"
+                className="px-4 py-2 rounded-lg glass-chip hover:border-[var(--primary-accent)] text-xs font-bold transition-all cursor-pointer"
               >
                 Return to Test
               </button>
@@ -1266,5 +1267,13 @@ export default function OIRSimulatorPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function OIRSimulatorPage() {
+  return (
+    <AuthGuard>
+      <OIRSimulatorContent />
+    </AuthGuard>
   );
 }

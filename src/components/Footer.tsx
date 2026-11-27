@@ -8,9 +8,9 @@ import { smoothScrollToId } from "@/lib/scrollUtils";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[var(--canvas-border)] text-[var(--fg-secondary)] text-xs font-mono">
+    <footer className="text-[var(--fg-secondary)] text-xs font-mono">
       {/* Pre-footer Call to Action Banner */}
-      <div className="border-b border-[var(--canvas-border)] py-14">
+      <div className="relative py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--service-badge-bg)] text-[var(--service-badge-text)] text-[10px] font-bold border border-[var(--service-badge-border)] shadow-xs">
             SSB PRACTICE PORTAL
@@ -32,12 +32,13 @@ export default function Footer() {
             <button
               type="button"
               onClick={() => smoothScrollToId("ssb-journey")}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:bg-[var(--canvas-surface-subtle)] text-[var(--fg-primary)] transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border glass-chip hover:bg-[var(--canvas-surface)]/15 text-[var(--fg-primary)] transition-all cursor-pointer active:scale-95"
             >
               <span>Back to 5-Day Process ↑</span>
             </button>
           </div>
         </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[var(--primary-accent)]/25 to-transparent" />
       </div>
 
       {/* Main Footer Links & Meta */}

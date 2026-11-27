@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthGuard from "@/components/AuthGuard";
 import {
   OpamTestResult,
   OpamQuestion,
@@ -110,13 +111,13 @@ function OpamResultContent() {
   return (
     <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)]">
       {/* Header */}
-      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3.5 bg-[var(--canvas-surface)]/90 backdrop-blur-md border-b border-[var(--canvas-border)] shadow-sm">
+      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3.5 bg-[var(--canvas-bg)]/55 backdrop-blur-md border-b border-[var(--canvas-border)]/45 shadow-sm">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <Link
             href="/screening/opam"
-            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-emerald-500 transition-all shadow-sm"
+            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border glass-panel hover:border-emerald-500 transition-all"
           >
-            <div className="w-7 h-7 rounded-md border border-emerald-500/50 bg-[var(--canvas-surface)] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-md border border-emerald-500/50 glass-chip flex items-center justify-center">
               <CrossedSwords className="w-4 h-4 text-emerald-500" />
             </div>
             <div>
@@ -132,7 +133,7 @@ function OpamResultContent() {
           <div className="flex items-center gap-2">
             <Link
               href="/screening/opam"
-              className="px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
+              className="px-3 py-1.5 rounded-lg border glass-chip text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:border-emerald-500"
             >
               All Sets
             </Link>
@@ -145,7 +146,7 @@ function OpamResultContent() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20 w-full space-y-8 flex-1">
         {/* 1. HERO VERDICT & ASSESSOR OVERVIEW */}
         <div
-          className={`p-6 sm:p-8 rounded-3xl border-2 bg-gradient-to-br from-[var(--canvas-surface)] via-[var(--canvas-surface-subtle)] to-[var(--canvas-surface)] shadow-xl relative overflow-hidden ${
+          className={`p-6 sm:p-8 rounded-3xl border-2 glass-panel relative overflow-hidden ${
             isRecommended
               ? "border-emerald-500/40"
               : isBorderline
@@ -190,7 +191,7 @@ function OpamResultContent() {
         {/* 2. PSYCHOMETRIC INTEGRITY & TRAP METERS */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Lie Scale Card */}
-          <div className="p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3 shadow-sm">
+          <div className="p-5 rounded-2xl border glass-panel space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--fg-muted)] uppercase">
                 SOCIAL DESIRABILITY (LIE SCALE)
@@ -236,7 +237,7 @@ function OpamResultContent() {
           </div>
 
           {/* Consistency Card */}
-          <div className="p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3 shadow-sm">
+          <div className="p-5 rounded-2xl border glass-panel space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--fg-muted)] uppercase">
                 TWIN PAIR CONSISTENCY
@@ -266,7 +267,7 @@ function OpamResultContent() {
           </div>
 
           {/* Decision Speed Index */}
-          <div className="p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3 shadow-sm">
+          <div className="p-5 rounded-2xl border glass-panel space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--fg-muted)] uppercase">
                 INSTINCT TEMPO INDEX
@@ -316,7 +317,7 @@ function OpamResultContent() {
               return (
                 <div
                   key={fac.key}
-                  className="p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3 shadow-sm flex flex-col justify-between"
+                  className="p-5 rounded-2xl border glass-panel space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -351,8 +352,8 @@ function OpamResultContent() {
         </div>
 
         {/* 4. ALL 15 OFFICER-LIKE QUALITIES (OLQ) MATRIX */}
-        <div className="space-y-4 p-6 rounded-3xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-md">
-          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[var(--canvas-border)] pb-3">
+        <div className="space-y-4 p-6 rounded-3xl border glass-panel">
+          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[var(--canvas-border)]/45 pb-3">
             <div>
               <h2 className="text-base font-extrabold text-[var(--fg-primary)] tracking-wide">
                 15 OFFICER-LIKE QUALITIES (OLQ) RADAR AUDIT
@@ -361,7 +362,7 @@ function OpamResultContent() {
                 Granular score breakdown across the 15 qualities evaluated across the 5-day SSB interview.
               </p>
             </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded bg-[var(--canvas-surface-subtle)] text-emerald-500 border border-[var(--canvas-border)]">
+            <span className="text-xs font-bold px-2.5 py-1 rounded glass-chip text-emerald-500 border">
               15 Qualities
             </span>
           </div>
@@ -376,7 +377,7 @@ function OpamResultContent() {
               return (
                 <div
                   key={olqKey}
-                  className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2 flex flex-col justify-between"
+                  className="p-3.5 rounded-xl glass-subpanel border space-y-2 flex flex-col justify-between"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
@@ -433,7 +434,7 @@ function OpamResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterFactor === "all"
                     ? "bg-[var(--fg-primary)] text-[var(--canvas-bg)]"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-[var(--fg-secondary)]"
+                    : "glass-chip border text-[var(--fg-secondary)]"
                 }`}
               >
                 All ({result.records.length})
@@ -443,7 +444,7 @@ function OpamResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterFactor === "factor_1"
                     ? "bg-emerald-600 text-white"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500"
+                    : "glass-chip border text-emerald-500"
                 }`}
               >
                 Factor I
@@ -453,7 +454,7 @@ function OpamResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterFactor === "factor_2"
                     ? "bg-emerald-600 text-white"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500"
+                    : "glass-chip border text-emerald-500"
                 }`}
               >
                 Factor II
@@ -463,7 +464,7 @@ function OpamResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterFactor === "factor_3"
                     ? "bg-emerald-600 text-white"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500"
+                    : "glass-chip border text-emerald-500"
                 }`}
               >
                 Factor III
@@ -473,7 +474,7 @@ function OpamResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterFactor === "factor_4"
                     ? "bg-emerald-600 text-white"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500"
+                    : "glass-chip border text-emerald-500"
                 }`}
               >
                 Factor IV
@@ -483,7 +484,7 @@ function OpamResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterFactor === "lie"
                     ? "bg-amber-600 text-white"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-amber-500"
+                    : "glass-chip border text-amber-500"
                 }`}
               >
                 Lie Traps
@@ -513,15 +514,15 @@ function OpamResultContent() {
               return (
                 <div
                   key={`${rec.questionId}-${idx}`}
-                  className={`p-5 rounded-2xl border-2 transition-all bg-[var(--canvas-surface)] ${
+                  className={`p-5 rounded-2xl border-2 transition-all glass-panel ${
                     q.isLieScale
-                      ? "border-amber-500/30"
-                      : "border-[var(--canvas-border)]"
+                      ? "border-amber-500/35"
+                      : ""
                   }`}
                 >
                   <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded glass-chip border">
                         {q.id}
                       </span>
                       <span className="text-xs font-bold text-emerald-500 uppercase">
@@ -545,10 +546,10 @@ function OpamResultContent() {
                   </div>
 
                   <p className="text-xs sm:text-sm font-bold text-[var(--fg-primary)] font-sans leading-relaxed mb-3">
-                    "{q.prompt}"
+                    &ldquo;{q.prompt}&rdquo;
                   </p>
 
-                  <div className="p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex items-center justify-between flex-wrap gap-2 text-xs mb-3">
+                  <div className="p-3 rounded-xl glass-subpanel border flex items-center justify-between flex-wrap gap-2 text-xs mb-3">
                     <span className="text-[var(--fg-muted)] font-mono">
                       CANDIDATE RESPONSE:
                     </span>
@@ -558,7 +559,7 @@ function OpamResultContent() {
                   </div>
 
                   {/* Assessor Insight */}
-                  <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border-l-4 border-emerald-500 space-y-1">
+                  <div className="p-3.5 rounded-xl glass-subpanel border border-l-4 border-l-emerald-500 space-y-1">
                     <span className="text-[10px] font-bold uppercase text-emerald-500 font-mono block">
                       DIPR PSYCHOLOGIST INSIGHT:
                     </span>
@@ -586,7 +587,7 @@ function OpamResultContent() {
             href="/screening"
             className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md"
           >
-            <span>RETURN TO SCREENING HQ</span>
+            <span>RETURN TO SCREENING HUB</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -604,7 +605,9 @@ export default function OpamResultPage() {
         </div>
       }
     >
-      <OpamResultContent />
+      <AuthGuard>
+        <OpamResultContent />
+      </AuthGuard>
     </Suspense>
   );
 }

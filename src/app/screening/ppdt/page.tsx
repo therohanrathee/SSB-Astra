@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthGuard from "@/components/AuthGuard";
 import { examAudio } from "@/lib/audioBuzzer";
 import { compressImageFile } from "@/lib/imageUtils";
 import { PPDTScenario, PPDTEvaluationResult, PPDTCycleState } from "@/data/ppdt/types";
@@ -82,7 +83,7 @@ function updateCycleStore(nextState: PPDTCycleState) {
 
 const subscribeHydration = () => () => {};
 
-export default function PPDTSimulatorPage() {
+function PPDTSimulatorContent() {
   // Hydration-safe external store state
   const isClientLoaded = useSyncExternalStore(
     subscribeHydration,
@@ -459,14 +460,14 @@ export default function PPDTSimulatorPage() {
       };
 
   return (
-    <div className="min-h-screen bg-[var(--canvas-bg)] text-[var(--fg-primary)] flex flex-col font-mono selection:bg-[var(--primary-accent)] selection:text-white print:bg-white print:text-black">
+    <div className="min-h-screen text-[var(--fg-primary)] flex flex-col font-mono selection:bg-[var(--primary-accent)] selection:text-white print:bg-white print:text-black">
       {/* 1. TOP APP BAR */}
-      <header className="sticky top-0 z-40 bg-[var(--canvas-surface)]/90 backdrop-blur-md border-b border-[var(--canvas-border)] px-4 py-2.5 sm:px-6 print:hidden">
+      <header className="sticky top-0 z-40 bg-[var(--canvas-bg)]/55 backdrop-blur-md border-b border-[var(--canvas-border)] px-4 py-2.5 sm:px-6 print:hidden">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="p-1.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] hover:bg-[var(--canvas-surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg glass-chip hover:border-[var(--primary-accent)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-colors cursor-pointer"
               title="Return to Dashboard"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -494,7 +495,7 @@ export default function PPDTSimulatorPage() {
             <button
               type="button"
               onClick={() => setShowDemoSheetModal(true)}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] bg-[var(--canvas-surface-subtle)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-all cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-chip hover:border-[var(--gold-accent)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-all cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
               <span>Sheet Format Guide</span>
@@ -515,7 +516,7 @@ export default function PPDTSimulatorPage() {
         {phase === "briefing" && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Header Banner */}
-            <div className="p-6 rounded-2xl border-2 border-[var(--gold-accent)]/40 bg-gradient-to-r from-[var(--canvas-surface)] via-[var(--canvas-surface-subtle)] to-[var(--canvas-surface)] shadow-md relative overflow-hidden space-y-4">
+            <div className="p-6 rounded-2xl glass-panel border-[var(--gold-accent)]/45 relative overflow-hidden space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border)] pb-3">
                 <div className="flex items-center gap-2 text-xs font-bold text-[var(--gold-accent)] uppercase tracking-wider">
                   <Shield className="w-4 h-4" />
@@ -561,7 +562,7 @@ export default function PPDTSimulatorPage() {
               )}
 
               {/* NON-REPEATING ROTATION ENGINE HUD CARD */}
-              <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3">
+              <div className="p-4 rounded-xl glass-subpanel space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -575,7 +576,7 @@ export default function PPDTSimulatorPage() {
                   </span>
                 </div>
 
-                <div className="w-full bg-[var(--canvas-surface-subtle)] rounded-full h-2 overflow-hidden border border-[var(--canvas-border)]">
+                <div className="w-full glass-subpanel rounded-full h-2 overflow-hidden">
                   <div
                     className="bg-[var(--gold-accent)] h-full transition-all duration-500 rounded-full"
                     style={{ width: `${metrics.percentComplete}%` }}
@@ -603,7 +604,7 @@ export default function PPDTSimulatorPage() {
                   <button
                     type="button"
                     onClick={() => setShowDemoSheetModal(true)}
-                    className="px-3.5 py-2 rounded-xl border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] bg-[var(--canvas-surface)] text-xs font-bold text-[var(--fg-primary)] flex items-center gap-2 cursor-pointer shadow-sm"
+                    className="px-3.5 py-2 rounded-xl glass-chip hover:border-[var(--gold-accent)] text-xs font-bold text-[var(--fg-primary)] flex items-center gap-2 cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
                     <span>View DIPR Sheet Layout</span>
@@ -615,7 +616,7 @@ export default function PPDTSimulatorPage() {
                       examAudio.playPenDownBuzzer();
                       setAudioPlayed(true);
                     }}
-                    className="px-3.5 py-2 rounded-xl border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] bg-[var(--canvas-surface)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] flex items-center gap-2 cursor-pointer shadow-sm"
+                    className="px-3.5 py-2 rounded-xl glass-chip hover:border-[var(--primary-accent)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] flex items-center gap-2 cursor-pointer"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-[var(--primary-accent)]" />
                     <span>{audioPlayed ? "✓ Audio Ready" : "Test Buzzer"}</span>
@@ -654,7 +655,7 @@ export default function PPDTSimulatorPage() {
               </div>
 
               {cycleState.history.length === 0 ? (
-                <div className="p-8 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-center space-y-3">
+                <div className="p-8 rounded-2xl glass-panel text-center space-y-3">
                   <div className="w-12 h-12 rounded-full bg-[var(--gold-accent)]/10 text-[var(--gold-accent)] flex items-center justify-center mx-auto">
                     <FileText className="w-6 h-6" />
                   </div>
@@ -692,7 +693,7 @@ export default function PPDTSimulatorPage() {
                     return (
                       <div
                         key={entry.id || `hist-${idx}`}
-                        className="p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-[var(--gold-accent)]/50 transition-all space-y-3 shadow-sm"
+                        className="p-5 rounded-2xl glass-panel hover:border-[var(--gold-accent)]/50 transition-all space-y-3"
                       >
                         {/* Top Meta Bar */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--canvas-border)] pb-3">
@@ -723,7 +724,7 @@ export default function PPDTSimulatorPage() {
                               </span>
                             )}
                             {typeof entry.score === "number" && (
-                              <span className="text-xs font-mono font-bold text-[var(--gold-accent)] px-2 py-0.5 rounded bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                              <span className="text-xs font-mono font-bold text-[var(--gold-accent)] px-2 py-0.5 rounded glass-chip">
                                 {entry.score} / 100
                               </span>
                             )}
@@ -750,7 +751,7 @@ export default function PPDTSimulatorPage() {
                         )}
 
                         {/* Story Content (Text / OCR Transcription) */}
-                        <div className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1.5">
+                        <div className="p-3.5 rounded-xl glass-subpanel space-y-1.5">
                           <div className="flex items-center justify-between text-[10px] text-[var(--fg-muted)]">
                             <span className="font-bold uppercase tracking-wider flex items-center gap-1 text-[var(--gold-accent)]">
                               <FileText className="w-3 h-3" />
@@ -819,7 +820,7 @@ export default function PPDTSimulatorPage() {
         {/* PHASE 3: 4-MINUTE WRITING COUNTDOWN (PHYSICAL PAPER OR OPTIONAL DIGITAL SHEET) */}
         {phase === "writing" && (
           <div className="max-w-2xl mx-auto w-full space-y-6 text-center animate-in fade-in duration-300">
-            <div className="p-6 sm:p-8 rounded-3xl border-2 border-[var(--primary-accent)] bg-[var(--canvas-surface)] shadow-2xl space-y-6">
+            <div className="p-6 sm:p-8 rounded-3xl glass-panel border-[var(--primary-accent)]/60 space-y-6">
               <div className="flex items-center justify-center gap-2 text-xs font-bold text-[var(--gold-accent)] uppercase tracking-wider">
                 <Clock className="w-4 h-4 animate-pulse" />
                 <span>PHASE 2: STORY WRITING (4-MINUTE STRICT TIMER)</span>
@@ -841,7 +842,7 @@ export default function PPDTSimulatorPage() {
                   className={`p-3.5 rounded-xl border transition-all ${
                     writingSeconds > 180
                       ? "border-[var(--gold-accent)] bg-[var(--gold-accent)]/10"
-                      : "border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)]"
+                      : "glass-subpanel"
                   }`}
                 >
                   <span className="text-[10px] font-bold text-[var(--gold-accent)] block mb-1">
@@ -857,7 +858,7 @@ export default function PPDTSimulatorPage() {
                   className={`p-3.5 rounded-xl border transition-all ${
                     writingSeconds <= 180
                       ? "border-[var(--primary-accent)] bg-[var(--primary-accent)]/10"
-                      : "border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)]"
+                      : "glass-subpanel"
                   }`}
                 >
                   <span className="text-[10px] font-bold text-[var(--primary-accent)] block mb-1">
@@ -879,7 +880,7 @@ export default function PPDTSimulatorPage() {
                   <button
                     type="button"
                     onClick={() => setShowInTimerEditor((prev) => !prev)}
-                    className="px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] bg-[var(--canvas-surface-subtle)] text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg glass-chip hover:border-[var(--gold-accent)] text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
                     <span>
@@ -889,7 +890,7 @@ export default function PPDTSimulatorPage() {
                 </div>
 
                 {showInTimerEditor && (
-                  <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-3 animate-in fade-in duration-150">
+                  <div className="p-4 rounded-xl glass-subpanel space-y-3 animate-in fade-in duration-150">
                     <div className="grid grid-cols-3 gap-2">
                       <div>
                         <label className="text-[10px] text-[var(--fg-muted)] block mb-1">Age</label>
@@ -898,7 +899,7 @@ export default function PPDTSimulatorPage() {
                           value={typedHeroAge}
                           onChange={(e) => setTypedHeroAge(e.target.value)}
                           placeholder="e.g. 23"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                          className="w-full px-2.5 py-1.5 rounded-lg glass-subpanel text-xs font-bold focus:border-[var(--gold-accent)] focus:outline-none"
                         />
                       </div>
                       <div>
@@ -906,7 +907,7 @@ export default function PPDTSimulatorPage() {
                         <select
                           value={typedHeroSex}
                           onChange={(e) => setTypedHeroSex(e.target.value)}
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                          className="w-full px-2.5 py-1.5 rounded-lg glass-subpanel text-xs font-bold focus:border-[var(--gold-accent)] focus:outline-none"
                         >
                           <option value="Male">Male (M)</option>
                           <option value="Female">Female (F)</option>
@@ -918,7 +919,7 @@ export default function PPDTSimulatorPage() {
                         <select
                           value={typedHeroMood}
                           onChange={(e) => setTypedHeroMood(e.target.value)}
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                          className="w-full px-2.5 py-1.5 rounded-lg glass-subpanel text-xs font-bold focus:border-[var(--gold-accent)] focus:outline-none"
                         >
                           <option value="Positive (+)">Positive (+)</option>
                           <option value="Neutral (0)">Neutral (0)</option>
@@ -932,7 +933,7 @@ export default function PPDTSimulatorPage() {
                       value={typedAction}
                       onChange={(e) => setTypedAction(e.target.value)}
                       placeholder="Action / Heading line..."
-                      className="w-full px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                      className="w-full px-3 py-1.5 rounded-lg glass-subpanel text-xs font-bold focus:border-[var(--gold-accent)] focus:outline-none"
                     />
 
                     <div className="space-y-1">
@@ -948,7 +949,7 @@ export default function PPDTSimulatorPage() {
                         value={typedStoryText}
                         onChange={(e) => setTypedStoryText(e.target.value)}
                         placeholder="Type your story before the 4-minute buzzer sounds..."
-                        className="w-full p-3 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-sans leading-relaxed focus:border-[var(--gold-accent)] focus:outline-none"
+                        className="w-full p-3 rounded-xl glass-subpanel text-xs font-sans leading-relaxed focus:border-[var(--gold-accent)] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -960,7 +961,7 @@ export default function PPDTSimulatorPage() {
                 <button
                   type="button"
                   onClick={finishWritingEarly}
-                  className="px-5 py-2.5 rounded-xl border border-[var(--canvas-border)] hover:border-[var(--gold-accent)] text-xs text-[var(--fg-muted)] hover:text-[var(--fg-primary)] transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl glass-chip hover:border-[var(--gold-accent)] text-xs text-[var(--fg-muted)] hover:text-[var(--fg-primary)] transition-all cursor-pointer"
                 >
                   Finished Writing Early? (Click to Proceed to Submission)
                 </button>
@@ -973,7 +974,7 @@ export default function PPDTSimulatorPage() {
         {phase === "upload" && (
           <div className="max-w-2xl mx-auto w-full space-y-6 animate-in fade-in duration-300">
             {/* Header Alert */}
-            <div className="p-5 rounded-2xl border-2 border-[var(--primary-accent)] bg-[var(--canvas-surface)] shadow-md space-y-2">
+            <div className="p-5 rounded-2xl glass-panel border-[var(--primary-accent)]/60 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-bold text-[var(--gold-accent)] uppercase tracking-wider">
                   <CheckCircle2 className="w-4 h-4" />
@@ -999,13 +1000,13 @@ export default function PPDTSimulatorPage() {
             </div>
 
             {/* Segmented Submission Mode Switcher */}
-            <div className="grid grid-cols-2 gap-2 p-1 bg-[var(--canvas-surface-subtle)] rounded-xl border border-[var(--canvas-border)] text-xs font-bold">
+            <div className="grid grid-cols-2 gap-2 p-1 glass-subpanel rounded-xl text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setActiveUploadTab("upload")}
                 className={`py-2 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   activeUploadTab === "upload"
-                    ? "bg-[var(--canvas-surface)] text-[var(--gold-accent)] shadow border border-[var(--canvas-border)]"
+                    ? "glass-chip text-[var(--gold-accent)] shadow"
                     : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
                 }`}
               >
@@ -1018,7 +1019,7 @@ export default function PPDTSimulatorPage() {
                 onClick={() => setActiveUploadTab("type")}
                 className={`py-2 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   activeUploadTab === "type"
-                    ? "bg-[var(--canvas-surface)] text-[var(--gold-accent)] shadow border border-[var(--canvas-border)]"
+                    ? "glass-chip text-[var(--gold-accent)] shadow"
                     : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
                 }`}
               >
@@ -1045,7 +1046,7 @@ export default function PPDTSimulatorPage() {
             {activeUploadTab === "upload" && (
               <div>
                 {uploadedStoryImage ? (
-                  <div className="p-6 rounded-2xl border-2 border-emerald-500/50 bg-[var(--canvas-surface)] space-y-4">
+                  <div className="p-6 rounded-2xl glass-panel border-emerald-500/50 space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
                         <CheckCircle2 className="w-4 h-4" />
@@ -1093,7 +1094,7 @@ export default function PPDTSimulatorPage() {
                     {/* Option 1: Desktop File Upload */}
                     <div
                       onClick={() => !isPreparingLocalImage && fileInputRef.current?.click()}
-                      className="p-6 rounded-2xl border-2 border-dashed border-[var(--canvas-border)] hover:border-[var(--primary-accent)] bg-[var(--canvas-surface)] flex flex-col items-center justify-center text-center space-y-3 cursor-pointer transition-all group min-h-[220px]"
+                      className="p-6 rounded-2xl glass-panel border-2 border-dashed hover:border-[var(--primary-accent)] flex flex-col items-center justify-center text-center space-y-3 cursor-pointer transition-all group min-h-[220px]"
                     >
                       <div className="w-12 h-12 rounded-full bg-[var(--primary-accent)]/10 border border-[var(--primary-accent)]/30 flex items-center justify-center text-[var(--primary-accent)] group-hover:scale-105 transition-transform">
                         <UploadCloud className="w-6 h-6" />
@@ -1118,7 +1119,7 @@ export default function PPDTSimulatorPage() {
                     {/* Option 2: Scan QR Code from Phone */}
                     <div
                       onClick={() => setShowQrModal(true)}
-                      className="p-6 rounded-2xl border-2 border-[var(--gold-accent)]/50 hover:border-[var(--gold-accent)] bg-[var(--canvas-surface)] flex flex-col items-center justify-center text-center space-y-3 cursor-pointer transition-all group min-h-[220px]"
+                      className="p-6 rounded-2xl glass-panel border-2 border-[var(--gold-accent)]/50 hover:border-[var(--gold-accent)] flex flex-col items-center justify-center text-center space-y-3 cursor-pointer transition-all group min-h-[220px]"
                     >
                       <div className="w-12 h-12 rounded-full bg-[var(--gold-accent)]/10 border border-[var(--gold-accent)]/30 flex items-center justify-center text-[var(--gold-accent)] group-hover:scale-105 transition-transform">
                         <QrCode className="w-6 h-6" />
@@ -1142,7 +1143,7 @@ export default function PPDTSimulatorPage() {
 
             {/* Tab B: Direct Online Story Typing */}
             {activeUploadTab === "type" && (
-              <div className="p-6 rounded-2xl border-2 border-[var(--gold-accent)]/40 bg-[var(--canvas-surface)] space-y-4">
+              <div className="p-6 rounded-2xl glass-panel border-[var(--gold-accent)]/45 space-y-4">
                 <div className="space-y-1">
                   <span className="text-xs font-bold text-[var(--gold-accent)] uppercase tracking-wider block">
                     Online DIPR Answer Sheet Entry
@@ -1154,7 +1155,7 @@ export default function PPDTSimulatorPage() {
                 </div>
 
                 {/* Character Box Inputs */}
-                <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-3">
+                <div className="p-4 rounded-xl glass-subpanel space-y-3">
                   <span className="text-[10px] font-bold text-[var(--fg-secondary)] uppercase tracking-wider block">
                     1. Character Box (Main Hero Demographic)
                   </span>
@@ -1167,7 +1168,7 @@ export default function PPDTSimulatorPage() {
                         value={typedHeroAge}
                         onChange={(e) => setTypedHeroAge(e.target.value)}
                         placeholder="e.g. 23"
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                        className="w-full px-2.5 py-1.5 rounded-lg glass-subpanel text-xs font-bold focus:border-[var(--gold-accent)] focus:outline-none"
                       />
                     </div>
 
@@ -1176,7 +1177,7 @@ export default function PPDTSimulatorPage() {
                       <select
                         value={typedHeroSex}
                         onChange={(e) => setTypedHeroSex(e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                        className="w-full px-2.5 py-1.5 rounded-lg glass-subpanel text-xs font-bold focus:border-[var(--gold-accent)] focus:outline-none"
                       >
                         <option value="Male">Male (M)</option>
                         <option value="Female">Female (F)</option>
@@ -1189,7 +1190,7 @@ export default function PPDTSimulatorPage() {
                       <select
                         value={typedHeroMood}
                         onChange={(e) => setTypedHeroMood(e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                        className="w-full px-2.5 py-1.5 rounded-lg glass-subpanel text-xs font-bold focus:border-[var(--gold-accent)] focus:outline-none"
                       >
                         <option value="Positive (+)">Positive (+)</option>
                         <option value="Neutral (0)">Neutral (0)</option>
@@ -1207,7 +1208,7 @@ export default function PPDTSimulatorPage() {
                       value={typedAction}
                       onChange={(e) => setTypedAction(e.target.value)}
                       placeholder="Write concise title line..."
-                      className="w-full px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold"
+                      className="w-full px-3 py-1.5 rounded-lg glass-subpanel text-xs font-bold focus:border-[var(--gold-accent)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1228,7 +1229,7 @@ export default function PPDTSimulatorPage() {
                     value={typedStoryText}
                     onChange={(e) => setTypedStoryText(e.target.value)}
                     placeholder="What led to the scene, what is currently happening, and what is the final outcome..."
-                    className="w-full p-3.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] text-xs font-sans leading-relaxed focus:border-[var(--gold-accent)] focus:outline-none"
+                    className="w-full p-3.5 rounded-xl glass-subpanel text-xs font-sans leading-relaxed focus:border-[var(--gold-accent)] focus:outline-none"
                   />
                 </div>
 
@@ -1256,7 +1257,7 @@ export default function PPDTSimulatorPage() {
         {phase === "evaluation" && evaluationReport && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Header Scorecard */}
-            <div className="p-6 rounded-2xl border-2 border-[var(--gold-accent)]/50 bg-[var(--canvas-surface)] shadow-xl relative overflow-hidden space-y-6">
+            <div className="p-6 rounded-2xl glass-panel border-[var(--gold-accent)]/50 relative overflow-hidden space-y-6">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-[var(--canvas-border)] pb-5">
                 <div>
                   <div className="flex items-center gap-2">
@@ -1321,7 +1322,7 @@ export default function PPDTSimulatorPage() {
                     </span>
                   </div>
 
-                  <span className="text-[11px] font-bold px-3 py-1 rounded-full border bg-[var(--canvas-surface)] border-current">
+                  <span className="text-[11px] font-bold px-3 py-1 rounded-full glass-chip border-current">
                     STAGE-1 SCREEN-IN PROBABILITY: {evaluationReport.overallScore}%
                   </span>
                 </div>
@@ -1340,7 +1341,7 @@ export default function PPDTSimulatorPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {/* Phase 1: Past / Genesis */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2 flex flex-col justify-between">
+                    <div className="p-4 rounded-xl glass-subpanel space-y-2 flex flex-col justify-between">
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] font-bold text-[var(--gold-accent)] uppercase">
@@ -1386,7 +1387,7 @@ export default function PPDTSimulatorPage() {
                     </div>
 
                     {/* Phase 3: Future / Outcome */}
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2 flex flex-col justify-between">
+                    <div className="p-4 rounded-xl glass-subpanel space-y-2 flex flex-col justify-between">
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] font-bold text-emerald-400 uppercase">
@@ -1417,7 +1418,7 @@ export default function PPDTSimulatorPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   {/* Hero Demographics & Projection */}
                   {evaluationReport.heroProfile && (
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
+                    <div className="p-4 rounded-xl glass-subpanel space-y-2.5">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider">
                           Hero Psychological Projection Profile:
@@ -1438,15 +1439,15 @@ export default function PPDTSimulatorPage() {
                       </div>
 
                       <div className="grid grid-cols-3 gap-2 text-xs">
-                        <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
+                        <div className="p-2 rounded-lg glass-chip">
                           <span className="text-[9px] text-[var(--fg-muted)] block">Hero Age:</span>
                           <span className="font-bold">{evaluationReport.heroProfile.age} yrs</span>
                         </div>
-                        <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
+                        <div className="p-2 rounded-lg glass-chip">
                           <span className="text-[9px] text-[var(--fg-muted)] block">Gender:</span>
                           <span className="font-bold">{evaluationReport.heroProfile.sex}</span>
                         </div>
-                        <div className="p-2 rounded-lg bg-[var(--canvas-surface)] border border-[var(--canvas-border)]">
+                        <div className="p-2 rounded-lg glass-chip">
                           <span className="text-[9px] text-[var(--fg-muted)] block">
                             Perceived Mood:
                           </span>
@@ -1462,7 +1463,7 @@ export default function PPDTSimulatorPage() {
 
                   {/* Red Flags & Antipatterns */}
                   {(evaluationReport.redFlagsDetected?.length || 0) > 0 && (
-                    <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2.5">
+                    <div className="p-4 rounded-xl glass-subpanel space-y-2.5">
                       <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider block">
                         Psychological Antipattern &amp; Trap Audit:
                       </span>
@@ -1556,7 +1557,7 @@ export default function PPDTSimulatorPage() {
                         ).map((alt, idx) => (
                           <span
                             key={idx}
-                            className="text-[10px] px-2 py-0.5 rounded-lg bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] text-[var(--fg-muted)]"
+                            className="text-[10px] px-2 py-0.5 rounded-lg glass-chip text-[var(--fg-muted)]"
                           >
                             • {alt}
                           </span>
@@ -1569,7 +1570,7 @@ export default function PPDTSimulatorPage() {
 
               {/* Transcribed Character Box Summary */}
               {evaluationReport.transcription && (
-                <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-2">
+                <div className="p-4 rounded-xl glass-subpanel space-y-2">
                   <span className="text-xs font-bold text-[var(--fg-secondary)] uppercase tracking-wider block">
                     Perceptual Box &amp; Action Verification:
                   </span>
@@ -1622,7 +1623,7 @@ export default function PPDTSimulatorPage() {
                     {(evaluationReport.olqBreakdown || []).map((item, idx) => (
                       <div
                         key={idx}
-                        className="p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1"
+                        className="p-3.5 rounded-xl glass-subpanel space-y-1"
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-[var(--fg-primary)]">
@@ -1693,7 +1694,7 @@ export default function PPDTSimulatorPage() {
               )}
 
               {/* Reference Benchmark Model Story */}
-              <div className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] space-y-2">
+              <div className="p-4 rounded-xl glass-subpanel space-y-2">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-[var(--gold-accent)]" />
                   <span className="text-xs font-bold text-[var(--fg-primary)] uppercase tracking-wider">
@@ -1717,7 +1718,7 @@ export default function PPDTSimulatorPage() {
                     setTypedStoryText("");
                     setTypedAction("");
                   }}
-                  className="px-4 py-2 rounded-xl border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl glass-chip text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Return to Catalog</span>
@@ -1742,7 +1743,7 @@ export default function PPDTSimulatorPage() {
       {showQrModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-150 print:hidden">
           <div className="fixed inset-0" onClick={() => setShowQrModal(false)} />
-          <div className="relative z-10 w-full max-w-sm bg-[var(--canvas-surface)] border-2 border-[var(--gold-accent)] rounded-2xl p-6 shadow-2xl text-center space-y-4">
+          <div className="relative z-10 w-full max-w-sm glass-modal border-2 border-[var(--gold-accent)] rounded-2xl p-6 text-center space-y-4">
             <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-2">
               <span className="text-xs font-bold text-[var(--gold-accent)] uppercase tracking-wider">
                 MOBILE LIVE CAMERA SYNC
@@ -1750,7 +1751,7 @@ export default function PPDTSimulatorPage() {
               <button
                 type="button"
                 onClick={() => setShowQrModal(false)}
-                className="p-1 rounded-lg border border-[var(--canvas-border)] text-[var(--fg-muted)] cursor-pointer"
+                className="p-1 rounded-lg glass-chip text-[var(--fg-muted)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1776,7 +1777,7 @@ export default function PPDTSimulatorPage() {
                 <img src={qrCodeDataUrl} alt="PPDT Mobile Sync QR Code" className="w-48 h-48 mx-auto" />
               </div>
             ) : (
-              <div className="w-48 h-48 rounded-2xl bg-[var(--canvas-surface-subtle)] animate-pulse mx-auto flex items-center justify-center text-xs">
+              <div className="w-48 h-48 rounded-2xl glass-subpanel animate-pulse mx-auto flex items-center justify-center text-xs">
                 Generating QR...
               </div>
             )}
@@ -1785,7 +1786,7 @@ export default function PPDTSimulatorPage() {
               <button
                 type="button"
                 onClick={handleCopyMobileUrl}
-                className="w-full py-1.5 px-3 rounded-lg border border-[var(--canvas-border)] hover:border-[var(--primary-accent)] text-[10px] font-mono text-[var(--fg-muted)] hover:text-[var(--fg-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-1.5 px-3 rounded-lg glass-chip hover:border-[var(--primary-accent)] text-[10px] font-mono text-[var(--fg-muted)] hover:text-[var(--fg-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Copy className="w-3 h-3" />
                 <span>{copiedLink ? "Mobile Link Copied ✓" : "Copy Mobile Upload Link"}</span>
@@ -1807,7 +1808,7 @@ export default function PPDTSimulatorPage() {
             className="fixed inset-0 print:hidden"
             onClick={() => setShowDemoSheetModal(false)}
           />
-          <div className="relative z-10 w-full max-w-2xl bg-[var(--canvas-surface)] border-2 border-[var(--primary-accent)] rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto print:max-w-none print:max-h-none print:overflow-visible print:border-0 print:shadow-none print:p-0 print:bg-white">
+          <div className="relative z-10 w-full max-w-2xl glass-modal border-2 border-[var(--primary-accent)] rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto print:max-w-none print:max-h-none print:overflow-visible print:border-0 print:shadow-none print:p-0 print:bg-white">
             <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3 print:hidden">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[var(--gold-accent)]" />
@@ -1818,7 +1819,7 @@ export default function PPDTSimulatorPage() {
               <button
                 type="button"
                 onClick={() => setShowDemoSheetModal(false)}
-                className="p-1 rounded-lg border border-[var(--canvas-border)] text-[var(--fg-muted)] cursor-pointer"
+                className="p-1 rounded-lg glass-chip text-[var(--fg-muted)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1879,7 +1880,7 @@ export default function PPDTSimulatorPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="px-4 py-2 rounded-lg border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-lg glass-chip text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
                 <span>Print Answer Sheet Template</span>
@@ -1897,5 +1898,13 @@ export default function PPDTSimulatorPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function PPDTSimulatorPage() {
+  return (
+    <AuthGuard>
+      <PPDTSimulatorContent />
+    </AuthGuard>
   );
 }

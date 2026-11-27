@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthGuard from "@/components/AuthGuard";
 import {
   CsssSet,
   CsssQuestion,
@@ -210,11 +211,11 @@ function CsssTestRunner() {
   return (
     <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)] select-none">
       {/* Top Testing Terminal HUD */}
-      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3 bg-[var(--canvas-surface)]/95 backdrop-blur-md border-b border-[var(--canvas-border)] shadow-md">
+      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3 bg-[var(--canvas-bg)]/55 backdrop-blur-md border-b border-[var(--canvas-border)]/45 shadow-md">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           {/* Left: Terminal ID & Set */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg border border-emerald-500/40 bg-[var(--canvas-surface)] flex items-center justify-center text-emerald-500">
+            <div className="w-8 h-8 rounded-lg border border-emerald-500/40 glass-chip flex items-center justify-center text-emerald-500">
               <CrossedSwords className="w-4 h-4" />
             </div>
             <div>
@@ -278,7 +279,7 @@ function CsssTestRunner() {
           {/* Item Meta Bar */}
           <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] font-bold text-[var(--fg-primary)]">
+              <span className="px-2.5 py-1 rounded border glass-chip font-bold text-[var(--fg-primary)]">
                 Q{currentIndex + 1} of {currentSet.totalQuestions}
               </span>
               <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-bold uppercase">
@@ -297,7 +298,7 @@ function CsssTestRunner() {
 
           {/* 1. AUDITORY DISCRIMINATION CONSOLE */}
           {currentQ.subtest === "auditory" && (
-            <div className="p-5 sm:p-6 rounded-2xl border-2 border-emerald-500/30 bg-[var(--canvas-surface)] shadow-md space-y-4">
+            <div className="p-5 sm:p-6 rounded-2xl border-2 glass-panel border-emerald-500/35 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-emerald-500 font-bold text-xs">
                   <Headphones className="w-4 h-4" />
@@ -308,7 +309,7 @@ function CsssTestRunner() {
                 </span>
               </div>
 
-              <div className="p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="p-4 rounded-xl glass-subpanel border flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="text-xs font-bold text-[var(--fg-primary)] block">
                     {currentQ.audioSpec?.type === "tone_pair"
@@ -337,7 +338,7 @@ function CsssTestRunner() {
 
           {/* 2. WORKING MEMORY FLASH MATRIX */}
           {currentQ.subtest === "memory" && currentQ.memorySpec && (
-            <div className="p-5 sm:p-6 rounded-2xl border-2 border-amber-500/40 bg-[var(--canvas-surface)] shadow-md space-y-4">
+            <div className="p-5 sm:p-6 rounded-2xl border-2 glass-panel border-amber-500/40 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-amber-500 font-bold text-xs">
                   <Brain className="w-4 h-4" />
@@ -358,7 +359,7 @@ function CsssTestRunner() {
 
               {memoryPhase === "flash" ? (
                 <div className="space-y-3">
-                  <div className="w-full bg-[var(--canvas-border)] h-2 rounded-full overflow-hidden">
+                  <div className="w-full bg-[var(--canvas-border)]/60 h-2 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-amber-500 rounded-full transition-all duration-1000 ease-linear"
                       style={{
@@ -377,7 +378,7 @@ function CsssTestRunner() {
                       row.map((cell, cIdx) => (
                         <div
                           key={`${rIdx}-${cIdx}`}
-                          className="p-3 sm:p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border-2 border-amber-500/40 text-[var(--fg-primary)] shadow-sm flex items-center justify-center min-h-[55px]"
+                          className="p-3 sm:p-4 rounded-xl glass-subpanel border-2 border-amber-500/45 text-[var(--fg-primary)] shadow-sm flex items-center justify-center min-h-[55px]"
                         >
                           {cell}
                         </div>
@@ -386,7 +387,7 @@ function CsssTestRunner() {
                   </div>
                 </div>
               ) : (
-                <div className="p-6 rounded-xl bg-[var(--canvas-surface-subtle)] border border-dashed border-[var(--canvas-border)] text-center space-y-2">
+                <div className="p-6 rounded-xl glass-subpanel border border-dashed text-center space-y-2">
                   <div className="w-8 h-8 rounded-full bg-[var(--canvas-border)]/50 mx-auto flex items-center justify-center text-[var(--fg-muted)]">
                     <EyeOff className="w-4 h-4" />
                   </div>
@@ -400,7 +401,7 @@ function CsssTestRunner() {
 
           {/* 3. SPACE & FORM PERCEPTION SVG FIGURE */}
           {currentQ.figureSvg && (
-            <div className="p-4 sm:p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] shadow-sm flex items-center justify-center">
+            <div className="p-4 sm:p-5 rounded-2xl border glass-panel flex items-center justify-center">
               <div
                 className="w-full flex justify-center"
                 dangerouslySetInnerHTML={{ __html: currentQ.figureSvg }}
@@ -409,7 +410,7 @@ function CsssTestRunner() {
           )}
 
           {/* QUESTION PROMPT */}
-          <div className="p-5 sm:p-6 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3 shadow-sm">
+          <div className="p-5 sm:p-6 rounded-2xl border glass-panel space-y-3">
             <span className="text-[10px] font-bold uppercase text-[var(--fg-muted)] block">
               ITEM PROMPT:
             </span>
@@ -438,15 +439,15 @@ function CsssTestRunner() {
                     onClick={() => setSelectedOption(optIdx)}
                     className={`p-4 rounded-xl border-2 text-left transition-all flex items-start gap-3 cursor-pointer group ${
                       isSelected
-                        ? "border-emerald-500 bg-emerald-500/10 text-[var(--fg-primary)] shadow-md"
-                        : "border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-emerald-500/50 text-[var(--fg-secondary)]"
+                        ? "border-emerald-500 bg-emerald-500/15 backdrop-blur-[2px] text-[var(--fg-primary)] shadow-md"
+                        : "glass-panel hover:border-emerald-500/50 text-[var(--fg-secondary)]"
                     }`}
                   >
                     <span
                       className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold font-mono shrink-0 transition-all ${
                         isSelected
                           ? "bg-emerald-500 text-white"
-                          : "bg-[var(--canvas-surface-subtle)] text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]"
+                          : "glass-chip border text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]"
                       }`}
                     >
                       {letter}
@@ -502,7 +503,9 @@ export default function CsssTestPage() {
         </div>
       }
     >
-      <CsssTestRunner />
+      <AuthGuard>
+        <CsssTestRunner />
+      </AuthGuard>
     </Suspense>
   );
 }

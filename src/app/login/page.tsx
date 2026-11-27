@@ -219,7 +219,7 @@ function LoginPageInner() {
       {/* Header Emblem */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-3">
         <Link href="/" className="inline-flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-md border border-[var(--primary-accent)]/60 bg-[var(--canvas-surface)] flex items-center justify-center overflow-hidden shadow-sm">
+          <div className="w-10 h-10 rounded-md border border-[var(--primary-accent)]/60 glass-chip flex items-center justify-center overflow-hidden shadow-sm">
             <CrossedSwords className="w-5 h-5 text-[var(--primary-accent)]" />
           </div>
           <span className="font-mono text-xl tracking-wider text-[var(--fg-primary)] font-extrabold">
@@ -236,10 +236,10 @@ function LoginPageInner() {
 
       {/* Card Form */}
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="hud-corner bg-[var(--canvas-surface)] border border-[var(--canvas-border)] py-8 px-5 shadow-2xl rounded-lg sm:px-10 font-mono">
+        <div className="hud-corner glass-panel border py-8 px-5 rounded-xl sm:px-10 font-mono">
           
           {/* Progress Micro-Bar */}
-          <div className="flex items-center justify-between text-[10px] text-[var(--fg-muted)] mb-6 border-b border-[var(--canvas-border)] pb-3">
+          <div className="flex items-center justify-between text-[10px] text-[var(--fg-muted)] mb-6 border-b border-[var(--canvas-border)]/45 pb-3">
             <span className="uppercase text-[var(--primary-accent)] font-bold">
               {step === "email" && "STEP 01: IDENTITY CHECK"}
               {step === "password_login" && "STEP 02: CANDIDATE AUTH"}
@@ -294,7 +294,7 @@ function LoginPageInner() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="aspirant@gmail.com"
-                    className="block w-full pl-9 pr-3 py-2.5 text-xs rounded border border-[var(--canvas-border)] bg-[var(--canvas-bg)] text-[var(--fg-primary)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--primary-accent)]"
+                    className="block w-full pl-9 pr-3 py-2.5 text-xs rounded border glass-subpanel text-[var(--fg-primary)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--primary-accent)]"
                   />
                 </div>
               </div>
@@ -331,7 +331,7 @@ function LoginPageInner() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="block w-full pl-9 pr-3 py-2.5 text-xs rounded border border-[var(--canvas-border)] bg-[var(--canvas-bg)] text-[var(--fg-primary)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--primary-accent)]"
+                    className="block w-full pl-9 pr-3 py-2.5 text-xs rounded border glass-subpanel text-[var(--fg-primary)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--primary-accent)]"
                   />
                 </div>
               </div>
@@ -377,7 +377,7 @@ function LoginPageInner() {
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                     placeholder="123456"
-                    className="block w-full pl-9 pr-3 py-2.5 text-base tracking-widest text-center font-bold rounded border border-[var(--canvas-border)] bg-[var(--canvas-bg)] text-[var(--primary-accent)] focus:outline-none focus:border-[var(--primary-accent)]"
+                    className="block w-full pl-9 pr-3 py-2.5 text-base tracking-widest text-center font-bold rounded border glass-subpanel text-[var(--primary-accent)] focus:outline-none focus:border-[var(--primary-accent)]"
                   />
                 </div>
               </div>
@@ -418,7 +418,7 @@ function LoginPageInner() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Minimum 6 characters"
-                    className="block w-full pl-9 pr-3 py-2.5 text-xs rounded border border-[var(--canvas-border)] bg-[var(--canvas-bg)] text-[var(--fg-primary)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--primary-accent)]"
+                    className="block w-full pl-9 pr-3 py-2.5 text-xs rounded border glass-subpanel text-[var(--fg-primary)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--primary-accent)]"
                   />
                 </div>
               </div>
@@ -450,7 +450,7 @@ function LoginPageInner() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Rohan Sharma"
-                    className="block w-full pl-10 pr-3 py-2.5 text-xs rounded border border-[var(--canvas-border)] bg-[var(--canvas-bg)] text-[var(--fg-primary)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--primary-accent)]"
+                    className="block w-full pl-10 pr-3 py-2.5 text-xs rounded border glass-subpanel text-[var(--fg-primary)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--primary-accent)]"
                   />
                 </div>
               </div>
@@ -468,7 +468,7 @@ function LoginPageInner() {
                     required
                     value={dob}
                     onChange={(e) => setDob(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-2.5 text-xs rounded border border-[var(--canvas-border)] bg-[var(--canvas-bg)] text-[var(--fg-primary)] focus:outline-none focus:border-[var(--primary-accent)]"
+                    className="block w-full pl-10 pr-3 py-2.5 text-xs rounded border glass-subpanel text-[var(--fg-primary)] focus:outline-none focus:border-[var(--primary-accent)]"
                   />
                 </div>
               </div>
@@ -484,7 +484,7 @@ function LoginPageInner() {
                   <select
                     value={targetEntry}
                     onChange={(e) => setTargetEntry(e.target.value)}
-                    className="block w-full pl-10 pr-8 py-2.5 text-xs rounded border border-[var(--canvas-border)] bg-[var(--canvas-bg)] text-[var(--fg-primary)] focus:outline-none focus:border-[var(--primary-accent)] appearance-none cursor-pointer"
+                    className="block w-full pl-10 pr-8 py-2.5 text-xs rounded border glass-subpanel text-[var(--fg-primary)] focus:outline-none focus:border-[var(--primary-accent)] appearance-none cursor-pointer"
                   >
                     <option value="NDA">NDA (National Defence Academy)</option>
                     <option value="CDS">CDS (IMA / OTA / AFA / INA)</option>

@@ -72,10 +72,10 @@ function MobileUploadInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--canvas-bg)] text-[var(--fg-primary)] p-4 sm:p-6 flex flex-col justify-between font-mono">
+    <div className="min-h-screen text-[var(--fg-primary)] p-4 sm:p-6 flex flex-col justify-between font-mono">
       <div className="max-w-md mx-auto w-full space-y-6">
         {/* Header */}
-        <div className="flex items-center gap-3 border-b border-[var(--canvas-border)] pb-3">
+        <div className="flex items-center gap-3 border-b border-[var(--canvas-border)]/45 pb-3">
           <CrossedSwords className="w-6 h-6" />
           <div>
             <span className="text-xs font-bold text-[var(--gold-accent)] block uppercase">
@@ -112,7 +112,7 @@ function MobileUploadInner() {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="p-3.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs text-[var(--fg-secondary)] font-sans leading-relaxed">
+            <div className="p-3.5 rounded-xl border glass-panel text-xs text-[var(--fg-secondary)] font-sans leading-relaxed">
               Snap a clean, well-lit photo of your written PPDT answer sheet (ensure character box and story text are in focus).
             </div>
 
@@ -135,8 +135,8 @@ function MobileUploadInner() {
 
             {/* Image Preview Box */}
             {previewUrl ? (
-              <div className="p-4 rounded-2xl border-2 border-[var(--primary-accent)] bg-[var(--canvas-surface)] space-y-4">
-                <div className="relative rounded-xl overflow-hidden border border-[var(--canvas-border)] max-h-80 flex items-center justify-center bg-black/40">
+              <div className="p-4 rounded-2xl border-2 glass-panel border-[var(--primary-accent)] space-y-4">
+                <div className="relative rounded-xl overflow-hidden border border-[var(--canvas-border)]/45 max-h-80 flex items-center justify-center bg-black/40">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={previewUrl} alt="PPDT Story Sheet Preview" className="w-full h-auto object-contain" />
                 </div>
@@ -148,7 +148,7 @@ function MobileUploadInner() {
                       setPreviewUrl(null);
                       setImageBase64(null);
                     }}
-                    className="py-2.5 px-3 rounded-xl border border-[var(--canvas-border)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="py-2.5 px-3 rounded-xl border glass-chip hover:bg-[var(--canvas-surface)]/15 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Retake Photo</span>
@@ -187,7 +187,7 @@ function MobileUploadInner() {
                   type="button"
                   disabled={isPreparingImage}
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-3 px-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:bg-[var(--canvas-surface-subtle)] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full py-3 px-4 rounded-xl border glass-chip hover:bg-[var(--canvas-surface)]/15 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   <UploadCloud className="w-4 h-4 text-[var(--gold-accent)]" />
                   <span>Choose from Photo Gallery</span>

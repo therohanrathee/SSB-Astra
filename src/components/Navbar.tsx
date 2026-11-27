@@ -65,14 +65,14 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 border-b ${
         scrolled
-          ? "bg-[var(--canvas-bg)]/95 backdrop-blur-sm border-[var(--canvas-border)] shadow-md"
+          ? "bg-[var(--canvas-bg)]/55 backdrop-blur-md border-[var(--canvas-border)]/40 shadow-md"
           : "bg-transparent border-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-15 flex items-center justify-between">
         {/* Brand Logo & Military Call-sign */}
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative w-9 h-9 rounded-md border border-[var(--primary-accent)]/60 bg-[var(--canvas-surface)] flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105 shadow-sm">
+          <div className="relative w-9 h-9 rounded-md border border-[var(--primary-accent)]/60 glass-chip flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105 shadow-sm">
             <div className="absolute inset-0 radar-sweep opacity-20 pointer-events-none" />
             <CrossedSwords className="w-5 h-5 text-[var(--primary-accent)] relative z-10" />
           </div>
@@ -128,7 +128,7 @@ export default function Navbar() {
           {/* Dual Military Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-[var(--primary-accent)] text-[var(--fg-primary)] transition-colors relative group cursor-pointer"
+            className="p-2 rounded-lg border glass-chip hover:border-[var(--primary-accent)] text-[var(--fg-primary)] transition-colors relative group cursor-pointer"
             title={
               isDark
                 ? "Current: Army Camo Olive (Dark). Switch to Air Force Blue (Light)"

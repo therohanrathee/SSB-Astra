@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import InteractiveGridBackground from "@/components/InteractiveGridBackground";
+import InteractiveRadarBackground from "@/components/InteractiveRadarBackground";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -95,9 +95,9 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col selection:bg-amber-500/20 selection:text-amber-500">
-        <InteractiveGridBackground className="min-h-screen flex flex-col flex-1">
+        <InteractiveRadarBackground className="min-h-screen flex flex-col flex-1">
           {children}
-        </InteractiveGridBackground>
+        </InteractiveRadarBackground>
       </body>
     </html>
   );

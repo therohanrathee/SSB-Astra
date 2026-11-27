@@ -126,7 +126,7 @@ const features: FeatureCard[] = [
 
 export default function SSBPlatformFeatures() {
   return (
-    <section className="py-20 sm:py-24 border-b border-[var(--canvas-border)] relative overflow-hidden">
+    <section className="py-20 sm:py-24 relative overflow-hidden">
       <div
         className="absolute inset-0 pointer-events-none -z-10"
         style={{
@@ -164,7 +164,7 @@ export default function SSBPlatformFeatures() {
             return (
               <div
                 key={idx}
-                className="hud-corner rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-[var(--primary-accent)] transition-all flex flex-col justify-between group space-y-6"
+                className="hud-corner rounded-2xl border glass-panel p-6 sm:p-7 hover:shadow-md hover:border-[var(--primary-accent)] transition-all flex flex-col justify-between group space-y-6"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -210,7 +210,7 @@ export default function SSBPlatformFeatures() {
 
                 <Link
                   href={feat.actionUrl}
-                  className="w-full flex items-center justify-between p-2.5 px-3.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] hover:bg-[var(--primary-accent)] text-[var(--fg-primary)] hover:text-white transition-all text-xs font-mono font-bold group-hover:border-[var(--primary-accent)] cursor-pointer"
+                  className="w-full flex items-center justify-between p-2.5 px-3.5 rounded-xl border glass-chip hover:bg-[var(--primary-accent)] text-[var(--fg-primary)] hover:text-white transition-all text-xs font-mono font-bold group-hover:border-[var(--primary-accent)] cursor-pointer"
                 >
                   <span>{feat.actionLabel}</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -221,7 +221,7 @@ export default function SSBPlatformFeatures() {
         </div>
 
         {/* Bottom CTA Banner */}
-        <div className="mt-14 p-6 sm:p-8 rounded-2xl border border-[var(--gold-accent)]/30 bg-[var(--canvas-surface)] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mt-14 p-6 sm:p-8 rounded-2xl border glass-panel border-[var(--gold-accent)]/35 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center sm:text-left">
             <span className="text-[10px] font-mono font-bold text-[var(--gold-accent)] uppercase tracking-wider block">
               READY TO PRACTICE
@@ -243,6 +243,7 @@ export default function SSBPlatformFeatures() {
           </Link>
         </div>
       </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[var(--primary-accent)]/25 to-transparent" />
     </section>
   );
 }

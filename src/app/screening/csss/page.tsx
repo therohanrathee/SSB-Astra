@@ -21,10 +21,11 @@ import {
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthGuard from "@/components/AuthGuard";
 import { csssSets } from "@/data/csss";
 import { csssAudio } from "@/lib/csssAudioEngine";
 
-export default function CsssHubPage() {
+function CsssHubContent() {
   const [isPlayingCalibration, setIsPlayingCalibration] = useState(false);
   const [calibrated, setCalibrated] = useState(false);
 
@@ -44,9 +45,9 @@ export default function CsssHubPage() {
           {/* Left: Brand / Home Link */}
           <Link
             href="/screening"
-            className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)]/85 backdrop-blur-md hover:border-emerald-500 transition-all shadow-sm group"
+            className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl border glass-panel hover:border-emerald-500 transition-all group"
           >
-            <div className="w-7 h-7 rounded-md border border-emerald-500/50 bg-[var(--canvas-surface)] flex items-center justify-center shadow-sm">
+            <div className="w-7 h-7 rounded-md border border-emerald-500/50 glass-chip flex items-center justify-center shadow-sm">
               <CrossedSwords className="w-4 h-4 text-emerald-500" />
             </div>
             <div>
@@ -63,7 +64,7 @@ export default function CsssHubPage() {
           <div className="pointer-events-auto flex items-center gap-2">
             <Link
               href="/screening"
-              className="px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition-all"
+              className="px-3 py-1.5 rounded-lg border glass-chip text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:border-emerald-500 transition-all"
             >
               Screening Hub
             </Link>
@@ -75,7 +76,7 @@ export default function CsssHubPage() {
       {/* Main Workspace */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-16 w-full space-y-8 flex-1">
         {/* Hero Briefing Card */}
-        <div className="p-6 sm:p-8 rounded-2xl border-2 border-emerald-500/30 bg-gradient-to-br from-[var(--canvas-surface)] via-[var(--canvas-surface-subtle)] to-[var(--canvas-surface)] relative overflow-hidden shadow-lg">
+        <div className="p-6 sm:p-8 rounded-2xl border-2 glass-panel border-emerald-500/35 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 space-y-4 max-w-3xl">
@@ -93,13 +94,13 @@ export default function CsssHubPage() {
             </p>
 
             <div className="flex items-center gap-3 pt-2 flex-wrap text-[11px] font-mono">
-              <span className="px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500 font-bold">
+              <span className="px-2.5 py-1 rounded glass-chip border text-emerald-500 font-bold">
                 ⏱️ Per-Q Micro-Timers
               </span>
-              <span className="px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-amber-500 font-bold">
+              <span className="px-2.5 py-1 rounded glass-chip border text-amber-500 font-bold">
                 🚫 Zero Backtracking
               </span>
-              <span className="px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-cyan-500 font-bold">
+              <span className="px-2.5 py-1 rounded glass-chip border text-cyan-500 font-bold">
                 🎧 Headphone Audio Required
               </span>
             </div>
@@ -107,15 +108,15 @@ export default function CsssHubPage() {
         </div>
 
         {/* Headphone Audio Calibration Console */}
-        <div className="p-5 sm:p-6 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-4 shadow-sm">
-          <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[var(--canvas-border)] pb-4">
+        <div className="p-5 sm:p-6 rounded-2xl border glass-panel space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[var(--canvas-border)]/45 pb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center">
                 <Headphones className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-sm sm:text-base font-bold text-[var(--fg-primary)]">
-                  Headphone & Audio Calibration Terminal
+                  Headphone &amp; Audio Calibration Terminal
                 </h2>
                 <p className="text-xs text-[var(--fg-secondary)] font-sans">
                   The CSSS battery includes live acoustic frequency discrimination. Plug in your headphones and verify clarity.
@@ -138,7 +139,7 @@ export default function CsssHubPage() {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl glass-subpanel border">
             <div className="text-xs text-[var(--fg-secondary)] font-sans space-y-1">
               <span className="font-bold text-[var(--fg-primary)] block font-mono text-[11px]">
                 ACOUSTIC FREQUENCY CHECK (C5 ➔ E5 ➔ G5)
@@ -205,7 +206,7 @@ export default function CsssHubPage() {
               return (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-2 flex flex-col justify-between"
+                  className="p-4 rounded-xl border glass-panel space-y-2 flex flex-col justify-between"
                 >
                   <div className="space-y-1.5">
                     <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center border border-emerald-500/20">
@@ -218,7 +219,7 @@ export default function CsssHubPage() {
                       {sub.desc}
                     </p>
                   </div>
-                  <div className="pt-2 border-t border-[var(--canvas-border)] text-[10px] font-mono text-emerald-500 font-bold">
+                  <div className="pt-2 border-t border-[var(--canvas-border)]/45 text-[10px] font-mono text-emerald-500 font-bold">
                     ⏱️ {sub.timer}
                   </div>
                 </div>
@@ -238,7 +239,7 @@ export default function CsssHubPage() {
                 Each set is a complete, modular, verified battery featuring balanced subtests.
               </p>
             </div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500">
+            <span className="text-xs font-bold px-2.5 py-1 rounded border glass-chip text-emerald-500">
               3 Sets Available
             </span>
           </div>
@@ -247,10 +248,10 @@ export default function CsssHubPage() {
             {csssSets.map((set, i) => (
               <div
                 key={set.id}
-                className="p-6 rounded-2xl border-2 border-[var(--canvas-border)] hover:border-emerald-500 bg-[var(--canvas-surface)] flex flex-col justify-between shadow-md transition-all group space-y-6"
+                className="p-6 rounded-2xl border-2 glass-panel hover:border-emerald-500 flex flex-col justify-between transition-all group space-y-6"
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[var(--canvas-border)] pb-3">
+                  <div className="flex items-center justify-between border-b border-[var(--canvas-border)]/45 pb-3">
                     <span className="text-[10px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                       {set.code}
                     </span>
@@ -269,13 +270,13 @@ export default function CsssHubPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-                    <div className="p-2 rounded bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                    <div className="p-2 rounded glass-subpanel border">
                       <span className="text-[var(--fg-muted)] block">QUESTIONS</span>
                       <span className="font-bold text-[var(--fg-primary)]">
                         {set.totalQuestions} Questions
                       </span>
                     </div>
-                    <div className="p-2 rounded bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                    <div className="p-2 rounded glass-subpanel border">
                       <span className="text-[var(--fg-muted)] block">TIMING RULE</span>
                       <span className="font-bold text-emerald-500">
                         16-30s / Q Auto
@@ -321,7 +322,7 @@ export default function CsssHubPage() {
         </div>
 
         {/* Tactical Rules & Instructions Banner */}
-        <div className="p-5 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3">
+        <div className="p-5 rounded-2xl border glass-panel space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-amber-500 uppercase tracking-wider">
             <AlertTriangle className="w-4 h-4" />
             <span>CRITICAL DIPR TEST RULES</span>
@@ -343,5 +344,13 @@ export default function CsssHubPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function CsssHubPage() {
+  return (
+    <AuthGuard>
+      <CsssHubContent />
+    </AuthGuard>
   );
 }

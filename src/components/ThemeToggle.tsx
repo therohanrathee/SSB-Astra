@@ -30,7 +30,7 @@ export default function ThemeToggle({ className = "", compact = false }: { class
 
   if (!mounted) {
     return (
-      <div className={`w-9 h-9 rounded-lg border border-[var(--canvas-border)]/40 bg-[var(--canvas-surface)]/10 ${className}`} />
+      <div className={`w-9 h-9 rounded-lg glass-chip ${className}`} />
     );
   }
 
@@ -38,7 +38,7 @@ export default function ThemeToggle({ className = "", compact = false }: { class
     <button
       type="button"
       onClick={toggleTheme}
-      className={`p-2 rounded-lg border border-[var(--canvas-border)]/40 bg-[var(--canvas-surface)]/10 hover:border-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/20 text-[var(--fg-primary)] transition-all backdrop-blur-[2px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-mono ${className}`}
+      className={`p-2 rounded-lg glass-chip hover:border-[var(--primary-accent)] hover:bg-[var(--canvas-surface)]/15 text-[var(--fg-primary)] transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 text-xs font-mono ${className}`}
       title={
         isDark
           ? "Current: Army Camo Olive (Dark). Switch to Air Force Blue (Light)"

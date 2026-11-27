@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthGuard from "@/components/AuthGuard";
 import {
   CsssTestResult,
   CsssQuestion,
@@ -113,13 +114,13 @@ function CsssResultContent() {
   return (
     <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)]">
       {/* Header */}
-      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3.5 bg-[var(--canvas-surface)]/90 backdrop-blur-md border-b border-[var(--canvas-border)] shadow-sm">
+      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3.5 bg-[var(--canvas-bg)]/55 backdrop-blur-md border-b border-[var(--canvas-border)]/45 shadow-sm">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <Link
             href="/screening/csss"
-            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-emerald-500 transition-all shadow-sm"
+            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border glass-panel hover:border-emerald-500 transition-all"
           >
-            <div className="w-7 h-7 rounded-md border border-emerald-500/50 bg-[var(--canvas-surface)] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-md border border-emerald-500/50 glass-chip flex items-center justify-center">
               <CrossedSwords className="w-4 h-4 text-emerald-500" />
             </div>
             <div>
@@ -135,7 +136,7 @@ function CsssResultContent() {
           <div className="flex items-center gap-2">
             <Link
               href="/screening/csss"
-              className="px-3 py-1.5 rounded-lg border border-[var(--canvas-border)] bg-[var(--canvas-surface)] text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
+              className="px-3 py-1.5 rounded-lg border glass-chip text-xs font-bold text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:border-emerald-500"
             >
               All Sets
             </Link>
@@ -147,7 +148,7 @@ function CsssResultContent() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20 w-full space-y-8 flex-1">
         {/* 1. HERO COGNITIVE SCORE CARD */}
-        <div className="p-6 sm:p-8 rounded-3xl border-2 border-emerald-500/40 bg-gradient-to-br from-[var(--canvas-surface)] via-[var(--canvas-surface-subtle)] to-[var(--canvas-surface)] shadow-xl relative overflow-hidden">
+        <div className="p-6 sm:p-8 rounded-3xl border-2 glass-panel border-emerald-500/40 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -192,7 +193,7 @@ function CsssResultContent() {
 
             {/* Right 7 cols: Key Metrics Matrix */}
             <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div className="p-4 rounded-2xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1">
+              <div className="p-4 rounded-2xl glass-subpanel border space-y-1">
                 <span className="text-[10px] text-[var(--fg-muted)] uppercase block">
                   ACCURACY
                 </span>
@@ -204,7 +205,7 @@ function CsssResultContent() {
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1">
+              <div className="p-4 rounded-2xl glass-subpanel border space-y-1">
                 <span className="text-[10px] text-[var(--fg-muted)] uppercase block">
                   AVG REACTION
                 </span>
@@ -214,7 +215,7 @@ function CsssResultContent() {
                 <span className="text-[10px] text-[var(--fg-muted)] block">Per Question</span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1">
+              <div className="p-4 rounded-2xl glass-subpanel border space-y-1">
                 <span className="text-[10px] text-[var(--fg-muted)] uppercase block">
                   INCORRECT
                 </span>
@@ -224,7 +225,7 @@ function CsssResultContent() {
                 <span className="text-[10px] text-[var(--fg-muted)] block">Miscalculated</span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-1">
+              <div className="p-4 rounded-2xl glass-subpanel border space-y-1">
                 <span className="text-[10px] text-[var(--fg-muted)] uppercase block">
                   TIMED OUT
                 </span>
@@ -276,7 +277,7 @@ function CsssResultContent() {
               return (
                 <div
                   key={st.key}
-                  className="p-4 rounded-2xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] space-y-3 flex flex-col justify-between shadow-sm"
+                  className="p-4 rounded-2xl border glass-panel space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -329,7 +330,7 @@ function CsssResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterStatus === "all"
                     ? "bg-[var(--fg-primary)] text-[var(--canvas-bg)]"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-[var(--fg-secondary)]"
+                    : "glass-chip border text-[var(--fg-secondary)]"
                 }`}
               >
                 All ({result.records.length})
@@ -339,7 +340,7 @@ function CsssResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterStatus === "correct"
                     ? "bg-emerald-600 text-white"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-emerald-500"
+                    : "glass-chip border text-emerald-500"
                 }`}
               >
                 Correct ({result.correct})
@@ -349,7 +350,7 @@ function CsssResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterStatus === "incorrect"
                     ? "bg-red-600 text-white"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-red-500"
+                    : "glass-chip border text-red-500"
                 }`}
               >
                 Incorrect ({result.incorrect})
@@ -359,7 +360,7 @@ function CsssResultContent() {
                 className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                   filterStatus === "timedOut"
                     ? "bg-amber-600 text-white"
-                    : "bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-amber-500"
+                    : "glass-chip border text-amber-500"
                 }`}
               >
                 Timed Out ({result.timedOut})
@@ -378,18 +379,18 @@ function CsssResultContent() {
               return (
                 <div
                   key={`${rec.questionId}-${idx}`}
-                  className={`p-5 rounded-2xl border-2 transition-all bg-[var(--canvas-surface)] ${
+                  className={`p-5 rounded-2xl border-2 transition-all glass-panel ${
                     rec.isCorrect
-                      ? "border-emerald-500/30"
+                      ? "border-emerald-500/35"
                       : rec.timedOut
-                      ? "border-amber-500/30"
-                      : "border-red-500/30"
+                      ? "border-amber-500/35"
+                      : "border-red-500/35"
                   }`}
                 >
                   {/* Top Item Summary Strip */}
                   <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded glass-chip border">
                         {q.id}
                       </span>
                       <span className="text-xs font-bold text-emerald-500 uppercase">
@@ -434,13 +435,13 @@ function CsssResultContent() {
 
                   {/* Figure or Audio Replay if present */}
                   {q.figureSvg && (
-                    <div className="my-3 p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex justify-center">
+                    <div className="my-3 p-3 rounded-xl glass-subpanel border flex justify-center">
                       <div dangerouslySetInnerHTML={{ __html: q.figureSvg }} />
                     </div>
                   )}
 
                   {q.audioSpec && (
-                    <div className="my-3 p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] flex items-center justify-between gap-3">
+                    <div className="my-3 p-3 rounded-xl glass-subpanel border flex items-center justify-between gap-3">
                       <span className="text-xs font-sans text-[var(--fg-secondary)]">
                         🎧 <strong>Acoustic Spec:</strong> {q.audioSpec.transcriptHint || "Frequency tone trial"}
                       </span>
@@ -463,7 +464,7 @@ function CsssResultContent() {
                   )}
 
                   {q.memorySpec && (
-                    <div className="my-3 p-3 rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)]">
+                    <div className="my-3 p-3 rounded-xl glass-subpanel border">
                       <span className="text-[10px] text-amber-500 font-bold block mb-2 uppercase">
                         Original 3x3 Memory Matrix (Vanished):
                       </span>
@@ -472,7 +473,7 @@ function CsssResultContent() {
                           row.map((cell, c) => (
                             <div
                               key={`${r}-${c}`}
-                              className="p-2 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)]"
+                              className="p-2 rounded glass-chip border"
                             >
                               {cell}
                             </div>
@@ -496,10 +497,10 @@ function CsssResultContent() {
                               ? "border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold"
                               : isCandidatePick && !isCorrectOpt
                               ? "border-red-500 bg-red-500/10 text-red-400 font-bold"
-                              : "border-[var(--canvas-border)] bg-[var(--canvas-surface-subtle)] text-[var(--fg-secondary)]"
+                              : "glass-subpanel border text-[var(--fg-secondary)]"
                           }`}
                         >
-                          <span className="w-5 h-5 rounded flex items-center justify-center font-mono font-bold text-[10px] shrink-0 bg-[var(--canvas-surface)]">
+                          <span className="w-5 h-5 rounded flex items-center justify-center font-mono font-bold text-[10px] shrink-0 glass-chip border">
                             {String.fromCharCode(65 + optIdx)}
                           </span>
                           <span className="flex-1 font-sans">{optText}</span>
@@ -519,7 +520,7 @@ function CsssResultContent() {
                   </div>
 
                   {/* Assessor Cognitive Solution Box */}
-                  <div className="mt-3 p-3.5 rounded-xl bg-[var(--canvas-surface-subtle)] border-l-4 border-emerald-500 space-y-1">
+                  <div className="mt-3 p-3.5 rounded-xl glass-subpanel border border-l-4 border-l-emerald-500 space-y-1">
                     <span className="text-[10px] font-bold uppercase text-emerald-500 font-mono block">
                       DIPR COGNITIVE EXPLANATION:
                     </span>
@@ -565,7 +566,9 @@ export default function CsssResultPage() {
         </div>
       }
     >
-      <CsssResultContent />
+      <AuthGuard>
+        <CsssResultContent />
+      </AuthGuard>
     </Suspense>
   );
 }

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import CrossedSwords from "@/components/CrossedSwords";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthGuard from "@/components/AuthGuard";
 import {
   OpamSet,
   OpamQuestion,
@@ -164,11 +165,11 @@ function OpamTestRunner() {
   return (
     <div className="min-h-screen flex flex-col font-mono text-[var(--fg-primary)] select-none">
       {/* Top Testing Terminal HUD */}
-      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3 bg-[var(--canvas-surface)]/95 backdrop-blur-md border-b border-[var(--canvas-border)] shadow-md">
+      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3 bg-[var(--canvas-bg)]/55 backdrop-blur-md border-b border-[var(--canvas-border)]/45 shadow-md">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           {/* Left: Terminal & Set code */}
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg border border-emerald-500/40 bg-[var(--canvas-surface)] flex items-center justify-center text-emerald-500">
+            <div className="w-8 h-8 rounded-lg border border-emerald-500/40 glass-chip flex items-center justify-center text-emerald-500">
               <CrossedSwords className="w-4 h-4" />
             </div>
             <div>
@@ -225,7 +226,7 @@ function OpamTestRunner() {
           {/* Item Meta Pill Strip */}
           <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded bg-[var(--canvas-surface)] border border-[var(--canvas-border)] font-bold text-[var(--fg-primary)]">
+              <span className="px-2.5 py-1 rounded border glass-chip font-bold text-[var(--fg-primary)]">
                 ITEM {currentIndex + 1} of {currentSet.totalItems}
               </span>
               <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-bold uppercase">
@@ -243,7 +244,7 @@ function OpamTestRunner() {
           </div>
 
           {/* QUESTION PROMPT CARD */}
-          <div className="p-6 sm:p-8 rounded-3xl border-2 border-emerald-500/30 bg-[var(--canvas-surface)] space-y-4 shadow-lg">
+          <div className="p-6 sm:p-8 rounded-3xl border-2 glass-panel border-emerald-500/35 space-y-4">
             <span className="text-[10px] font-bold uppercase text-[var(--fg-muted)] block tracking-wider">
               {currentQ.type === "likert"
                 ? "INDICATE YOUR NATURAL DEGREE OF AGREEMENT:"
@@ -253,7 +254,7 @@ function OpamTestRunner() {
             </span>
 
             <p className="text-base sm:text-xl font-bold text-[var(--fg-primary)] leading-relaxed font-sans">
-              "{currentQ.prompt}"
+              &ldquo;{currentQ.prompt}&rdquo;
             </p>
           </div>
 
@@ -277,15 +278,15 @@ function OpamTestRunner() {
                       onClick={() => handleSelectAnswer(optIdx, opt.value)}
                       className={`p-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-between gap-2 cursor-pointer group active:scale-95 ${
                         isSelected
-                          ? "border-emerald-500 bg-emerald-500/15 text-[var(--fg-primary)] shadow-lg"
-                          : `border-[var(--canvas-border)] bg-[var(--canvas-surface)] ${opt.color} text-[var(--fg-secondary)]`
+                          ? "border-emerald-500 bg-emerald-500/15 backdrop-blur-[2px] text-[var(--fg-primary)] shadow-lg"
+                          : `glass-panel ${opt.color} text-[var(--fg-secondary)]`
                       }`}
                     >
                       <span
                         className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold font-mono transition-all ${
                           isSelected
                             ? "bg-emerald-500 text-white"
-                            : "bg-[var(--canvas-surface-subtle)] text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]"
+                            : "glass-chip border text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]"
                         }`}
                       >
                         {opt.keyNum}
@@ -322,15 +323,15 @@ function OpamTestRunner() {
                       onClick={() => handleSelectAnswer(optIdx, opt.value)}
                       className={`p-6 rounded-2xl border-2 text-left transition-all flex items-start gap-4 cursor-pointer group active:scale-95 ${
                         isSelected
-                          ? "border-emerald-500 bg-emerald-500/15 text-[var(--fg-primary)] shadow-lg"
-                          : "border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-emerald-500/50 text-[var(--fg-secondary)]"
+                          ? "border-emerald-500 bg-emerald-500/15 backdrop-blur-[2px] text-[var(--fg-primary)] shadow-lg"
+                          : "glass-panel hover:border-emerald-500/50 text-[var(--fg-secondary)]"
                       }`}
                     >
                       <span
                         className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold font-mono shrink-0 transition-all ${
                           isSelected
                             ? "bg-emerald-500 text-white"
-                            : "bg-[var(--canvas-surface-subtle)] text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]"
+                            : "glass-chip border text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]"
                         }`}
                       >
                         {keyLetter}
@@ -366,15 +367,15 @@ function OpamTestRunner() {
                       onClick={() => handleSelectAnswer(optIdx, opt.value)}
                       className={`w-full p-4 sm:p-5 rounded-2xl border-2 text-left transition-all flex items-start gap-3.5 cursor-pointer group active:scale-95 ${
                         isSelected
-                          ? "border-emerald-500 bg-emerald-500/15 text-[var(--fg-primary)] shadow-lg"
-                          : "border-[var(--canvas-border)] bg-[var(--canvas-surface)] hover:border-emerald-500/50 text-[var(--fg-secondary)]"
+                          ? "border-emerald-500 bg-emerald-500/15 backdrop-blur-[2px] text-[var(--fg-primary)] shadow-lg"
+                          : "glass-panel hover:border-emerald-500/50 text-[var(--fg-secondary)]"
                       }`}
                     >
                       <span
                         className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold font-mono shrink-0 transition-all ${
                           isSelected
                             ? "bg-emerald-500 text-white"
-                            : "bg-[var(--canvas-surface-subtle)] text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]"
+                            : "glass-chip border text-[var(--fg-muted)] group-hover:text-[var(--fg-primary)]"
                         }`}
                       >
                         {optIdx + 1}
@@ -410,7 +411,9 @@ export default function OpamTestPage() {
         </div>
       }
     >
-      <OpamTestRunner />
+      <AuthGuard>
+        <OpamTestRunner />
+      </AuthGuard>
     </Suspense>
   );
 }

@@ -38,7 +38,7 @@ export default function FAQ() {
   };
 
   return (
-    <section className="py-20 sm:py-24 border-b border-[var(--canvas-border)]">
+    <section className="relative py-20 sm:py-24">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header (anchor target placed here so scroll lands flush at the title) */}
         <div id="faq" className="scroll-mt-[72px] text-center mb-14 space-y-4">
@@ -61,7 +61,7 @@ export default function FAQ() {
             return (
               <div
                 key={idx}
-                className="hud-corner rounded-xl border border-[var(--canvas-border)] bg-[var(--canvas-surface)] overflow-hidden shadow-xs transition-all hover:border-[var(--primary-accent)]/50"
+                className="hud-corner rounded-xl border glass-panel overflow-hidden transition-all hover:border-[var(--primary-accent)]/50"
               >
                 <button
                   onClick={() => toggle(idx)}
@@ -79,7 +79,7 @@ export default function FAQ() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed border-t border-[var(--canvas-border-subtle)] pt-4 bg-[var(--canvas-surface-subtle)]/50 font-sans">
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm text-[var(--fg-secondary)] leading-relaxed border-t border-[var(--canvas-border-subtle)]/40 pt-4 glass-subpanel font-sans">
                     {faq.a}
                   </div>
                 )}
@@ -88,6 +88,7 @@ export default function FAQ() {
           })}
         </div>
       </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[var(--primary-accent)]/25 to-transparent" />
     </section>
   );
 }

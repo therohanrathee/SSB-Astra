@@ -29,7 +29,7 @@ export function OptionVisual({
         <div
           className={`shrink-0 ${
             compact ? "p-0.5" : "p-1"
-          } bg-[var(--canvas-surface-subtle)] rounded-lg border border-[var(--canvas-border)] shadow-sm`}
+          } glass-subpanel rounded-lg border shadow-sm`}
         >
           <CubeRenderer
             faces={option.cubeFaces}
@@ -43,7 +43,7 @@ export function OptionVisual({
         <div
           className={`shrink-0 ${
             compact ? "p-1 max-w-[96px]" : "p-1.5 max-w-[140px]"
-          } bg-[var(--canvas-surface-subtle)] rounded-lg border border-[var(--canvas-border)] text-[var(--fg-primary)] flex items-center justify-center`}
+          } glass-subpanel rounded-lg border text-[var(--fg-primary)] flex items-center justify-center`}
           dangerouslySetInnerHTML={{ __html: option.svgMarkup }}
         />
       )}
@@ -102,7 +102,7 @@ export default function QuestionFigures({
           key={group.title}
           className={`${
             compact ? "p-2.5" : "p-3.5"
-          } rounded-xl bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-center space-y-2 shadow-sm`}
+          } rounded-xl glass-panel border text-center space-y-2`}
         >
           <span
             className={`text-xs font-black ${group.titleColor} block uppercase tracking-wider`}
@@ -128,7 +128,7 @@ export default function QuestionFigures({
     <div
       className={`${
         compact ? "p-3" : "p-4"
-      } rounded-xl bg-[var(--canvas-surface-subtle)] border border-[var(--canvas-border)] space-y-3`}
+      } rounded-xl glass-subpanel border space-y-3`}
     >
       {figures.type === "cubes_group" && (
         <div className="space-y-3">
@@ -210,7 +210,7 @@ export default function QuestionFigures({
               />
             )}
 
-            <div className="px-3 py-1 rounded-full bg-[var(--canvas-surface)] border border-[var(--canvas-border)] text-xs font-black text-[var(--gold-accent)] shadow-sm">
+            <div className="px-3 py-1 rounded-full glass-chip border text-xs font-black text-[var(--gold-accent)] shadow-sm">
               VS
             </div>
 
